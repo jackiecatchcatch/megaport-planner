@@ -96,9 +96,9 @@ body.gv{padding-bottom:0}
 .pan{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--bg);border-left:3px solid var(--ink);padding:16px 18px 40px;overflow-y:auto;transform:translateX(105%);transition:transform .25s;box-shadow:-8px 0 30px #0003}
 .pan.v{transform:none}
 .pan .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:24px;cursor:pointer;z-index:2}
-.cover{position:relative;aspect-ratio:1;margin:4px 30px 16px 0}
-.sleeve{position:absolute;inset:0;background:var(--c);border-radius:6px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;color:#111;box-shadow:0 10px 24px #0004;background-image:radial-gradient(circle at 85% 90%,#fff5 0 18%,#0000 19%),linear-gradient(135deg,#fff3,#0000 60%)}
-.disc{position:absolute;top:6%;right:-30px;width:88%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#222 2px 4px);box-shadow:inset 0 0 0 30px #111}
+.cover{position:relative;aspect-ratio:1;width:min(70%,290px);margin:4px 0 16px}
+.sleeve{position:absolute;inset:0;background:var(--c);border-radius:6px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;color:var(--fg,#111);box-shadow:0 10px 24px #0004;background-image:radial-gradient(circle at 85% 90%,#fff5 0 18%,#0000 19%),linear-gradient(135deg,#fff3,#0000 60%)}
+.disc{position:absolute;top:6%;right:-28%;width:88%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#222 2px 4px);box-shadow:inset 0 0 0 30px #111}
 .disc::after{content:"";position:absolute;inset:38%;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 9px #0003}
 .cv-st{font-weight:900;font-size:15px;background:#111;color:#fff;align-self:flex-start;padding:2px 10px;border-radius:4px}
 .cv-n{font-weight:900;font-size:clamp(26px,7vw,38px);line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}
@@ -118,17 +118,19 @@ body.y27{padding-bottom:0}
 .cd .t{display:block;font-size:clamp(44px,8vw,72px);line-height:1}
 .tools27{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px max(4vw,14px)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;padding:0 max(4vw,14px)}
-.card{position:relative;overflow:hidden;border-radius:10px;background:var(--c);color:#111;transition:transform .15s}
+.card{position:relative;overflow:hidden;border-radius:10px;background:var(--c);color:var(--fg,#111);transition:transform .15s}
 .card .cov{all:unset;box-sizing:border-box;width:100%;min-height:168px;padding:14px 14px 50px;cursor:pointer;display:flex;flex-direction:column;gap:2px;text-align:left;font-family:"Noto Sans TC",sans-serif}
 .card .cov:focus-visible{outline:3px solid #111;outline-offset:-6px;border-radius:10px}
-.cheart{position:absolute;right:8px;bottom:9px;min-height:36px;padding:0 12px;border-radius:999px;border:2px solid #111;background:#fff9;color:#111;font:800 15px "Noto Sans TC",sans-serif;cursor:pointer}
-.cheart.on{background:#111;color:#fff}.cheart:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.cheart{position:absolute;right:8px;bottom:9px;min-height:36px;padding:0 12px;border-radius:999px;border:2px solid var(--fg,#111);background:#fff8;color:#111;font:800 15px "Noto Sans TC",sans-serif;cursor:pointer}
+.card.dk .cheart{background:#0003;color:#fff}.cheart.on,.card.dk .cheart.on{background:var(--fg,#111);color:var(--c)}
+.card.dk .tag:not(.new){background:#fff;color:#111}.cheart:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .card:hover{transform:translateY(-2px)}
 .card .tag{align-self:flex-start;background:#111;color:#fff;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px;margin-bottom:6px}
 .card .cn{font-weight:900;font-size:clamp(22px,3vw,28px);line-height:1.1;overflow-wrap:anywhere;margin-top:auto}
 .card .cf{font-weight:700;font-size:15px;opacity:.8}
 .card .cb{position:absolute;left:14px;bottom:17px;display:flex;gap:12px;font-size:14px;font-weight:700;pointer-events:none}
-.card>i{position:absolute;left:0;bottom:0;height:5px;background:#e60012}
+.card>i{position:absolute;left:0;bottom:0;height:6px;background:var(--fg,#111)}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;fill:currentColor}
 .card.on{box-shadow:inset 0 0 0 4px #111}
 .card.sel{outline:4px solid var(--hot);outline-offset:2px}
 .cv-n small{display:block;font-size:.55em;margin-top:4px}
@@ -155,7 +157,7 @@ body.y27{padding-bottom:0}
   body.lock{overflow:hidden}
   .pan{padding-top:26px}
   .pan::before{content:"";position:absolute;top:9px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line)}
-  .cover{margin:0 34px 14px 0;max-width:300px}
+  .cover{width:min(62%,290px);margin:0 0 14px}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 12px}
   .card{min-height:136px;padding:12px 12px 32px}.card .cn{font-size:20px}.card .cf{font-size:13px}.card .cb{left:12px;right:12px;font-size:13px}
   .tools27{padding:10px 12px}
@@ -169,9 +171,8 @@ body.y27{padding-bottom:0}
   body.gv .opts,body.gv #note{display:none}
   .now span{left:2px;top:-10px;font-size:11px;padding:0 4px}
   .b.on::before{font-size:12px;top:2px;right:3px}
-  .cover{max-width:190px;margin:0 0 14px}
+  .cover{width:min(56%,210px);margin:0 0 14px}
   .cv-n{font-size:22px}.cv-st{font-size:12px}.cv-t{font-size:13px}.sleeve{padding:12px}
-  .disc{right:-36px}
 }
 .savebtn{margin-left:auto;align-self:center;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:44px;padding:5px 14px;border:2px solid #fff;border-radius:10px;background:none;color:#fff;cursor:pointer;font:inherit;text-align:left;line-height:1.25}
 .savebtn b{font-size:16px}.savebtn b.t{font-size:19px;letter-spacing:.06em}.savebtn small{font-size:12px;opacity:.8}
@@ -399,6 +400,9 @@ const BYID={};for(const d in SHOWS)for(const s of SHOWS[d])BYID[s.id]=s;
 const L27=[{"id":"27-1","n":"The HU","ft":"","tag":"蒙古","sp":["0b2B3PwcYzQAhuJacmcYgc"]},{"id":"27-2","n":"SiM","ft":"","tag":"日本","sp":["2BM933ADIluGGrPBOhPgIt"]},{"id":"27-3","n":"THE ORAL CIGARETTES","ft":"","tag":"日本","sp":["4rqJz9fE9prZvQd8WsQv6q"]},{"id":"27-4","n":"Pay money To my Pain","ft":"","tag":"日本","sp":["07BBdQ03C1t2EPSQ7AeAJw"]},{"id":"27-5","n":"Hump Back","ft":"","tag":"日本","sp":["0zgpYPDY3hFaK1DqbWgCjI"]},{"id":"27-6","n":"Tempalay","ft":"","tag":"日本","sp":["5IlQkA8Lq4X0dOWHBumeJP"]},{"id":"27-7","n":"洪榮宏","ft":"","tag":"台灣","sp":["21GU61itsJIOXs64dkcwzZ"]},{"id":"27-8","n":"美秀集團","ft":"ft. 王識賢","tag":"台灣","sp":["3n16EAnJtz6SZGx2zJssrI","2IJkBBttAMfjjcriPdxouJ"]},{"id":"27-9","n":"宇宙人","ft":"ft. 蘇慧倫","tag":"台灣","sp":["0tNjyz75Px29Yuf1sjs25G","0HT1FqSMdbL40XGpLcLnoF"]},{"id":"27-10","n":"我是機車少女","ft":"ft. 萬芳","tag":"台灣","sp":["00RNgtcAow7k32rk5KiUcl","468BFRg8N0wGREo2L4TXZp"]},{"id":"27-11","n":"公館青少年","ft":"ft. 呂允","tag":"台灣","sp":["70tzNPv1y3Ft17QI4KLdSp","0IOTVYHqENzrhSgJQmIkE9"]},{"id":"27-12","n":"非人物種","ft":"雙鼓手編制","tag":"台灣","sp":["1bSuXaZRDQeCLEgtFb6a1U"]},{"id":"27-13","n":"icyball 冰球樂團","ft":"","tag":"台灣","sp":["4GsjZQZJ3viOq4Uw8wZDbW"]},{"id":"27-14","n":"阿跨面 Aquaman","ft":"X 馬克SAVAGE.M","tag":"台灣","sp":["26QeJhwzQ5vwSNX8wH1t0D","0N7qBbcs5Ij44dxbAKy2Sl"]},{"id":"27-15","n":"昏鴉","ft":"","tag":"台灣","sp":["2KkXfY70iFAsWujKlsSLhz"]},{"id":"27-16","n":"OBSESS","ft":"","tag":"台灣","sp":["1CnX88uQKiTPRNeFInBey9"]},{"id":"27-17","n":"魚條","ft":"","tag":"台灣","sp":["5NpkBOIMi2iJocLhi5MTde"]},{"id":"27-18","n":"拍謝少年","ft":"","tag":"台灣","sp":["6c4IBMTcnFDhsKHXNSBBvp"]},{"id":"27-19","n":"Paledusk","ft":"","tag":"日本","sp":["2GWuBfYdmPB91krBNQavHa"]},{"id":"27-20","n":"CLAN QUEEN","ft":"","tag":"日本","sp":["7MDWmWGdcgGcxawAnA1FUY"]},{"id":"27-21","n":"甜約翰","ft":"","tag":"台灣","sp":["78UcIEW1VFh2WOgNk0E7mm"]},{"id":"27-22","n":"陰式搖滾 Radiohand","ft":"","tag":"台灣","sp":[]},{"id":"27-23","n":"SoulFa 靈魂沙發","ft":"","tag":"台灣","sp":["2eJX9VONHesNkNhdVKuBTY"]},{"id":"27-24","n":"上山","ft":"","tag":"台灣","sp":["7N2rbojmxF4iaq8QhM0UfH"]},{"id":"27-25","n":"Usay Panan","ft":"","tag":"台灣","sp":["5m9BR9opWunqBhvL7j3Bg9"]},{"id":"27-26","n":"ana","ft":"","tag":"台灣","sp":["4FltjZrBvXgVkoN591o4jR"]},{"id":"27-27","n":"Xmoraz","ft":"","tag":"台灣","sp":["2I3zpt3h9DSFmz4tzQ4jf5"]},{"id":"27-28","n":"鄭宜農","ft":"","tag":"台灣","sp":["0mVEQWHpQc30NdVqwtj8WJ"]},{"id":"27-29","n":"昆蟲白 presents 甜梅號","ft":"","tag":"台灣","sp":["3bIkZhgJDhZa3ttujkLMI3","3LJmUBY0O89KTOccPF9tYV"]},{"id":"27-30","n":"淺堤","ft":"ft. Kim Oki（韓國）","tag":"台灣","sp":["6xDRh6bnmn1CQhRUntBka9","1Z8Khxem5wcnSoH3WpwMbF"]},{"id":"27-31","n":"黑狼找到就放回去那卡西","ft":"","tag":"台灣","sp":["5PHuhTDybVRNNrZgGruPSj"]},{"id":"27-32","n":"吳汶芳","ft":"","tag":"台灣","sp":["2GluLnUHh09d9sUXwpoMJu"]},{"id":"27-33","n":"Rainy Knight","ft":"","tag":"台灣","sp":["26eRFZliHhBkup3l9gCAPO"]},{"id":"27-34","n":"Vuize王鍾惟","ft":"","tag":"台灣","sp":["4yq5847C6qMEvioOQkEc8H"]},{"id":"27-35","n":"薄暮 EVENFALL","ft":"","tag":"台灣","sp":["778rPzhc5oSLtFOeA3SfyF"]},{"id":"27-36","n":"存在証明NFNR","ft":"-BAND SET-","tag":"台灣","sp":["2QEV11VZbOFCYIOVK7O1t2"]},{"id":"27-37","n":"Niki the Unicorn","ft":"","tag":"台灣","sp":["3p87hio1EUjj3wCzaYMe6q"]}];
 for(const a of L27)BYID[a.id]=Object.assign({day:"2027",st:null},a);
 const PAL=ST.map(s=>s[1]);const c27=a=>PAL[(+a.id.slice(3)-1)%PAL.length];
+// 依底色亮度選黑字或白字（取對比較高的那個）
+const fgOn=c=>{const h=c.replace("#","");const[r,g,b]=[0,2,4].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});const L=.2126*r+.7152*g+.0722*b;return(L+.05)/.05>=1.05/(L+.05)?"#111":"#fff"};
+const PPL='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.5" r="3.5"/><path d="M2.5 20c0-3.9 2.9-6.6 6.5-6.6s6.5 2.7 6.5 6.6z"/><circle cx="17" cy="8.5" r="2.8"/><path d="M15.2 13.6c.6-.2 1.2-.3 1.8-.3 2.8 0 4.9 2.1 4.9 5.2V20h-4.6c0-2.6-.8-4.6-2.1-5.9z"/></svg>';
 const ls={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let favs=new Set(ls.get("mp26favs",[]).filter(id=>BYID[id]));
 let counts={},live=false,cst="load";
@@ -491,8 +495,8 @@ function renderLineup(){
   ${randBlock()}
   <div class="disc27"><button class="btn primary big" id="goblind">🎧 盲聽挖寶<small>不看團名只聽歌，聽完才揭曉</small></button></div>
   <div class="tools27"><span class="seg" id="sort27s" aria-label="排序">${[["disc","發現順序"],["ann","公布順序"],["crowd","擁擠人數"]].map(([k,t])=>`<button data-s="${k}" aria-pressed="${S.s27===k}">${t}</button>`).join("")}</span><button class="btn" id="mkstory">產生我的想看清單圖</button></div>
-  <p class="mute sortnote">${S.s27==="disc"?"發現順序：最新一波和想看人數少的團輪流排前面，每天換一次。":S.s27==="ann"?"照官方公布的先後排。":"👥 = 擁擠的人數，越多越擠。"}</p>
-  <div class="cards">${sorted.map(a=>{const k=cnt(a.id),on=favs.has(a.id);return `<div class="card${on?" on":""}${openId===a.id?" sel":""}" data-id="${esc(a.id)}" style="--c:${c27(a)}"><button class="cov" data-open="${esc(a.id)}"><span class="tags">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}${isNew(a)?'<span class="tag new">NEW</span>':""}</span><span class="cn">${esc(a.n)}</span>${a.ft?`<span class="cf">${esc(a.ft)}</span>`:""}<span class="cb"><span>▶ 試聽</span><span class="t"${cst==="off"?' title="目前連不到人數資料"':""}>👥 ${cntTxt(a.id)}</span></span></button><button class="cheart${on?" on":""}" data-fav="${esc(a.id)}" aria-pressed="${on}" aria-label="${on?"取消想看":"想看"} ${esc(a.n)}">${on?"♥ 想看":"♡ 想看"}</button>${cst==="live"?`<i style="width:${k/mx*100}%"></i>`:""}</div>`}).join("")}</div>
+  <p class="mute sortnote">${S.s27==="disc"?"發現順序：最新一波和想看人數少的團輪流排前面，每天換一次。":S.s27==="ann"?"照官方公布的先後排。":PPL+" = 擁擠的人數，越多越擠。"}</p>
+  <div class="cards">${sorted.map(a=>{const k=cnt(a.id),on=favs.has(a.id);return `<div class="card${on?" on":""}${openId===a.id?" sel":""}${fgOn(c27(a))==="#fff"?" dk":""}" data-id="${esc(a.id)}" style="--c:${c27(a)};--fg:${fgOn(c27(a))}"><button class="cov" data-open="${esc(a.id)}"><span class="tags">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}${isNew(a)?'<span class="tag new">NEW</span>':""}</span><span class="cn">${esc(a.n)}</span>${a.ft?`<span class="cf">${esc(a.ft)}</span>`:""}<span class="cb"><span>▶ 試聽</span><span class="t"${cst==="off"?' title="目前連不到人數資料"':""}>${PPL} ${cntTxt(a.id)}</span></span></button><button class="cheart${on?" on":""}" data-fav="${esc(a.id)}" aria-pressed="${on}" aria-label="${on?"取消想看":"想看"} ${esc(a.n)}">${on?"♥ 想看":"♡ 想看"}</button>${cst==="live"?`<i style="width:${k/mx*100}%"></i>`:""}</div>`}).join("")}</div>
   <p class="note" style="padding:8px max(4vw,14px) 28px">卡司依官方公布與新聞整理（至 2026/12/23），之後公布的會再補上。</p>`;
 }
 function renderPlan(){
@@ -574,8 +578,8 @@ function renderPanel(){
   const s=BYID[openId],y=s.day==="2027",c=y?c27(s):ST[SI[s.st]][1],on=favs.has(s.id),ids=y?s.sp:(SPOT[s.n]||[]);
   const q=s.n.replace(/\s*\[[A-Z]+\]/,"").split(/ ft\. | × | & | \+ /)[0];
   el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>
-  <div class="cover" style="--c:${c}"><i class="disc"></i><div class="sleeve"><span class="cv-st">${y?"2027 已公布":esc(s.st)}</span><span class="cv-n">${esc(s.n)}${y&&s.ft?`<small>${esc(s.ft)}</small>`:""}</span><span class="cv-t t">${y?"3/20–21・時間表未公布":`${s.day.slice(0,2)}/${s.day.slice(2)} ${hm(s.a)}–${hm(s.b)}`}</span></div></div>
-  <div class="prow"><button class="btn fav${on?" on":""}" id="pfav">${on?(y?"♥ 想看":"♥ 已在行程裡"):(y?"♡ 想看":"♡ 加入行程")}</button><span class="mute"${cst==="off"?' title="目前連不到人數資料"':""}>👥 擁擠人數 ${cntTxt(s.id)}</span></div>
+  <div class="cover" style="--c:${c};--fg:${fgOn(c)}"><i class="disc"></i><div class="sleeve"><span class="cv-st">${y?"2027 已公布":esc(s.st)}</span><span class="cv-n">${esc(s.n)}${y&&s.ft?`<small>${esc(s.ft)}</small>`:""}</span><span class="cv-t t">${y?"3/20–21・時間表未公布":`${s.day.slice(0,2)}/${s.day.slice(2)} ${hm(s.a)}–${hm(s.b)}`}</span></div></div>
+  <div class="prow"><button class="btn fav${on?" on":""}" id="pfav">${on?(y?"♥ 想看":"♥ 已在行程裡"):(y?"♡ 想看":"♡ 加入行程")}</button><span class="mute"${cst==="off"?' title="目前連不到人數資料"':""}>${PPL} 擁擠人數 ${cntTxt(s.id)}</span></div>
   ${ids.length?ids.map((a,i)=>`<iframe class="spf" src="https://open.spotify.com/embed/artist/${encodeURIComponent(a)}?utm_source=generator" height="${i?152:352}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify 試聽"></iframe>`).join(""):`<p class="mute">Spotify 上找不到這場。DJ、講座和特別企劃常常沒有上架。</p>`}
   <p><a class="btn" href="https://open.spotify.com/search/${encodeURIComponent(q)}" target="_blank" rel="noopener">在 Spotify 搜尋「${esc(q)}」</a></p>
   ${ids.length?`<p class="mute" style="font-size:13px">歌單由 Spotify 依名稱比對，如果不是同一團請用上面的搜尋。</p>`:""}`;
