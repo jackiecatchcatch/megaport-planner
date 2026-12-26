@@ -75,7 +75,9 @@ body.gv{padding-bottom:0}
 .mapbox figcaption{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.9}
 .lg{display:inline-flex;align-items:center;gap:6px;margin-right:14px;color:var(--ink)}.lgd{width:12px;height:12px;border-radius:999px;background:#33b3ee;border:2px solid #fff}.lgd.on{border-color:var(--ink);border-width:3px}.lgr{width:22px;height:4px;border-radius:999px;background:var(--hot)}.lgm{display:grid;place-items:center;width:20px;height:20px;border-radius:999px;background:#ec3e97;color:#fff;font:900 11px "Noto Sans TC",sans-serif;font-style:normal;border:2px solid #fff}
 .mapbox figure{margin:0}
-.sl{font:900 27px "Noto Sans TC",sans-serif;paint-order:stroke;stroke:light-dark(#f6efe2,#18222f);stroke-width:9px;stroke-linejoin:round;fill:var(--ink)}.sl.on{fill:var(--hot)}
+.sl{font:900 27px "Noto Sans TC",sans-serif;fill:var(--ink)}.sl.on{fill:#fff}
+.lm{font:800 24px "Noto Sans TC",sans-serif;fill:var(--ink)}
+.slb{fill:var(--bg);stroke:var(--line);stroke-width:2;opacity:.94}.slb.on{fill:var(--hot);stroke:var(--hot);opacity:1}
 #dot{transition:transform .25s}
 .sim{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bar);color:#fff;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;box-shadow:0 -4px 16px #0004}
 .sim .play{width:48px;height:48px;border-radius:50%;border:0;background:var(--hot);color:#fff;font-size:20px;cursor:pointer}
@@ -258,7 +260,7 @@ body.gv .foot,body.no26.gp .foot{margin-bottom:0}
 <body>
 <header>
   <h1>大港趕場機</h1>
-  <p>點演出看介紹、試聽，喜歡就加入行程；自動算趕場。每張卡下方的紅條＝擁擠的人數，越長越擠。</p>
+  <p>點卡片試聽、按想看收藏；時間表公布後會自動排趕場。每張卡最下面的橫條＝擁擠的人數，越長越擠。</p>
   <span class="hbtns"><button class="savebtn warn" id="savebtn" aria-label="存檔"><b>存檔</b><small>換手機也找得回來</small></button></span>
 </header>
 <div class="ctl">
@@ -440,11 +442,14 @@ function memLayer(M){
   let s="";for(const k in gp){const g=gp[k];g.forEach((m,i)=>{const n=g.length,a=n>1?i/n*2*Math.PI-Math.PI/2:0,r=n>1?(n>4?34:28):0,x=m.p[0]+Math.cos(a)*r,y=m.p[1]+Math.sin(a)*r;
     s+=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="${m.self?19:16}" fill="${MC[m.c%MC.length]}" stroke="#fff" stroke-width="${m.self?5:3}"/><text class="mi" y="7" text-anchor="middle">${esc([...m.name][0]||"?")}</text></g>`})}
   return s}
+// 地圖文字加圓角底：中文字寬約等於字級
+function pill(x,y,anc,t,fs,on,cls="sl"){const w=[...t].reduce((a,ch)=>a+(/[\x00-\x7f]/.test(ch)?fs*.6:fs),0)+18,h=fs+12,x0=anc==="end"?x-w+9:anc==="middle"?x-w/2:x-9;
+  return `<rect class="slb${on?" on":""}" x="${x0.toFixed(1)}" y="${(y-fs*.88-6).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="${h/2}"/><text class="${cls}${on?" on":""}" x="${x}" y="${y}" text-anchor="${anc}">${t}</text>`}
 function mapSVG(P,M){
   const route=P.filter(r=>r.walk&&r.walk.w>0).map(r=>`<polyline points="${PATH[SI[r.walk.from]][SI[r.walk.to]].map(p=>p.join(",")).join(" ")}" fill="none" style="stroke:var(--hot)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 12"/>`).join("");
   const mine=new Set(P.map(r=>r.s.st));
   const marks=ST.map(([n,c],i)=>{const[x,y]=POS[i],on=mine.has(n),[dx,dy,anc]=LBL[i],lx=x+dx;
-    return `<circle cx="${x}" cy="${y}" r="${on?17:12}" fill="${c}" style="stroke:${on?"var(--ink)":"#fff"}" stroke-width="${on?5:3}"/><text class="sl${on?" on":""}" x="${lx}" y="${y+dy}" text-anchor="${anc}">${n}</text>`}).join("");
+    return `<circle cx="${x}" cy="${y}" r="${on?17:12}" fill="${c}" style="stroke:${on?"var(--ink)":"#fff"}" stroke-width="${on?5:3}"/>${pill(lx,y+dy,anc,n,27,on)}`}).join("");
   return `<figure><svg viewBox="0 120 740 860" role="img" aria-label="駁二場地示意圖與你的移動路線">
   <rect x="0" y="120" width="740" height="860" style="fill:light-dark(#f6efe2,#18222f)"/>
   <path d="M245 120H325V440H245ZM245 470H358V980H245ZM0 120H14V980H0Z" style="fill:light-dark(#8fd3f0,#123a55)"/>
@@ -453,8 +458,8 @@ function mapSVG(P,M){
   <path d="M362 860h110v120H362ZM590 900h110v80H590Z" style="fill:light-dark(#e0d4bd,#223042)"/>
   <g style="stroke:light-dark(#d8c9ad,#2c3d52)" stroke-width="12" fill="none" stroke-linecap="round"><path d="M145 140V800M20 352H340M145 455H380V990M380 455H720M375 665H430L560 760L690 880V990M375 840L560 760M375 840L690 880M690 455V880"/></g>
   <g style="fill:light-dark(#fff,#3a4b60);stroke:light-dark(#a48c62,#6b7f96)" stroke-width="2"><rect x="236" y="344" width="98" height="16"/><rect x="236" y="447" width="128" height="16"/></g>
-  <text x="290" y="498" text-anchor="middle" font-size="22" font-weight="700" style="fill:light-dark(#2a6f8f,#7cc3e6)">大港橋</text>
-  <text x="520" y="962" text-anchor="middle" font-size="22" font-weight="700" style="fill:var(--mute)">高雄流行音樂中心</text>
+  ${pill(290,503,"middle","大港橋",24,false,"lm")}
+  ${pill(525,960,"middle","高雄流行音樂中心",24,false,"lm")}
   ${route}${marks}${M?memLayer(M):""}<g id="dot" style="display:none"><circle r="15" style="fill:var(--hot)" stroke="#fff" stroke-width="4"/></g></svg>
   <figcaption><span class="lg"><i class="lgd"></i>舞台（顏色同卡片）</span>${P.length?'<span class="lg"><i class="lgd on"></i>你行程裡的舞台</span><span class="lg"><i class="lgr"></i>移動路線</span>':""}${M&&M.length?'<span class="lg"><i class="lgm">小</i>團員（暱稱第一個字）</span>':""}<br>依官方 2026 場地圖簡化，距離為沿路步行估算。</figcaption></figure>`}
 function plan(day,m){
@@ -755,7 +760,7 @@ function renderBlind(){
   if(!a){$("#main").innerHTML=`<section class="blind"><button class="btn" id="blback">← 回卡司</button><h2>盲聽挖寶</h2><div class="bcard"><p class="bdone">你把已公布的都聽過一輪了</p><p class="mute">新一波卡司公布後會再補上。想看的團可以做成清單圖分享。</p><div class="row"><button class="btn primary" id="mkstory">產生我的想看清單圖</button><button class="btn" id="blreset">重新盲聽一輪</button></div></div></section>`;bindBlind();return}
   $("#main").innerHTML=`<section class="blind"><button class="btn" id="blback">← 回卡司</button><h2>盲聽挖寶</h2><p class="mute">不看團名，只聽音樂。按 ▶ 開始聽，喜歡就按想看，按完會揭曉是誰。</p>
   <div class="bcard"><div class="bhead" id="bhead"><span class="bq">?</span><span class="mute">第 ${BL.n} 團・還有 ${left} 團沒聽</span></div>
-  <div class="bplay" id="bplay"><div id="bembed"></div><div class="mfull" id="bmask"><button class="bpbtn" id="bpbtn" aria-label="播放" disabled><span class="bpi">…</span></button><div class="bpinfo"><span id="bpst">播放器載入中…</span><span class="bpbar"><i id="bpprog"></i></span></div></div></div>
+  <div class="bplay" id="bplay"><div id="bembed" aria-hidden="true"></div><div class="mfull" id="bmask"><button class="bpbtn" id="bpbtn" aria-label="播放" disabled><span class="bpi">…</span></button><div class="bpinfo"><span id="bpst">播放器載入中…</span><span class="bpbar"><i id="bpprog"></i></span></div></div></div>
   <div class="row bact" id="bact"><button class="btn primary" id="blwant">♡ 想看</button><button class="btn" id="blskip">下一團 →</button></div></div></section>`;
   bindBlind();mountPlayer(BT[a.id])}
 // Spotify iFrame API：播放器整個蓋住，用自己的按鈕控制（不依賴播放器在各裝置的排版）
@@ -770,17 +775,22 @@ function mountPlayer(track){
   withSpotify(A=>{const el=$("#bembed");if(!el||tok!==BL.tok)return;
     A.createController(el,{uri:"spotify:track:"+track,width:"100%",height:152},c=>{
       if(tok!==BL.tok){try{c.destroy()}catch(e){}return}
-      BL.ctl=c;const b=$("#bpbtn"),st=$("#bpst");
+      BL.ctl=c;const b=$("#bpbtn"),st=$("#bpst");hideFrame();
       const ready=()=>{if(b&&b.disabled){b.disabled=false;b.querySelector(".bpi").textContent="▶";b.setAttribute("aria-label","播放");if(st)st.textContent="按 ▶ 開始聽（約 30 秒片段）"}};
       c.addListener("ready",ready);setTimeout(ready,4000);
       c.addListener("playback_update",e=>{const d=e.data||{},bb=$("#bpbtn"),s2=$("#bpst"),pg=$("#bpprog");if(!bb)return;
         bb.querySelector(".bpi").textContent=d.isPaused?"▶":"❚❚";bb.setAttribute("aria-label",d.isPaused?"播放":"暫停");
         if(s2)s2.textContent=d.isPaused?(d.position?"已暫停":"按 ▶ 開始聽（約 30 秒片段）"):"播放中…";
         if(pg&&d.duration)pg.style.width=Math.min(100,d.position/d.duration*100)+"%"})})})}
+// 揭曉前：Spotify iframe 的 title 會帶曲名與團名，改成中性標題並移出無障礙樹；遮罩區塊以外都 inert。
+function hideFrame(){const f=$("#bembed iframe")||$("#bplay iframe");if(!f)return;
+  const lock=()=>{if(BL.rev)return;if(f.title!=="盲聽播放器")f.title="盲聽播放器";f.setAttribute("aria-hidden","true");f.tabIndex=-1};
+  lock();BL.mo&&BL.mo.disconnect();BL.mo=new MutationObserver(lock);BL.mo.observe(f,{attributes:true,attributeFilter:["title","aria-hidden","tabindex"]})}
+function showFrame(){BL.mo&&BL.mo.disconnect();BL.mo=null;$("#bplay [aria-hidden]")?.removeAttribute("aria-hidden");const f=$("#bplay iframe");if(!f)return;f.title="Spotify 播放器";f.removeAttribute("aria-hidden");f.removeAttribute("tabindex")}
 function revealBlind(want){
   const a=BL.cur;if(!a||BL.rev)return;BL.rev=true;BL.want=want;seen.add(a.id);ls.set("mp26seen",[...seen]);
   discBump("bs-"+a.id);if(want){setFav(a.id,true);BL.w++;discBump("bw-"+a.id)}
-  $("#bmask")?.remove();
+  $("#bmask")?.remove();showFrame();
   $("#bhead").innerHTML=`<span class="tags">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}${isNew(a)?'<span class="tag new">NEW</span>':""}</span><b class="bname">${esc(a.n)}</b>${a.ft?`<span class="cf">${esc(a.ft)}</span>`:""}<span class="mute">${want?"♥ 已加入想看":"這團先跳過，之後在卡片牆也找得到"}</span>`;
   $("#bact").innerHTML=`<button class="btn primary" id="blnext">繼續盲聽 →</button><button class="btn" data-open="${esc(a.id)}">看這團的卡片</button>${BL.w&&BL.w%3===0&&want?'<button class="btn" id="mkstory">產生想看清單圖</button>':""}`;
   bindBlind()}
