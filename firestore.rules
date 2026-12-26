@@ -1,17 +1,31 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 人流：stats/counts，每個欄位是一場演出的收藏人數。
-    // 每次寫入都要附上 _k（這次改的是哪一場），規則只允許那一場 +1 或 -1。
+    // 人流：stats/counts，每個欄位是一場演出的想看人數。
+    // 每次寫入都要附上 _k（這次改的是哪一場）。每人每場只能算一次：
+    // +1 時要在同一批寫入建立 marks/{uid}_{場次}，-1 時要在同一批刪掉它。
     match /stats/counts {
       allow read: if true;
-      allow create: if validKey(request.resource.data._k)
+      allow create: if request.auth != null && validKey(request.resource.data._k)
                     && request.resource.data.keys().hasOnly([request.resource.data._k, '_k'])
-                    && request.resource.data[request.resource.data._k] == 1;
-      allow update: if validKey(request.resource.data._k)
+                    && request.resource.data[request.resource.data._k] == 1
+                    && markAdded(request.resource.data._k);
+      allow update: if request.auth != null && validKey(request.resource.data._k)
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly([request.resource.data._k, '_k'])
-                    && (request.resource.data[request.resource.data._k] - resource.data.get(request.resource.data._k, 0)) in [1, -1]
-                    && request.resource.data.keys().size() < 300;
+                    && request.resource.data.keys().size() < 300
+                    && ((delta(request.resource.data._k) == 1 && markAdded(request.resource.data._k))
+                     || (delta(request.resource.data._k) == -1 && markRemoved(request.resource.data._k)));
+    }
+    // 想看紀錄：只有本人讀得到自己的，不能列出；只能跟著人數一起建立／刪除。
+    match /marks/{mid} {
+      allow get: if request.auth != null && mid.matches(request.auth.uid + '_.+');
+      allow list, update: if false;
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['k'])
+                    && validKey(request.resource.data.k)
+                    && mid == request.auth.uid + '_' + request.resource.data.k
+                    && countAfter(request.resource.data.k) == countBefore(request.resource.data.k) + 1;
+      allow delete: if request.auth != null && mid == request.auth.uid + '_' + resource.data.k
+                    && countAfter(resource.data.k) == countBefore(resource.data.k) - 1;
     }
     // 發現量測：stats/disc，op-（試聽）bs-（盲聽揭曉）bw-（盲聽想看），只能 +1，前端不可讀。
     match /stats/disc {
@@ -42,7 +56,9 @@ service cloud.firestore {
                     && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t is int;
       allow list, update, delete: if false;
       match /members/{uid} {
-        allow read: if validCode(g);
+        // 要先加入（自己有一筆團員資料）才看得到其他團員，亂猜代碼的人會出現在名單上。
+        allow read: if validCode(g) && request.auth != null
+                    && exists(/databases/$(database)/documents/groups/$(g)/members/$(request.auth.uid));
         allow create, update: if request.auth != null && request.auth.uid == uid
                               && okMember(request.resource.data)
                               && exists(/databases/$(database)/documents/groups/$(g));
@@ -60,7 +76,14 @@ service cloud.firestore {
     }
     function validKey(k) { return k is string && k.matches('^(03(21|22)-[0-9]{1,2}-[0-9]{4}|27-[0-9]{1,2})$'); }
     function discKey(k) { return k is string && k.matches('^(op|bs|bw)-27-[0-9]{1,2}$'); }
-    function validCode(c) { return c.matches('^[2-9A-HJKMNP-Z]{6}$'); }
+    function validCode(c) { return c.matches('^[2-9A-HJKMNP-Z]{6}([2-9A-HJKMNP-Z]{2})?$'); }
+    function counts() { return /databases/$(database)/documents/stats/counts; }
+    function markPath(k) { return /databases/$(database)/documents/marks/$(request.auth.uid + '_' + k); }
+    function markAdded(k) { return !exists(markPath(k)) && existsAfter(markPath(k)); }
+    function markRemoved(k) { return exists(markPath(k)) && !existsAfter(markPath(k)); }
+    function delta(k) { return request.resource.data[k] - resource.data.get(k, 0); }
+    function countBefore(k) { return exists(counts()) ? get(counts()).data.get(k, 0) : 0; }
+    function countAfter(k) { return getAfter(counts()).data.get(k, 0); }
     function okState(d) {
       return d.keys().hasOnly(['f', 'keep', 'pace', 't'])
           && d.f is list && d.f.size() <= 400

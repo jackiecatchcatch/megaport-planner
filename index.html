@@ -608,8 +608,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openId)closePanel()
 /* ---------- 存檔：存檔碼 + Google 登入 ---------- */
 const AB="23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 let code=ls.get("mp26code",null),user=null,lastT=ls.get("mp26t",0),saveTimer=null,saveState="";
-if(typeof code!=="string"||!/^[2-9A-HJKMNP-Z]{6}$/.test(code))code=null;
-const fmtCode=c=>c.slice(0,3)+"-"+c.slice(3);
+if(typeof code!=="string"||!/^[2-9A-HJKMNP-Z]{6}([2-9A-HJKMNP-Z]{2})?$/.test(code))code=null;
+const fmtCode=c=>c.length===8?c.slice(0,4)+"-"+c.slice(4):c.slice(0,3)+"-"+c.slice(3);
 const normCode=v=>String(v).toUpperCase().replace(/[^0-9A-Z]/g,"");
 const inApp=/Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent);
 const stateNow=()=>({f:[...favs],keep:[...S.keep],pace:S.pace,t:lastT});
@@ -644,8 +644,8 @@ function renderSave(el){
   ${code?`<div class="code t" id="codebig">${fmtCode(code)}</div>
     <p>之後每次改動都會自動存到這組代碼。在別台手機按「用存檔碼讀取」輸入它，就能讀回來。<b>請截圖或抄下來，弄丟就找不回。</b></p>
     <div class="row"><button class="btn primary" id="copycode">複製存檔碼</button><button class="btn" id="forget">這台不再用這組</button></div>`
-  :`<p>按一下產生一組 6 碼代碼，之後每次改動都會自動存。</p><button class="btn primary" id="mkcode"${MP.cloud?"":" disabled"}>產生存檔碼</button>`}
-  <form id="loadf" class="row"><label for="codein">用存檔碼讀取</label><input id="codein" maxlength="8" placeholder="例如 K7P-2QX" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"><button class="btn">讀取</button></form>
+  :`<p>按一下產生一組 8 碼代碼，之後每次改動都會自動存。</p><button class="btn primary" id="mkcode"${MP.cloud?"":" disabled"}>產生存檔碼</button>`}
+  <form id="loadf" class="row"><label for="codein">用存檔碼讀取</label><input id="codein" maxlength="9" placeholder="例如 K7PQ-2XMB" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"><button class="btn">讀取</button></form>
   </section>
   <section class="sv"><h3>Google 帳號<small>最保險</small></h3>
   ${user?`<p>已登入 <b>${esc(user.name)}</b>。在別台裝置登入同一個帳號，收藏就會同步過去。</p><button class="btn" id="logout">登出</button>`
@@ -666,13 +666,13 @@ function renderSave(el){
 async function createCode(){
   if(!MP.cloud)return;
   try{
-    let c="";for(let i=0;i<5&&!c;i++){const r=crypto.getRandomValues(new Uint32Array(6));const t=[...r].map(x=>AB[x%AB.length]).join("");if(!(await MP.cloud.loadCode(t)))c=t}
+    let c="";for(let i=0;i<5&&!c;i++){const r=crypto.getRandomValues(new Uint32Array(8));const t=[...r].map(x=>AB[x%AB.length]).join("");if(!(await MP.cloud.loadCode(t)))c=t}
     if(!c)throw 0;
     code=c;ls.set("mp26code",c);persist();MP.cloud.watchCode(c);toast("存檔碼已產生");
   }catch(e){toast("產生失敗，請稍後再試")}
 }
 async function loadByCode(v){
-  const c=normCode(v);if(!/^[2-9A-HJKMNP-Z]{6}$/.test(c)){toast("存檔碼是 6 個英數字，例如 K7P-2QX");return}
+  const c=normCode(v);if(!/^[2-9A-HJKMNP-Z]{6}([2-9A-HJKMNP-Z]{2})?$/.test(c)){toast("存檔碼是 8 個英數字（舊的是 6 個），例如 K7PQ-2XMB");return}
   if(!MP.cloud){toast("目前連不到雲端");return}
   try{const d=await MP.cloud.loadCode(c);if(!d){toast("找不到這組存檔碼");return}
     applyState(d,true);code=c;ls.set("mp26code",c);persist();MP.cloud.watchCode(c);toast("已讀取，和這台的收藏合併了")}
@@ -1018,19 +1018,29 @@ if(cfg&&cfg.apiKey){
   try{
     const V="10.12.2";
     const {initializeApp}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-    const {getFirestore,doc,onSnapshot,setDoc,getDoc,increment}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
-    const app=initializeApp(cfg),db=getFirestore(app),ref=doc(db,"stats","counts");
+    const {getFirestore,doc,onSnapshot,setDoc,getDoc,increment,writeBatch,connectFirestoreEmulator}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+    const app=initializeApp(cfg),db=getFirestore(app);
+    // 只有本機網址加 ?emu 才連模擬器（測試用，線上不會觸發）
+    const EMU=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&/[?&]emu\b/.test(location.search);
+    if(EMU)connectFirestoreEmulator(db,"127.0.0.1",8180);
+    const ref=doc(db,"stats","counts");
     const dref=doc(db,"stats","disc");
-    window.MP.remote={bump:(id,d)=>setDoc(ref,{[id]:increment(d),_k:id},{merge:true}),disc:k=>setDoc(dref,{[k]:increment(1),_k:k},{merge:true})};
     onSnapshot(ref,s=>window.MP.setCounts(s.exists()?s.data():{}),()=>window.MP.offline());
     const A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+    const auth0=A.getAuth(app);if(EMU)A.connectAuthEmulator(auth0,"http://127.0.0.1:9099",{disableWarnings:true});
+    const uidNow=async()=>{if(!auth0.currentUser)await A.signInAnonymously(auth0);return auth0.currentUser.uid};
+    // 每人每場只算一次：人數和 marks/{uid}_{場次} 一起寫。舊的想看沒有紀錄，取消時不扣（規則無法證明是誰按的）。
+    window.MP.remote={
+      bump:async(id,d)=>{const uid=await uidNow(),m=doc(db,"marks",uid+"_"+id);let has=false;try{has=(await getDoc(m)).exists()}catch(e){}
+        if(d>0===has)return;const b=writeBatch(db);d>0?b.set(m,{k:id}):b.delete(m);b.set(ref,{[id]:increment(d>0?1:-1),_k:id},{merge:true});return b.commit()},
+      disc:k=>setDoc(dref,{[k]:increment(1),_k:k},{merge:true})};
     const {collection,deleteDoc}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
-    const auth=A.getAuth(app);let unC=null,unU=null,unG=null;
+    const auth=auth0;let unC=null,unU=null,unG=null;
     const mapU=u=>u&&!u.isAnonymous?{uid:u.uid,name:u.displayName||u.email||"Google 帳號"}:null;
     const ensure=async()=>{if(!auth.currentUser)await A.signInAnonymously(auth);return auth.currentUser.uid};
     const get=async r=>{const s=await getDoc(r);return s.exists()?s.data():null};
     const watch=(r,old)=>{old&&old();return r?onSnapshot(r,s=>{if(!s.metadata.hasPendingWrites&&s.exists())window.MP.onRemote(s.data())},()=>{}):null};
-    const uref=()=>doc(db,"users",auth.currentUser.uid);
+    const uref=()=>doc(db,"users",auth.currentUser.uid),gW={};
     window.MP.cloud={
       saveCode:(c,st)=>setDoc(doc(db,"saves",c),st),
       loadCode:c=>get(doc(db,"saves",c)),
@@ -1048,7 +1058,10 @@ if(cfg&&cfg.apiKey){
       create:async c=>{await ensure();return setDoc(doc(db,"groups",c),{t:Date.now()})},
       put:async(c,me)=>{const uid=await ensure();return setDoc(doc(db,"groups",c,"members",uid),me)},
       leave:async c=>{if(auth.currentUser)await deleteDoc(doc(db,"groups",c,"members",auth.currentUser.uid))},
-      watch:c=>{unG&&unG();unG=c?onSnapshot(collection(db,"groups",c,"members"),s=>window.MP.onGroup(s.docs.map(d=>Object.assign({id:d.id},d.data()))),()=>{}):null}};
+      // 規則要求先寫入自己的團員資料才能讀，剛開團／加入時可能還沒寫完，被擋就稍後重試。
+      watch:(c,tries=0)=>{unG&&unG();unG=null;if(!c)return;const gen=gW.n=(gW.n||0)+1;
+        unG=onSnapshot(collection(db,"groups",c,"members"),s=>window.MP.onGroup(s.docs.map(d=>Object.assign({id:d.id},d.data()))),
+          e=>{if(e.code==="permission-denied"&&tries<15)setTimeout(()=>{if(gen===gW.n)window.MP.group.watch(c,tries+1)},1500)})}};
     window.MP.cloudReady();
     A.onAuthStateChanged(auth,u=>window.MP.onAuth(mapU(u)));
   }catch(e){window.MP.offline()}
