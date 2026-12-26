@@ -118,12 +118,16 @@ body.y27{padding-bottom:0}
 .cd .t{display:block;font-size:clamp(44px,8vw,72px);line-height:1}
 .tools27{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px max(4vw,14px)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;padding:0 max(4vw,14px)}
-.card{position:relative;overflow:hidden;min-height:168px;border:0;border-radius:10px;background:var(--c);color:#111;text-align:left;padding:14px 14px 34px;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;transition:transform .15s}
+.card{position:relative;overflow:hidden;border-radius:10px;background:var(--c);color:#111;transition:transform .15s}
+.card .cov{all:unset;box-sizing:border-box;width:100%;min-height:168px;padding:14px 14px 50px;cursor:pointer;display:flex;flex-direction:column;gap:2px;text-align:left;font-family:"Noto Sans TC",sans-serif}
+.card .cov:focus-visible{outline:3px solid #111;outline-offset:-6px;border-radius:10px}
+.cheart{position:absolute;right:8px;bottom:9px;min-height:36px;padding:0 12px;border-radius:999px;border:2px solid #111;background:#fff9;color:#111;font:800 15px "Noto Sans TC",sans-serif;cursor:pointer}
+.cheart.on{background:#111;color:#fff}.cheart:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .card:hover{transform:translateY(-2px)}
 .card .tag{align-self:flex-start;background:#111;color:#fff;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px;margin-bottom:6px}
 .card .cn{font-weight:900;font-size:clamp(22px,3vw,28px);line-height:1.1;overflow-wrap:anywhere;margin-top:auto}
 .card .cf{font-weight:700;font-size:15px;opacity:.8}
-.card .cb{position:absolute;left:14px;right:14px;bottom:10px;display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.card .cb{position:absolute;left:14px;bottom:17px;display:flex;gap:12px;font-size:14px;font-weight:700;pointer-events:none}
 .card>i{position:absolute;left:0;bottom:0;height:5px;background:#e60012}
 .card.on{box-shadow:inset 0 0 0 4px #111}
 .card.sel{outline:4px solid var(--hot);outline-offset:2px}
@@ -383,7 +387,8 @@ for(const a of L27)BYID[a.id]=Object.assign({day:"2027",st:null},a);
 const PAL=ST.map(s=>s[1]);const c27=a=>PAL[(+a.id.slice(3)-1)%PAL.length];
 const ls={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let favs=new Set(ls.get("mp26favs",[]).filter(id=>BYID[id]));
-let counts={},live=false;
+let counts={},live=false,cst="load";
+const cntTxt=id=>cst==="live"?String(cnt(id)):"—";
 const S=Object.assign({day:"2027",view:"grid",pace:1,keep:[],clock:780},ls.get("mp26set",{}));
 const SHOW26=false; /* 2026 時間表先隱藏；2027 時間表上線時改回 true 並換成新資料 */
 if(!SHOW26&&(S.day==="0321"||S.day==="0322")){S.day="2027";if(S.view!=="group")S.view="grid"}
@@ -466,7 +471,7 @@ function renderLineup(){
   const sorted=S.sort27?[...L27].sort((a,b)=>cnt(b.id)-cnt(a.id)):L27;
   $("#main").innerHTML=`<section class="hero27"><div><h2>2027 大港開唱</h2><p class="t big">3/20 六 – 3/21 日・高雄駁二</p><p>已公布 <b>${L27.length}</b> 組，時間表還沒出。先點卡片試聽，喜歡就按「想看」；時間表公布後，想看的團會直接排進你的趕場行程。</p></div><div class="cd">${days>0?`<span class="t">${days}</span>天後開唱`:"開唱中"}</div></section>
   <div class="tools27"><span class="mute">👥 = 擁擠的人數，越多越擠</span><span class="row" style="margin:0"><button class="btn primary" id="mkstory">產生我的想看清單圖</button><button class="btn" id="sort27">${S.sort27?"照公布順序":"照擁擠人數排"}</button></span></div>
-  <div class="cards">${sorted.map(a=>{const k=cnt(a.id),on=favs.has(a.id);return `<button class="card${on?" on":""}${openId===a.id?" sel":""}" data-open="${esc(a.id)}" style="--c:${c27(a)}">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}<span class="cn">${esc(a.n)}</span>${a.ft?`<span class="cf">${esc(a.ft)}</span>`:""}<span class="cb"><span>▶ 試聽</span><span class="t">${on?"♥ 想看・":""}👥 ${k}</span></span><i style="width:${k/mx*100}%"></i></button>`}).join("")}</div>
+  <div class="cards">${sorted.map(a=>{const k=cnt(a.id),on=favs.has(a.id);return `<div class="card${on?" on":""}${openId===a.id?" sel":""}" data-id="${esc(a.id)}" style="--c:${c27(a)}"><button class="cov" data-open="${esc(a.id)}">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}<span class="cn">${esc(a.n)}</span>${a.ft?`<span class="cf">${esc(a.ft)}</span>`:""}<span class="cb"><span>▶ 試聽</span><span class="t"${cst==="off"?' title="目前連不到人數資料"':""}>👥 ${cntTxt(a.id)}</span></span></button><button class="cheart${on?" on":""}" data-fav="${esc(a.id)}" aria-pressed="${on}" aria-label="${on?"取消想看":"想看"} ${esc(a.n)}">${on?"♥ 想看":"♡ 想看"}</button>${cst==="live"?`<i style="width:${k/mx*100}%"></i>`:""}</div>`}).join("")}</div>
   <p class="note" style="padding:8px max(4vw,14px) 28px">卡司依官方公布與新聞整理（至 2026/12/23），之後公布的會再補上。</p>`;
 }
 function renderPlan(){
@@ -548,14 +553,14 @@ function renderPanel(){
   const q=s.n.replace(/\s*\[[A-Z]+\]/,"").split(/ ft\. | × | & | \+ /)[0];
   el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>
   <div class="cover" style="--c:${c}"><i class="disc"></i><div class="sleeve"><span class="cv-st">${y?"2027 已公布":esc(s.st)}</span><span class="cv-n">${esc(s.n)}${y&&s.ft?`<small>${esc(s.ft)}</small>`:""}</span><span class="cv-t t">${y?"3/20–21・時間表未公布":`${s.day.slice(0,2)}/${s.day.slice(2)} ${hm(s.a)}–${hm(s.b)}`}</span></div></div>
-  <div class="prow"><button class="btn fav${on?" on":""}" id="pfav">${on?(y?"♥ 想看":"♥ 已在行程裡"):(y?"♡ 想看":"♡ 加入行程")}</button><span class="mute">👥 擁擠人數 ${cnt(s.id)}</span></div>
+  <div class="prow"><button class="btn fav${on?" on":""}" id="pfav">${on?(y?"♥ 想看":"♥ 已在行程裡"):(y?"♡ 想看":"♡ 加入行程")}</button><span class="mute"${cst==="off"?' title="目前連不到人數資料"':""}>👥 擁擠人數 ${cntTxt(s.id)}</span></div>
   ${ids.length?ids.map((a,i)=>`<iframe class="spf" src="https://open.spotify.com/embed/artist/${encodeURIComponent(a)}?utm_source=generator" height="${i?152:352}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify 試聽"></iframe>`).join(""):`<p class="mute">Spotify 上找不到這場。DJ、講座和特別企劃常常沒有上架。</p>`}
   <p><a class="btn" href="https://open.spotify.com/search/${encodeURIComponent(q)}" target="_blank" rel="noopener">在 Spotify 搜尋「${esc(q)}」</a></p>
   ${ids.length?`<p class="mute" style="font-size:13px">歌單由 Spotify 依名稱比對，如果不是同一團請用上面的搜尋。</p>`:""}`;
   el.classList.add("v");
   $("#pfav").onclick=()=>toggleFav(s.id);$("#pclose").onclick=closePanel;
 }
-function openPanel(id){if(!BYID[id])return;openId=id;renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));document.querySelector(`.b[data-id="${CSS.escape(id)}"],.card[data-open="${CSS.escape(id)}"]`)?.classList.add("sel")}
+function openPanel(id){if(!BYID[id])return;openId=id;renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));document.querySelector(`.b[data-id="${CSS.escape(id)}"],.card[data-id="${CSS.escape(id)}"]`)?.classList.add("sel")}
 function closePanel(){openId=null;renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"))}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openId)closePanel()});
 /* ---------- 存檔：存檔碼 + Google 登入 ---------- */
@@ -690,10 +695,11 @@ function renderFood(){
   <div class="fnote">${FOOD27.length?"":"<b>2027 的攤位還沒公布</b>，官方通常開唱前才會公布美食地圖，公布後會換上。"}下面是 <b>2024 年港邊市集</b>（共 ${total} 攤美食）的名單，給你參考會有哪些類型，不代表 2027 一定會來。資料來源：<a href="https://www.nownews.com/news/6394858" target="_blank" rel="noopener">NOWnews 2024/3/30</a>。</div>
   ${!q&&!fmine?`<div class="fz"><h3>2024 媒體推薦<small>NOWnews 精選</small></h3></div><div class="picks">${FPICK.map(([n,d])=>`<div class="pick"><b>${esc(n)}</b><span>${esc(d)}</span><button class="fi${yum.has(n)?" on":""}" data-yum="${esc(n)}" aria-pressed="${yum.has(n)}">${yum.has(n)?"♥ 想吃":"♡ 想吃"}</button></div>`).join("")}</div>`:""}
   <div class="ftools"><input id="fq" type="search" placeholder="搜尋：咖哩、BBQ、咖啡、冰淇淋…" value="${esc(fq)}" aria-label="搜尋店名"><span class="seg"><button id="fall" aria-pressed="${!fmine}">全部</button><button id="fmine" aria-pressed="${fmine}">我想吃 ${yum.size||""}</button></span></div>
-  ${zs||`<p class="empty" style="padding:12px max(4vw,14px)">${fmine?"還沒有想吃的，點店名就會加進來。":"找不到，換個關鍵字試試。"}</p>`}
+  ${zs||`<p class="empty" style="padding:12px max(4vw,14px)">${q?(fmine?`搜尋「${esc(fq.trim())}」在想吃清單裡沒有結果。`:`找不到「${esc(fq.trim())}」，換個關鍵字試試。`)+` <button class="btn" id="fclr">清除搜尋</button>`:"還沒有想吃的，點店名就會加進來。"}</p>`}
   <p class="note" style="padding:12px max(4vw,14px) 28px">非官方整理；攤位、位置以現場與官方公告為準。「想吃」只存在這台裝置。</p>`;
   const i=$("#fq");i.oninput=()=>{fq=i.value;const p=i.selectionStart;renderFood();const j=$("#fq");j.focus();j.setSelectionRange(p,p)};
-  $("#fall").onclick=()=>{fmine=false;renderFood()};$("#fmine").onclick=()=>{fmine=true;renderFood()};
+  $("#fall").onclick=()=>{fmine=false;renderFood()};$("#fmine").onclick=()=>{fmine=true;fq="";renderFood()};
+  const c=$("#fclr");if(c)c.onclick=()=>{fq="";renderFood();$("#fq").focus()};
 }
 $("#main").addEventListener("click",e=>{const b=e.target.closest("[data-yum]");if(!b)return;const n=b.dataset.yum,on=!yum.has(n);on?yum.add(n):yum.delete(n);ls.set("mp26food",[...yum]);toast(on?"♥ 想吃":"已移除");renderFood()});
 function renderGrpBtn(){const b=$("#grptab");b.textContent=G.code?`揪團・${groupList().length} 人`:"揪團"}
@@ -786,9 +792,9 @@ async function joinGroup(v){
 setInterval(()=>{if(S.view==="group")placeGroup()},30000);
 $("#savebtn").onclick=openSave;
 window.MP={remote:null,
-  setCounts(d){const c={};for(const k in d)if(BYID[k]&&typeof d[k]==="number")c[k]=Math.max(0,d[k]);counts=c;live=true;
+  setCounts(d){const c={};for(const k in d)if(BYID[k]&&typeof d[k]==="number")c[k]=Math.max(0,d[k]);counts=c;live=true;cst="live";
     $("#note").textContent="2026 年的時間表給你先練習趕場。♥ 是所有使用者的收藏加總；撞場時到「我的行程」可以選要看完還是先走。";render()},
-  offline(){$("#note").textContent+=" 目前連不到人流資料，♥ 只算你自己。"},
+  offline(){if(cst==="off")return;cst="off";$("#note").textContent+=" 目前連不到人流資料，♥ 只算你自己。";render()},
   cloud:null,
   cloudReady(){if(code)MP.cloud.watchCode(code);renderSaveBtn();if(openId==="__save")renderPanel();if(G.code){MP.group.watch(G.code);gsync()}},
   beforeUidChange:()=>leaveDoc(),
@@ -797,6 +803,7 @@ window.MP={remote:null,
     if(u)MP.cloud.loadUser().then(d=>{if(d)applyState(d,true);persist();MP.cloud.watchUser(true)}).catch(()=>{});else MP.cloud.watchUser(false)},
   onRemote(d){if(d&&typeof d.t==="number"&&d.t>lastT&&!saveTimer){lastT=d.t;ls.set("mp26t",lastT);applyState(d,false);ls.set("mp26favs",[...favs]);toast("已同步其他裝置的變更")}}};
 $("#main").addEventListener("click",e=>{
+  const f=e.target.closest("[data-fav]");if(f){toggleFav(f.dataset.fav);requestAnimationFrame(()=>document.querySelector(`[data-fav="${CSS.escape(f.dataset.fav)}"]`)?.focus());return}
   const b=e.target.closest(".b,[data-open]");
   if(b){openPanel(b.dataset.id||b.dataset.open);return}
   const k=e.target.closest("[data-keep]");
