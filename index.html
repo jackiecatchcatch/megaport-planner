@@ -190,6 +190,20 @@ body.y27{padding-bottom:0}
 @media(max-width:600px){.savebtn{padding:4px 10px}.savebtn b{font-size:15px}.savebtn b.t{font-size:17px}.savebtn small{font-size:11px}.code{font-size:36px}}
 .hbtns{margin-left:auto;display:flex;gap:8px;align-self:center}.hbtns .savebtn{margin-left:0}
 body.gp #views,body.gp .opts,body.gp #note{display:none}
+.tags{display:flex;gap:6px;margin-bottom:6px}.card .tags .tag{margin-bottom:0}.tag.new{background:var(--hot)!important;color:#fff}
+.disc27{padding:14px max(4vw,14px) 0}.btn.big{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:60px;padding:8px 18px;font-size:19px}.btn.big small{font-size:13px;font-weight:500;opacity:.85}
+.rand{margin:14px max(4vw,14px) 0;padding:12px 14px;border-radius:10px;border:2px solid var(--c);display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rtxt{display:flex;flex-direction:column;min-width:0}.rtxt b{font-size:22px;line-height:1.2;overflow-wrap:anywhere}.rsub{font-size:14px;color:var(--mute)}
+.sortnote{margin:0;padding:0 max(4vw,14px) 10px;font-size:14px}
+.blind{padding:16px max(4vw,14px) 40px;max-width:640px}.blind h2{margin:12px 0 4px;font-size:clamp(30px,6vw,44px);font-weight:900}.blind>p{margin:0 0 14px}
+.bcard{border:2px solid var(--ink);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.bhead{display:flex;flex-direction:column;gap:4px;min-height:70px;justify-content:center}.bq{font:900 44px/1 "Noto Sans TC",sans-serif}.bname{font-size:clamp(26px,6vw,36px);font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+.bplay{position:relative;height:152px;border-radius:12px;overflow:hidden}.bplay iframe{border:0;width:100%;height:152px;display:block}
+.bplay .m1,.bplay .m2{position:absolute;background:#2a2f3a;display:block}
+.bplay .m1{left:0;right:0;top:0;height:102px;background:repeating-linear-gradient(135deg,#2a2f3a 0 14px,#303644 14px 28px)}
+.bplay .m2{left:0;bottom:0;height:50px;width:calc(100% - 50px);display:flex;align-items:center;padding-left:14px;color:#fff;font:700 15px "Noto Sans TC",sans-serif;font-style:normal}
+.bhead .tag{background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px}.bhead .tags{margin:0}
+.bact{margin:0}.bact .btn{flex:1;min-height:48px;font-size:17px}.bdone{font-size:22px;font-weight:900;margin:0}
 .fhero{padding:clamp(18px,4vw,34px) max(4vw,14px) 10px;border-bottom:3px solid var(--ink)}.fhero h2{margin:0;font-size:clamp(30px,6vw,44px);font-weight:900}.fhero p{margin:6px 0 0;max-width:42em}
 .fnote{margin:12px max(4vw,14px) 0;padding:10px 12px;border:2px dashed var(--line);border-radius:10px;font-size:14px;color:var(--mute)}
 .ftools{display:flex;flex-wrap:wrap;gap:6px;padding:12px max(4vw,14px) 4px;align-items:center}.ftools input{flex:1 1 180px;min-height:40px;border:2px solid var(--line);border-radius:999px;padding:0 14px;font:500 16px "Noto Sans TC",sans-serif;background:none;color:var(--ink)}
@@ -391,6 +405,8 @@ let counts={},live=false,cst="load";
 const cntTxt=id=>cst==="live"?String(cnt(id)):"—";
 const S=Object.assign({day:"2027",view:"grid",pace:1,keep:[],clock:780},ls.get("mp26set",{}));
 const SHOW26=false; /* 2026 時間表先隱藏；2027 時間表上線時改回 true 並換成新資料 */
+if(S.view==="blind")S.view="grid";
+if(typeof S.s27!=="string")S.s27=S.sort27?"crowd":"disc";delete S.sort27;
 if(!SHOW26&&(S.day==="0321"||S.day==="0322")){S.day="2027";if(S.view!=="group")S.view="grid"}
 delete S.walk;if(!S.v27){S.day="2027";S.v27=1}if(![0.8,1,1.4].includes(S.pace))S.pace=1;if(!Array.isArray(S.keep))S.keep=[];delete S.crowd;delete S.mode;
 $("#clock").value=S.clock;
@@ -468,10 +484,15 @@ function renderGrid(){
 }
 function renderLineup(){
   const mx=Math.max(1,...L27.map(a=>cnt(a.id))),fest=new Date(2027,2,20),now=new Date(),days=Math.ceil((fest-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
-  const sorted=S.sort27?[...L27].sort((a,b)=>cnt(b.id)-cnt(a.id)):L27;
+  if(!dOrd&&(cst!=="load"||ls.get("mp26cc",null)))dOrd=discoveryOrder(cst==="live"?counts:ls.get("mp26cc",{}));
+  const sorted=S.s27==="crowd"?[...L27].sort((a,b)=>cnt(b.id)-cnt(a.id)):S.s27==="disc"&&dOrd?dOrd:L27;
+  if(!rpick)rpick=pickRandom();
   $("#main").innerHTML=`<section class="hero27"><div><h2>2027 大港開唱</h2><p class="t big">3/20 六 – 3/21 日・高雄駁二</p><p>已公布 <b>${L27.length}</b> 組，時間表還沒出。先點卡片試聽，喜歡就按「想看」；時間表公布後，想看的團會直接排進你的趕場行程。</p></div><div class="cd">${days>0?`<span class="t">${days}</span>天後開唱`:"開唱中"}</div></section>
-  <div class="tools27"><span class="mute">👥 = 擁擠的人數，越多越擠</span><span class="row" style="margin:0"><button class="btn primary" id="mkstory">產生我的想看清單圖</button><button class="btn" id="sort27">${S.sort27?"照公布順序":"照擁擠人數排"}</button></span></div>
-  <div class="cards">${sorted.map(a=>{const k=cnt(a.id),on=favs.has(a.id);return `<div class="card${on?" on":""}${openId===a.id?" sel":""}" data-id="${esc(a.id)}" style="--c:${c27(a)}"><button class="cov" data-open="${esc(a.id)}">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}<span class="cn">${esc(a.n)}</span>${a.ft?`<span class="cf">${esc(a.ft)}</span>`:""}<span class="cb"><span>▶ 試聽</span><span class="t"${cst==="off"?' title="目前連不到人數資料"':""}>👥 ${cntTxt(a.id)}</span></span></button><button class="cheart${on?" on":""}" data-fav="${esc(a.id)}" aria-pressed="${on}" aria-label="${on?"取消想看":"想看"} ${esc(a.n)}">${on?"♥ 想看":"♡ 想看"}</button>${cst==="live"?`<i style="width:${k/mx*100}%"></i>`:""}</div>`}).join("")}</div>
+  ${randBlock()}
+  <div class="disc27"><button class="btn primary big" id="goblind">🎧 盲聽挖寶<small>不看團名只聽歌，聽完才揭曉</small></button></div>
+  <div class="tools27"><span class="seg" id="sort27s" aria-label="排序">${[["disc","發現順序"],["ann","公布順序"],["crowd","擁擠人數"]].map(([k,t])=>`<button data-s="${k}" aria-pressed="${S.s27===k}">${t}</button>`).join("")}</span><button class="btn" id="mkstory">產生我的想看清單圖</button></div>
+  <p class="mute sortnote">${S.s27==="disc"?"發現順序：最新一波和想看人數少的團輪流排前面，每天換一次。":S.s27==="ann"?"照官方公布的先後排。":"👥 = 擁擠的人數，越多越擠。"}</p>
+  <div class="cards">${sorted.map(a=>{const k=cnt(a.id),on=favs.has(a.id);return `<div class="card${on?" on":""}${openId===a.id?" sel":""}" data-id="${esc(a.id)}" style="--c:${c27(a)}"><button class="cov" data-open="${esc(a.id)}"><span class="tags">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}${isNew(a)?'<span class="tag new">NEW</span>':""}</span><span class="cn">${esc(a.n)}</span>${a.ft?`<span class="cf">${esc(a.ft)}</span>`:""}<span class="cb"><span>▶ 試聽</span><span class="t"${cst==="off"?' title="目前連不到人數資料"':""}>👥 ${cntTxt(a.id)}</span></span></button><button class="cheart${on?" on":""}" data-fav="${esc(a.id)}" aria-pressed="${on}" aria-label="${on?"取消想看":"想看"} ${esc(a.n)}">${on?"♥ 想看":"♡ 想看"}</button>${cst==="live"?`<i style="width:${k/mx*100}%"></i>`:""}</div>`}).join("")}</div>
   <p class="note" style="padding:8px max(4vw,14px) 28px">卡司依官方公布與新聞整理（至 2026/12/23），之後公布的會再補上。</p>`;
 }
 function renderPlan(){
@@ -507,7 +528,7 @@ function where(t,day=S.day,m){
 }
 function placeNow(){
   if(S.view==="group"){placeGroup();return}
-  if(S.day==="2027"||S.view==="food")return;
+  if(S.day==="2027"||S.view==="food"||S.view==="blind")return;
   const t=+S.clock,y=(t-T0)*PX+46,n=$("#now"),me=$("#me"),w=where(t);
   if(n){n.style.top=y+"px";n.firstChild.textContent=hm(t)}
   if(me){const g=$("#grid"),tw=g.querySelector(".tcol").offsetWidth,cw=(g.clientWidth-tw)/11,cx=i=>tw+cw*(i+.5);
@@ -527,22 +548,23 @@ function render(){
   document.querySelectorAll("#pace button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.p===S.pace));
   document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.view));
   const sx=$("#wrap")?.scrollLeft;
-  const gpv=S.view==="group"||S.view==="food";
+  const gpv=S.view==="group"||S.view==="food"||S.view==="blind";
   document.body.classList.toggle("y27",!gpv&&S.day==="2027");document.body.classList.toggle("gv",!gpv&&S.day!=="2027"&&S.view==="grid");document.body.classList.toggle("gp",gpv);
   document.body.classList.toggle("no26",!SHOW26);
   if(gpv)document.querySelectorAll("#days button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===S.view));
-  S.view==="food"?renderFood():gpv?renderGroup():S.day==="2027"?renderLineup():S.view==="grid"?renderGrid():renderPlan();
+  S.view==="blind"?(document.querySelector("#main .blind")||renderBlind()):S.view==="food"?renderFood():gpv?renderGroup():S.day==="2027"?renderLineup():S.view==="grid"?renderGrid():renderPlan();
   if($("#wrap")){if(sx)$("#wrap").scrollLeft=sx;fitWrap(sx==null)}
   placeNow();ls.set("mp26set",S);
   if(openId){renderPanel();document.querySelector(`.b[data-id="${CSS.escape(openId)}"]`)?.classList.add("sel")}
 }
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("v");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("v"),1600)}
-function toggleFav(id){
-  const on=!favs.has(id);on?favs.add(id):favs.delete(id);persist();
+function setFav(id,on){
+  if(on===favs.has(id))return;on?favs.add(id):favs.delete(id);persist();
   counts[id]=Math.max(0,cnt(id)+(on?1:-1));
   if(MP.remote)MP.remote.bump(id,on?1:-1).catch(()=>toast("人流同步失敗，收藏已存在這台裝置"));
-  toast(on?(id.startsWith("27-")?"♥ 想看":"♥ 加入行程"):"已移除");render();
+  toast(on?(id.startsWith("27-")?"♥ 想看":"♥ 加入行程"):"已移除");
 }
+function toggleFav(id){setFav(id,!favs.has(id));render()}
 const SPOT={"AVRALIZE [DE]":["6h9Yjv46RWsgt2NQ1F6Jb5"],"AiNA THE END [JP]":["5k7KS34gxQbzdQaXWSOVKC"],"Aooo [JP]":["2Tz9q3iKdePddG0s46E9X2"],"BAND-MAID [JP]":["5Wh3G01Xfxn2zzEZNpuYHH"],"BBFFMF":["5O8J8WassRWJWfg6WDK1Ox"],"BRADD + 阿法":["1T72OjsUb6ZGUElSwtixNO","3NvVbjPU6W2AOEWitAUqwe"],"COLD DEW":["1wK8TaYMCje9VRs0y1R8b7"],"DCIV + Lazy Habits":["1ek0Tv8frXGgW6GCCE2jit","3Bwm7GVj1bGNj6fxf80OKP"],"DJ QuestionMark":["2IW4lytcDNwEMQWAWCMYti"],"DJ 賴皮 MR.SKIN":["2VzOzwYyC1C6s8oHArjQmo"],"DSPS":["4EJY7H6gmi3nXtTvt2ddD7"],"EmptyORio":["5XuYYh7VssmjmETxEBUF2M"],"Flowstrong + Dac":["3KgKUvLzPtJSiXz0WC71YH","0nWX29koulPYFLJoMxIpJx"],"FunkyMo ft. 小尾巴":["4qYwZQPZRdnMnjnlXWM19A"],"Gummy B × 陳嫺靜":["041GibkKYtPdNlIAqxs1gs","4wbipbaGeTXkuF5paNuJqB"],"HUSH":["5Mx85GBWB3PbMOhZAVxXkR"],"Hiromi's Sonicwonder":["7DeuppKQdCVhuWrzzCBBpc"],"Infernal Chaos":["7vmFTSdU7nsz7m7dItytcd"],"KINAKO & 東京中央線":["2TjqgFvoG2UWJmur5tu8IE"],"Käärijä [FI]":["6LkMGN0t3HDNL8hIvma70r"],"LAWA ft. Angie安吉":["6YRem17JxNaJkYGXm13ElV","4FtbSiZ7Ev2pCRnowp1WIU"],"LEIGHT NINE":["38sVAbWd44wDnLHL1cdKcw"],"MOTIF HIVE":["0TzZGtByDjlFroO4ZX5WnK"],"Manic Sheep":["6JXdjqMVpq61fvihemTbfI"],"Mong Tong × XTRUX":["61QVaGjYK4UNd6uTz7Lzuo"],"MoonD'shake":["4SJCiABYv6wZlnDJMfKLER"],"NEE [JP]":["1gh7KnvnbRnc1gXEPuV8KH"],"NOVELISTS [FR]":["6o8sDniHcZPM1SixvjKiYS"],"P!SCO":["5ucZzHHKydsmjyZJT9vOWe"],"Plutato":["3A3zuAop7uM5dY6Vs41dsR"],"TOOBOE [JP]":["0HZLpOSMHpalBlUnONhynN"],"That's My Shhh":["5iUU1iEJjzYNmZv8l2rMVp"],"The Birthday [JP]":["58zME34zPsQx58YXCyFryH"],"Yappy":["28G5rtbvCmWsjyp5G6LwMe"],"Yokkorio":["5yGZhAsU9EHqFszyq19jXg"],"debloop":["0xOOE7MZvWploulCZXFnQR"],"jo0ji [JP]":["5Wfhi0FggHCfOSa3ux39fk"],"milet [JP]":["45ft4DyTCEJfQwTBHXpdhM"],"the band apart [JP]":["6g7JH6zxP3JTfg7i8bZwbf"],"ゲシュタルト乙女 ft. yurinasia":["7gBefUcQxW9DQljFrjOFwL","7fkVAsI7xk3O6EhsUq0wep"],"五月五日 [KR]":["59THIwTnvgT7SeGFzocky2"],"倒車入庫":["5dnOo3EpTCmEnLwoC4tP78"],"共振效應":["6NqHU787X96L2d3ItfceoM"],"南瓜妮歌迷俱樂部":["0bOeyvNd7Y87TJ15SH2HnS"],"壓滿俱樂部":["7FtWMxCoS1Hu7WW8O9Qj7F"],"多米多羅 ft. 可凡":["6PhjEg6DFAQedTqRjlrau6"],"大象體操 紀錄長片":["2rqNUPgkBgbhcRabUQ5C9g"],"巨大的轟鳴":["1eIwDRL56k56ZlGNcIvMz8"],"帕崎拉":["5nXlEFPq9PX2TJjNA6ZgbW"],"庵心自在所":["2seNyxWz5SOuYTmhxetJjJ"],"康士坦的變化球":["4fmdz90I7bCk35iK6GZ9fK"],"忘憂水":["6hwGNRMHwuw0jJxLV6UBzA"],"怕胖團 ft. 陽帆":["0jz8mea3EKbqvOxZY6skBz","6ojI4XJq5CM2JtGSdx3dE3"],"恆月三途":["0BeS0OZOWqc3LmKedIh9vP"],"憂憂 ft. 奕碩":["3t5mkVPf9oeHvrkNJa41Jt","7sfPm6sLvBx4jIGNpNoCjq"],"打倒三明治":["50FEJC364l9cY3wTRZQ8I8"],"拍謝少年 ft. AYUNi D":["6c4IBMTcnFDhsKHXNSBBvp","73IyP7qAS0gk2yz1D25nzh"],"昭霖 & 甜吻吻":["6QG7iU3HlpXfClUyquYIj3","3IrU6z6QTIKhbZiV9P47PL"],"李竺芯 ft. 妮妃雅‧瘋":["0qI7jcxX3CFiafnkAe7Rjp"],"沈默紳士":["0GV5nHc17AGtGu5Z0dG2hi"],"洪安妮":["3ZlBKjbfPWDT0RUWTpWzwv"],"海豚刑警":["5F14oggNO5Nvl08UsULzaT"],"滅火器":["7qBIgabdHdcr6NLujDxWAU"],"漂流出口":["2MTlHJpV27LEGE9HYVBGxy"],"無妄合作社":["6py5j29igdKEvG75sZpTbW"],"猫膽汁":["3jB1rrv3m8Uass8V0WBjX4"],"畫室":["1B7Kl4sj7umXtT5FYsvtNU"],"當代電影大師":["1Zho9gJQQCYaLYKkmWp337"],"破地獄":["4rgGqYYp43VQDKdRHnDrgw"],"粉紅噪音":["6KqJmhq0XyOpT4LOyd5qxK"],"美麗本人 ft. 異鄉人":["2EqCLoWLxNjPIBQLRtNRE9"],"芒果醬":["1t1GIb4bb1lARAXwWEekUN"],"落日飛車":["7BqRcZsHYYQeqMAOp7e532"],"薄荷葉 ft. JB":["60rRASfjRQDHGKsnmef9oN"],"血肉果汁機 ft. 陳亞蘭":["78ltY2tUrZpkWJ9CWYGZfl","3XxVdSWDoDukvxYG9aSssX"],"謝金燕":["7J59BD03maCvbOJKBlryQK"],"鄭宜農":["0mVEQWHpQc30NdVqwtj8WJ"],"陳以恆":["26ptiw0RrtrYZcRPPGHj5G"],"隨性 ft. 婷文":["49HrBvSTA170eDdlemSH62","3W7hlg14oaYsK8hnZpbhoA"],"震樂堂":["7JdvpeT6SiyVpfQDp9QmBi"],"馬尾 ft. 立長":["4wFJB4d7JL4ehriQU0vaKf"],"體熊專科":["6XJMXBBFw2cpcFhytyv5Q4"],"黃宇寒":["58na39JAZ12nojYGPuqdWg"],"黃雨晴":["2Peqh4pXySabABIVbVbKZf"]};
 let openId=null;
 function renderPanel(){
@@ -560,7 +582,7 @@ function renderPanel(){
   el.classList.add("v");
   $("#pfav").onclick=()=>toggleFav(s.id);$("#pclose").onclick=closePanel;
 }
-function openPanel(id){if(!BYID[id])return;openId=id;renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));document.querySelector(`.b[data-id="${CSS.escape(id)}"],.card[data-id="${CSS.escape(id)}"]`)?.classList.add("sel")}
+function openPanel(id){if(!BYID[id])return;openId=id;if(id.startsWith("27-")&&!opened.has(id)){opened.add(id);discBump("op-"+id)}renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));document.querySelector(`.b[data-id="${CSS.escape(id)}"],.card[data-id="${CSS.escape(id)}"]`)?.classList.add("sel")}
 function closePanel(){openId=null;renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"))}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openId)closePanel()});
 /* ---------- 存檔：存檔碼 + Google 登入 ---------- */
@@ -681,6 +703,59 @@ function groupList(){
   const uid=MP.group?.uid(),me={id:uid||"me",name:G.name||"我",c:hashC(uid||G.name),f:[...favs],keep:S.keep,pace:S.pace,ck:G.ck.st,ckt:G.ck.t,self:true,...(G.gps&&G.me?{la:G.me.la,lo:G.me.lo,ga:G.me.acc,gt:G.me.t}:{})};
   return [me,...G.members.filter(m=>m.id!==uid&&Date.now()-(m.t||0)<36e5*18)];
 }
+/* ---------- 發現：資料 ---------- */
+// 新一波公布時：L27 照公布順序加在最後，NEW_FROM 改成新一波第一組的編號，BT 補代表曲。
+const NEW_FROM=28;
+const BT={"27-1":"4VWia4zwaAj2QIkwQOKRKN","27-2":"4lMysZMPPzBLm90mvJ0NIb","27-3":"5NfPjjpfNsodIepI8NpKKR","27-4":"11ICbSvouuJxSbLLqb4FRi","27-5":"734QSO7rqVb92X9QhpgSjL","27-6":"14yBnx8OgewkomPdibPIkq","27-7":"4Wp619Vp6dCd0hvpPIxHxh","27-8":"50YDD6PZQE5lbysUrGWFfG","27-9":"5K7IQItZvV8YBf7yyryiX0","27-10":"7cGOvVOl288qBGQdh6O4iw","27-11":"0aLvKLJHxaOUCFbtulgHqR","27-12":"0ye62umZYhwpcyvm7zRwJy","27-13":"4Z8QDgU488bygGmZZuK38A","27-14":"1xoff2IjgU2e8ICXJHR8jZ","27-15":"7Egt4kjQazyGjdyYKK3tj4","27-16":"0J7qw1ytCPgMb5Z1JbDtFE","27-17":"0zoQJ4LQwgaenF2UvKme8T","27-18":"2JZtLMTPaS2HCf2T9FVDc6","27-19":"2zxTWsY4rtRNknu3jD3ciq","27-20":"1aidhg40dABxuI8bGoGlS9","27-21":"3TobXG9ivqpURP1VqOjSpN","27-23":"33fBN3sd0HStBCLfRf5ntG","27-24":"2105350rTMpMnDT2WvnkZ6","27-25":"0InYOQQHeBIIMySjQJbxCv","27-26":"0wor4CORSoJtyN8YmNCxVU","27-27":"4BsNwEqW6rWIeCz424R8uq","27-28":"3DngNesCaLMr8NRJ9xwD4u","27-29":"5fjEiArjIAmylnzFT2k2Ro","27-30":"4zzYcvl6AkDUMgVJN2SZfd","27-31":"2tTO2OFiSkyOXuExTRZSgO","27-32":"6nKQaZtDM2OZGbPPXh6mP6","27-33":"402gAJwkY0LqYnoyPtJSl8","27-34":"1pfRUXEKzcqyCcUynSBTd0","27-35":"24iu3TB3Ct8EYxXc1oUFLi","27-36":"3H8A8zhXiJC0eMo43jRzxj","27-37":"6nnuXbSEmmjcoX33XMzKQE"};
+const isNew=a=>+a.id.slice(3)>=NEW_FROM;
+/* ---------- 發現：佇列（純函式） ---------- */
+function rng(seed){let x=(seed>>>0)||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296}}
+function shuffle(arr,r){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const daySeed=(d=new Date())=>d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate();
+// 發現順序：最新一波（A）、想看人數不高於中位數的團（B，每天洗牌）、其他（C，照公布順序）輪流排。
+function discoveryOrder(c,seed=daySeed()){
+  const r=rng(seed),A=shuffle(L27.filter(isNew),r),rest=L27.filter(a=>!isNew(a));
+  const v=rest.map(a=>c[a.id]||0).sort((x,y)=>x-y),med=v[Math.floor(v.length/2)]||0;
+  const B=shuffle(rest.filter(a=>(c[a.id]||0)<=med),r),C=rest.filter(a=>(c[a.id]||0)>med),out=[];
+  while(A.length||B.length||C.length)for(const q of[A,B,C])if(q.length)out.push(q.shift());
+  return out}
+// 想看人數越少越容易被抽到（權重 1/(1+n)²）。
+function wpick(list,c,r=Math.random){const w=list.map(a=>1/Math.pow(1+(c[a.id]||0),2));let t=w.reduce((x,y)=>x+y,0)*r();for(let i=0;i<list.length;i++){t-=w[i];if(t<=0)return list[i]}return list[list.length-1]}
+let dOrd=null,rpick=null,seen=new Set(ls.get("mp26seen",[]).filter(id=>BYID[id])),recent=ls.get("mp26rand",[]);
+function pickRandom(){
+  let pool=L27.filter(a=>!favs.has(a.id)&&!recent.includes(a.id));
+  if(!pool.length){recent=[];pool=L27.filter(a=>!favs.has(a.id));if(!pool.length)pool=L27}
+  const a=wpick(pool,counts);recent=[...recent,a.id].slice(-12);ls.set("mp26rand",recent);return a}
+const blindPool=()=>L27.filter(a=>BT[a.id]&&!favs.has(a.id)&&!seen.has(a.id));
+const discBump=k=>{if(MP.remote?.disc)MP.remote.disc(k).catch(()=>{})};
+const opened=new Set();
+function randBlock(){const a=rpick;if(!a)return"";const on=favs.has(a.id);
+  return `<section class="rand" style="--c:${c27(a)}"><div class="rtxt"><span class="mute">隨機一團・想看人數少的優先</span><b>${esc(a.n)}</b><span class="rsub">${a.tag?esc(a.tag):""}${a.ft?" · "+esc(a.ft):""}</span></div><div class="row" style="margin:0"><button class="btn primary" data-open="${esc(a.id)}">▶ 試聽</button><button class="btn" data-fav="${esc(a.id)}" aria-pressed="${on}">${on?"♥ 想看":"♡ 想看"}</button><button class="btn" id="reroll">再抽一團</button></div></section>`}
+/* ---------- 發現：盲聽 ---------- */
+const BL={cur:null,rev:false,want:false,n:0,w:0};
+function renderBlind(){
+  if(!BL.cur){const pool=blindPool();BL.cur=pool.length?wpick(pool,counts):null;BL.rev=false;BL.want=false;if(BL.cur)BL.n++}
+  const a=BL.cur,left=blindPool().length;
+  if(!a){$("#main").innerHTML=`<section class="blind"><button class="btn" id="blback">← 回卡司</button><h2>盲聽挖寶</h2><div class="bcard"><p class="bdone">你把已公布的都聽過一輪了 🎉</p><p class="mute">新一波卡司公布後會再補上。想看的團可以做成清單圖分享。</p><div class="row"><button class="btn primary" id="mkstory">產生我的想看清單圖</button><button class="btn" id="blreset">重新盲聽一輪</button></div></div></section>`;bindBlind();return}
+  $("#main").innerHTML=`<section class="blind"><button class="btn" id="blback">← 回卡司</button><h2>盲聽挖寶</h2><p class="mute">不看團名，只聽音樂。按右下角 ▶ 開始聽，喜歡就按想看，按完會揭曉是誰。</p>
+  <div class="bcard"><div class="bhead" id="bhead"><span class="bq">?</span><span class="mute">第 ${BL.n} 團・還有 ${left} 團沒聽</span></div>
+  <div class="bplay" id="bplay"><iframe src="https://open.spotify.com/embed/track/${encodeURIComponent(BT[a.id])}?utm_source=generator" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="盲聽播放器"></iframe><i class="m1"></i><i class="m2"><span>🎧 盲聽中・按右邊 ▶</span></i></div>
+  <div class="row bact" id="bact"><button class="btn primary" id="blwant">♡ 想看</button><button class="btn" id="blskip">下一團 →</button></div></div></section>`;
+  bindBlind()}
+function revealBlind(want){
+  const a=BL.cur;if(!a||BL.rev)return;BL.rev=true;BL.want=want;seen.add(a.id);ls.set("mp26seen",[...seen]);
+  discBump("bs-"+a.id);if(want){setFav(a.id,true);BL.w++;discBump("bw-"+a.id)}
+  $("#bplay").querySelectorAll(".m1,.m2").forEach(e=>e.remove());
+  $("#bhead").innerHTML=`<span class="tags">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}${isNew(a)?'<span class="tag new">NEW</span>':""}</span><b class="bname">${esc(a.n)}</b>${a.ft?`<span class="cf">${esc(a.ft)}</span>`:""}<span class="mute">${want?"♥ 已加入想看":"這團先跳過，之後在卡片牆也找得到"}</span>`;
+  $("#bact").innerHTML=`<button class="btn primary" id="blnext">繼續盲聽 →</button><button class="btn" data-open="${esc(a.id)}">看這團的卡片</button>${BL.w&&BL.w%3===0&&want?'<button class="btn" id="mkstory">產生想看清單圖</button>':""}`;
+  bindBlind()}
+function bindBlind(){
+  const on=(id,f)=>{const e=$("#"+id);if(e)e.onclick=f};
+  on("blback",()=>{S.view="grid";S.day="2027";render();scrollTo(0,0)});
+  on("blwant",()=>revealBlind(true));on("blskip",()=>revealBlind(false));
+  on("blnext",()=>{BL.cur=null;renderBlind();scrollTo(0,0)});
+  on("blreset",()=>{seen.clear();ls.set("mp26seen",[]);BL.cur=null;BL.n=0;renderBlind()});
+  const el=$("#main .blind");if(el)el.addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b){e.stopPropagation();openPanel(b.dataset.open)}},{once:false})}
 /* ---------- 覓食 ---------- */
 const FOOD27=[]; // 官方公布 2027 美食地圖後填入：{n,z,d}
 const FZ=[["港邊市集 × foodpanda 專區", "小港祭舞台旁", ["阿美嬤紅茶奶", "小扁擔米糕", "空空塔可飯 Konkon Taco Rice", "浪頭叔叔 Uncle Waves", "H&H現炸吉拿棒", "食好粿大富粿", "ThisBALL.pancakes", "泰渴泰式奶茶", "Eric’s kitchen 艾瑞克廚房 ft. 迷因炸雞", "糯夫米糕", "緩食甜點 Lentement", "柒壹喫堂大港版刈包", "香茗茶行1946", "ONE-R 章魚燒", "尻雞實驗室", "Temperature Studio 溫度劑", "美滿總匯 MM Fantastic Club", "叄男美式三明治The 3rd"]], ["美食餐車", "", ["Taugamma頭家嬤煙燻BBQ", "Mr. Cowboy 牛仔先生", "What’s up 熱狗堡", "Machala馬查拉漢堡", "CAMPO蔬食古巴三明治", "LA la Taco 啦啦塔可餐車", "糸屯貝果_me too bage", "鯊到蚵仔煎", "海龜哺哺", "Jimny Coffee 居米珈琲"]], ["三輪車攤", "", ["小日秀秀", "川田 手切冰淇淋-貳店", "焼き焼きYAKI", "熊老闆地瓜球", "FULL SANDWICH", "頑固油飯", "WEBBERGER", "小俠愛吃沙威瑪", "貳春Smoothie", "SNOW 雪諾義式冰淇淋", "敝姓蔡。可麗餅", "喵屋，爌肉星球", "炸鷄合作社", "逐夢__烤餅", "印度脆球-帕尼布尼", "魷嫩有蝦", "傲蕉香蕉煎餅", "日腸小室", "鄰座熱狗堡", "嫩比金豬"]], ["風格桌攤（美食）", "", ["杦月初。植感食光", "歐拉蔬食", "Jameson美式煙燻BBQ", "就想吃蛋餅", "餃人", "旗津順-烤小卷", "CHEF PETER CUISINE 半個流浪廚師", "金香香豆腐", "TAEBAK 韓食", "純愛小吃部", "アケド騎樓雞排", "BULA冷奶油咖椰吐司", "老爸麵線", "想不到mobile kitchen", "吃草的妞", "平和居", "蔦丘｜日式", "元濱大叔滷味專家", "狂草咖哩", "一杯手撕雞吧", "堡貝蛋", "超好吃豬肋排｜市集概念店", "炸魚小鎮", "花得法廚房", "浪丸燒", "隅生雞蛋糕", "MOODY 泰式手作調飲", "駱駝婦人-北非料理", "小啡巷 Coffee Alley", "AI-YO哎呦愛玉", "吉獅。吉事 吉拿棒", "一點點mini可頌", "怪獸鈴噹銅鑼燒 MonsterDorayaki", "Yen的廚房la cocina de Yen", "Kaju義式手作冰淇淋", "冰冰蹦蹦", "黑輪妹の三輪車", "爅登煙醺 Modern Smoker B.B.Q", "恩美刈包", "美滿雞媽媽炸雞百貨", "擼串串 / 燒烤專門", "CHU CHU炒泡麵", "饗食", "R.E泰式奶茶", "SINGHOMEI 咖椰球", "旦旦鳥蛋", "布魯托熱狗堡", "泊塢 屋台酒食", "家庭號傳統甜品"]], ["帳篷攤位", "", ["HOT BOX BARBECUE", "吉米樂狗", "溫度漢堡 We-Do Burger", "臺米菜飯TAIMIRICE", "邱記碳烤", "iff coffee 若且唯若", "春日糖餅", "butterkaka 美式肉桂捲", "新村站著吃烤肉", "五桐號", "搖滾雞炸雞專賣店", "倉。挽肉君", "天天來冷飲DGCD", "Akau Coffee 猻物咖啡", "MÚO", "沙嗲佬", "迪記法式豬舌飯", "一人一伴 ともだち", "明宏拔絲地瓜", "旁聽席", "海王餃煎製", "微醺花園X海味", "好初早餐", "巴歌浪小聚所", "BELIEF比立福牛排", "巷宮刈包 SIANG GONG"]]];
@@ -792,7 +867,7 @@ async function joinGroup(v){
 setInterval(()=>{if(S.view==="group")placeGroup()},30000);
 $("#savebtn").onclick=openSave;
 window.MP={remote:null,
-  setCounts(d){const c={};for(const k in d)if(BYID[k]&&typeof d[k]==="number")c[k]=Math.max(0,d[k]);counts=c;live=true;cst="live";
+  setCounts(d){const c={};for(const k in d)if(BYID[k]&&typeof d[k]==="number")c[k]=Math.max(0,d[k]);counts=c;live=true;cst="live";ls.set("mp26cc",c);
     $("#note").textContent="2026 年的時間表給你先練習趕場。♥ 是所有使用者的收藏加總；撞場時到「我的行程」可以選要看完還是先走。";render()},
   offline(){if(cst==="off")return;cst="off";$("#note").textContent+=" 目前連不到人流資料，♥ 只算你自己。";render()},
   cloud:null,
@@ -817,8 +892,14 @@ function fitWrap(first){const w=$("#wrap");if(!w)return;const top=w.getBoundingC
   if(first){const y=(+S.clock-T0)*PX;w.scrollTop=Math.max(0,y-w.clientHeight/3)}}
 addEventListener("resize",()=>fitWrap());
 $("#scrim").onclick=closePanel;
-$("#days").onclick=e=>{const d=e.target.dataset.d;if(!d)return;if(d==="group"||d==="food")S.view=d;else{S.day=d;if(S.view==="group"||S.view==="food")S.view="grid"}render();scrollTo(0,0)};
-document.addEventListener("click",e=>{if(e.target.id==="sort27"){S.sort27=!S.sort27;render()}if(e.target.id==="mkstory")makeStory()});
+$("#days").onclick=e=>{const d=e.target.dataset.d;if(!d)return;if(d==="group"||d==="food")S.view=d;else{S.day=d;if(S.view==="group"||S.view==="food"||S.view==="blind")S.view="grid"}render();scrollTo(0,0)};
+document.addEventListener("click",e=>{
+  const so=e.target.closest("#sort27s [data-s]");if(so){S.s27=so.dataset.s;render();return}
+  const id=e.target.closest("button")?.id;
+  if(id==="mkstory")makeStory();
+  else if(id==="goblind"){S.view="blind";BL.cur=null;renderBlind();render();scrollTo(0,0)}
+  else if(id==="reroll"){rpick=pickRandom();render()}
+});
 /* ---------- 想看清單圖（IG 限動 1080×1920） ---------- */
 let SH=null;
 function wrapLines(x,text,maxW){const tk=text.match(/[A-Za-z0-9!'’.\-&+]+|\s+|./gu)||[];const out=[];let line="";
@@ -893,7 +974,8 @@ if(cfg&&cfg.apiKey){
     const {initializeApp}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
     const {getFirestore,doc,onSnapshot,setDoc,getDoc,increment}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
     const app=initializeApp(cfg),db=getFirestore(app),ref=doc(db,"stats","counts");
-    window.MP.remote={bump:(id,d)=>setDoc(ref,{[id]:increment(d),_k:id},{merge:true})};
+    const dref=doc(db,"stats","disc");
+    window.MP.remote={bump:(id,d)=>setDoc(ref,{[id]:increment(d),_k:id},{merge:true}),disc:k=>setDoc(dref,{[k]:increment(1),_k:k},{merge:true})};
     onSnapshot(ref,s=>window.MP.setCounts(s.exists()?s.data():{}),()=>window.MP.offline());
     const A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
     const {collection,deleteDoc}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
