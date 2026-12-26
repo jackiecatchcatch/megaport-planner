@@ -204,10 +204,10 @@ body.gp #views,body.gp .opts,body.gp #note{display:none}
 .blind{padding:16px max(4vw,14px) 40px;max-width:640px}.blind h2{margin:12px 0 4px;font-size:clamp(30px,6vw,44px);font-weight:900}.blind>p{margin:0 0 14px}
 .bcard{border:2px solid var(--ink);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px}
 .bhead{display:flex;flex-direction:column;gap:4px;min-height:70px;justify-content:center}.bq{font:900 44px/1 "Noto Sans TC",sans-serif}.bname{font-size:clamp(26px,6vw,36px);font-weight:900;line-height:1.15;overflow-wrap:anywhere}
-.bplay{position:relative;height:152px;border-radius:12px;overflow:hidden}.bplay iframe{border:0;width:100%;height:152px;display:block}
-.bplay .m1,.bplay .m2{position:absolute;background:#2a2f3a;display:block}
-.bplay .m1{left:0;right:0;top:0;height:102px;background:repeating-linear-gradient(135deg,#2a2f3a 0 14px,#303644 14px 28px)}
-.bplay .m2{left:0;bottom:0;height:50px;width:calc(100% - 50px);display:flex;align-items:center;padding-left:14px;color:#fff;font:700 15px "Noto Sans TC",sans-serif;font-style:normal}
+.bplay{position:relative;height:152px;border-radius:12px;overflow:hidden}.bplay #bembed,.bplay iframe{border:0;width:100%;height:152px;display:block}
+.mfull{position:absolute;inset:0;display:flex;align-items:center;gap:16px;padding:0 18px;background:repeating-linear-gradient(135deg,#2a2f3a 0 14px,#303644 14px 28px);color:#fff}
+.bpbtn{flex:none;width:72px;height:72px;border-radius:999px;border:0;background:var(--hot);color:#fff;font:900 28px/1 "Noto Sans TC",sans-serif;cursor:pointer}.bpbtn:disabled{background:#555;cursor:wait}.bpbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.bpinfo{flex:1;display:flex;flex-direction:column;gap:10px;font:700 15px "Noto Sans TC",sans-serif}.bpbar{display:block;height:6px;border-radius:999px;background:#ffffff30;overflow:hidden}.bpbar i{display:block;height:100%;width:0;background:#fff}
 .bhead .tag{background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px}.bhead .tags{margin:0}
 .bact{margin:0}.bact .btn{flex:1;min-height:48px;font-size:17px}.bdone{font-size:22px;font-weight:900;margin:0}
 .fhero{padding:clamp(18px,4vw,34px) max(4vw,14px) 10px;border-bottom:3px solid var(--ink)}.fhero h2{margin:0;font-size:clamp(30px,6vw,44px);font-weight:900}.fhero p{margin:6px 0 0;max-width:60em;text-wrap:pretty}
@@ -753,21 +753,41 @@ function renderBlind(){
   if(!BL.cur){const pool=blindPool();BL.cur=pool.length?wpick(pool,counts):null;BL.rev=false;BL.want=false;if(BL.cur)BL.n++}
   const a=BL.cur,left=blindPool().length;
   if(!a){$("#main").innerHTML=`<section class="blind"><button class="btn" id="blback">← 回卡司</button><h2>盲聽挖寶</h2><div class="bcard"><p class="bdone">你把已公布的都聽過一輪了</p><p class="mute">新一波卡司公布後會再補上。想看的團可以做成清單圖分享。</p><div class="row"><button class="btn primary" id="mkstory">產生我的想看清單圖</button><button class="btn" id="blreset">重新盲聽一輪</button></div></div></section>`;bindBlind();return}
-  $("#main").innerHTML=`<section class="blind"><button class="btn" id="blback">← 回卡司</button><h2>盲聽挖寶</h2><p class="mute">不看團名，只聽音樂。按右下角 ▶ 開始聽，喜歡就按想看，按完會揭曉是誰。</p>
+  $("#main").innerHTML=`<section class="blind"><button class="btn" id="blback">← 回卡司</button><h2>盲聽挖寶</h2><p class="mute">不看團名，只聽音樂。按 ▶ 開始聽，喜歡就按想看，按完會揭曉是誰。</p>
   <div class="bcard"><div class="bhead" id="bhead"><span class="bq">?</span><span class="mute">第 ${BL.n} 團・還有 ${left} 團沒聽</span></div>
-  <div class="bplay" id="bplay"><iframe src="https://open.spotify.com/embed/track/${encodeURIComponent(BT[a.id])}?utm_source=generator" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="盲聽播放器"></iframe><i class="m1"></i><i class="m2"><span>${HP} 盲聽中・按右邊 ▶</span></i></div>
+  <div class="bplay" id="bplay"><div id="bembed"></div><div class="mfull" id="bmask"><button class="bpbtn" id="bpbtn" aria-label="播放" disabled><span class="bpi">…</span></button><div class="bpinfo"><span id="bpst">播放器載入中…</span><span class="bpbar"><i id="bpprog"></i></span></div></div></div>
   <div class="row bact" id="bact"><button class="btn primary" id="blwant">♡ 想看</button><button class="btn" id="blskip">下一團 →</button></div></div></section>`;
-  bindBlind()}
+  bindBlind();mountPlayer(BT[a.id])}
+// Spotify iFrame API：播放器整個蓋住，用自己的按鈕控制（不依賴播放器在各裝置的排版）
+let spApi=null,spWait=[];
+function withSpotify(f){if(spApi)return f(spApi);spWait.push(f);if(spWait.length>1)return;
+  window.onSpotifyIframeApiReady=A=>{spApi=A;spWait.splice(0).forEach(g=>g(A))};
+  const sc=document.createElement("script");sc.src="https://open.spotify.com/embed/iframe-api/v1";sc.async=true;
+  sc.onerror=()=>{spWait=[];const st=$("#bpst");if(st)st.textContent="連不到 Spotify，請稍後再試"};document.head.appendChild(sc)}
+function mountPlayer(track){
+  if(BL.ctl){try{BL.ctl.destroy()}catch(e){}BL.ctl=null}
+  const tok=BL.tok=(BL.tok||0)+1;
+  withSpotify(A=>{const el=$("#bembed");if(!el||tok!==BL.tok)return;
+    A.createController(el,{uri:"spotify:track:"+track,width:"100%",height:152},c=>{
+      if(tok!==BL.tok){try{c.destroy()}catch(e){}return}
+      BL.ctl=c;const b=$("#bpbtn"),st=$("#bpst");
+      const ready=()=>{if(b&&b.disabled){b.disabled=false;b.querySelector(".bpi").textContent="▶";b.setAttribute("aria-label","播放");if(st)st.textContent="按 ▶ 開始聽（約 30 秒片段）"}};
+      c.addListener("ready",ready);setTimeout(ready,4000);
+      c.addListener("playback_update",e=>{const d=e.data||{},bb=$("#bpbtn"),s2=$("#bpst"),pg=$("#bpprog");if(!bb)return;
+        bb.querySelector(".bpi").textContent=d.isPaused?"▶":"❚❚";bb.setAttribute("aria-label",d.isPaused?"播放":"暫停");
+        if(s2)s2.textContent=d.isPaused?(d.position?"已暫停":"按 ▶ 開始聽（約 30 秒片段）"):"播放中…";
+        if(pg&&d.duration)pg.style.width=Math.min(100,d.position/d.duration*100)+"%"})})})}
 function revealBlind(want){
   const a=BL.cur;if(!a||BL.rev)return;BL.rev=true;BL.want=want;seen.add(a.id);ls.set("mp26seen",[...seen]);
   discBump("bs-"+a.id);if(want){setFav(a.id,true);BL.w++;discBump("bw-"+a.id)}
-  $("#bplay").querySelectorAll(".m1,.m2").forEach(e=>e.remove());
+  $("#bmask")?.remove();
   $("#bhead").innerHTML=`<span class="tags">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}${isNew(a)?'<span class="tag new">NEW</span>':""}</span><b class="bname">${esc(a.n)}</b>${a.ft?`<span class="cf">${esc(a.ft)}</span>`:""}<span class="mute">${want?"♥ 已加入想看":"這團先跳過，之後在卡片牆也找得到"}</span>`;
   $("#bact").innerHTML=`<button class="btn primary" id="blnext">繼續盲聽 →</button><button class="btn" data-open="${esc(a.id)}">看這團的卡片</button>${BL.w&&BL.w%3===0&&want?'<button class="btn" id="mkstory">產生想看清單圖</button>':""}`;
   bindBlind()}
 function bindBlind(){
   const on=(id,f)=>{const e=$("#"+id);if(e)e.onclick=f};
-  on("blback",()=>{S.view="grid";S.day="2027";render();scrollTo(0,0)});
+  on("blback",()=>{if(BL.ctl){try{BL.ctl.destroy()}catch(e){}BL.ctl=null}S.view="grid";S.day="2027";render();scrollTo(0,0)});
+  on("bpbtn",()=>{if(BL.ctl)BL.ctl.togglePlay()});
   on("blwant",()=>revealBlind(true));on("blskip",()=>revealBlind(false));
   on("blnext",()=>{BL.cur=null;renderBlind();scrollTo(0,0)});
   on("blreset",()=>{seen.clear();ls.set("mp26seen",[]);BL.cur=null;BL.n=0;renderBlind()});
