@@ -13,6 +13,17 @@ service cloud.firestore {
                     && (request.resource.data[request.resource.data._k] - resource.data.get(request.resource.data._k, 0)) in [1, -1]
                     && request.resource.data.keys().size() < 300;
     }
+    // 發現量測：stats/disc，op-（試聽）bs-（盲聽揭曉）bw-（盲聽想看），只能 +1，前端不可讀。
+    match /stats/disc {
+      allow read: if false;
+      allow create: if discKey(request.resource.data._k)
+                    && request.resource.data.keys().hasOnly([request.resource.data._k, '_k'])
+                    && request.resource.data[request.resource.data._k] == 1;
+      allow update: if discKey(request.resource.data._k)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([request.resource.data._k, '_k'])
+                    && request.resource.data[request.resource.data._k] - resource.data.get(request.resource.data._k, 0) == 1
+                    && request.resource.data.keys().size() < 400;
+    }
     // 存檔碼：知道代碼的人才讀得到（不能列出全部）。
     match /saves/{code} {
       allow get: if validCode(code);
@@ -48,6 +59,7 @@ service cloud.firestore {
           && d.ckt is int && d.t is int;
     }
     function validKey(k) { return k is string && k.matches('^(03(21|22)-[0-9]{1,2}-[0-9]{4}|27-[0-9]{1,2})$'); }
+    function discKey(k) { return k is string && k.matches('^(op|bs|bw)-27-[0-9]{1,2}$'); }
     function validCode(c) { return c.matches('^[2-9A-HJKMNP-Z]{6}$'); }
     function okState(d) {
       return d.keys().hasOnly(['f', 'keep', 'pace', 't'])
