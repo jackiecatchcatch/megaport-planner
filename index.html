@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大港趕場機</title>
+<meta name="description" content="2027 大港開唱（3/20–21 高雄駁二）非官方粉絲工具：卡司 Spotify 試聽、按想看、排行程算趕場、揪團看朋友在哪。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mega-a9c1c.web.app/">
+<meta property="og:title" content="大港趕場機｜2027 大港開唱 卡司試聽・排行程・揪團">
+<meta property="og:description" content="點卡司直接試聽、按想看看大家最想看誰；時間表公布後自動算趕場，還能揪團看朋友在哪個舞台。非官方粉絲工具。">
+<meta property="og:image" content="https://mega-a9c1c.web.app/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c1420">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, sunny festival handbill; quick to scan while sweaty and moving.
+   IDEA: the printed stage timetable poster, but it talks back: tap to circle, it plans your route.
+   PICTURE: the full colour-blocked 11-stage grid itself, with your path and a live "now" line.
+   COLOUR and TYPE: stage colours from the poster on white / harbour night; black time bars, yellow time cells; Noto Sans TC 900 + Archivo Narrow for times.
+   LAYOUT: title strip, day + view switch, grid (scroll sideways), sticky simulator bar at bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1420);--ink:light-dark(#111,#f1f1f1);--mute:light-dark(#666,#9aa6b4);--line:light-dark(#d9d9d9,#26344a);--cell:light-dark(#f2f2f2,#121d2c);--tc:light-dark(#ffe58a,#3a3210);--hot:#e60012;--bar:light-dark(#111,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:150px}
+.t{font-family:"Archivo Narrow","Noto Sans TC",sans-serif;font-weight:700;white-space:nowrap}
+header{background:var(--bar);color:#fff;padding:14px max(4vw,14px) 12px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:end}
+h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:900;letter-spacing:.02em}
+header p{margin:0 0 4px;color:#c9c9c9;font-size:14px;max-width:46em}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(4vw,14px);align-items:center;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);font:700 16px "Noto Sans TC",sans-serif;padding:0 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #00a0e9;outline-offset:2px}
+.sp{flex:1}
+.note{font-size:13px;color:var(--mute);padding:6px max(4vw,14px) 0}
+.wrap{overflow:auto;padding:0 max(4vw,14px) 12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.gv{padding-bottom:0}
+.grid{--tw:54px;position:relative;display:grid;grid-template-columns:var(--tw) repeat(11,minmax(112px,1fr));min-width:1290px}
+.hd.tm{left:0;z-index:5}
+.hd{position:sticky;top:0;z-index:3;height:46px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px;letter-spacing:.04em}
+.hd.tm{background:var(--bar);font-size:14px}
+.col{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(var(--bg) 0 var(--h10),var(--cell) var(--h10) calc(var(--h10)*2))}
+.tcol{position:sticky;left:0;z-index:2;background:var(--tc)}
+.tick{position:absolute;left:0;right:0;font-size:13px;padding-left:4px;border-top:1px solid light-dark(#0002,#fff2)}
+.tick.hr{border-top:2px solid var(--ink)}
+.b{position:absolute;left:3px;right:3px;border-radius:6px;padding:5px 6px 16px;cursor:pointer;color:#111;overflow:hidden;border:0;text-align:center;font:inherit;display:flex;flex-direction:column;justify-content:center;transition:transform .15s}
+.b:hover{transform:scale(1.02)}
+.b .n{font-weight:900;font-size:15px;line-height:1.2}
+.b .s{font-size:12px;opacity:.8}
+.b .c{position:absolute;left:0;right:0;bottom:0;height:14px;font-size:11px;display:flex;align-items:center;gap:4px;padding:0 5px;background:#0002}
+.b .c i{display:block;height:5px;background:#e60012;border-radius:3px}
+.b.on{outline:3px solid var(--ink);outline-offset:1px;box-shadow:0 0 0 6px light-dark(#fff,#0c1420)}
+.b.on::before{content:"♥";position:absolute;top:3px;right:6px;color:#e60012;font-size:16px}
+.b.miss{background-image:repeating-linear-gradient(45deg,#0000 0 8px,#0003 8px 10px)}
+.watch{position:absolute;left:0;width:5px;background:var(--ink);border-radius:3px;z-index:1;pointer-events:none}
+.now{position:absolute;left:0;right:0;height:0;border-top:3px solid var(--hot);z-index:4;pointer-events:none}
+.now span{position:absolute;left:56px;top:-12px;background:var(--hot);color:#fff;font-size:13px;padding:0 6px;border-radius:4px}
+.me{position:absolute;z-index:5;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--hot);border:3px solid #fff;box-shadow:0 2px 6px #0006;pointer-events:none;transition:left .25s,top .25s}
+.plan{padding:10px max(4vw,14px) 24px;max-width:900px}
+.it{display:grid;grid-template-columns:110px 1fr;gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.it .t{font-size:22px;line-height:1.1}
+.it h3{margin:0;font-size:20px;line-height:1.25}
+.chip{display:inline-block;color:#fff;font-weight:700;font-size:13px;padding:1px 8px;border-radius:4px;margin-right:6px}
+.mv{grid-column:2;font-size:14px;padding:6px 10px;border-radius:6px;background:var(--cell)}
+.mv.bad{background:light-dark(#ffe2e2,#3a1218);color:light-dark(#9b0010,#ffb3b8);font-weight:700}
+.mv.ok{color:var(--mute)}
+.empty{padding:40px 0;color:var(--mute)}
+.pl{display:grid;gap:8px 32px;max-width:1240px}
+@media(min-width:900px){.pl{grid-template-columns:minmax(0,420px) minmax(0,1fr)}.mapbox{position:sticky;top:12px;align-self:start}}
+.mapbox svg{width:100%;height:auto;display:block;max-height:72vh}
+.mapbox figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.mapbox figure{margin:0}
+.sl{font:900 22px "Noto Sans TC",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:6px;fill:var(--ink)}
+#dot{transition:transform .25s}
+.sim{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bar);color:#fff;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;box-shadow:0 -4px 16px #0004}
+.sim .play{width:48px;height:48px;border-radius:50%;border:0;background:var(--hot);color:#fff;font-size:20px;cursor:pointer}
+.sim input[type=range]{width:100%;accent-color:#e60012;height:28px}
+.sim .st{grid-column:1/-1;font-size:15px;min-height:1.5em}
+.sim .st b{font-size:17px}
+.opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:14px}
+.seg small{display:block;font-size:11px;font-weight:500;line-height:1;opacity:.75}
+#pace button{min-height:48px;line-height:1.2;padding:0 12px}
+.mv .btn{margin-top:6px;min-height:36px;font-size:14px;border-width:1.5px;color:inherit;border-color:currentColor}
+.opts input[type=number]{width:64px;font-size:16px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.opts select{font-size:16px;padding:6px;border-radius:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn{font:700 15px "Noto Sans TC",sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+.heat{display:grid;grid-template-columns:5em 1fr 3em;gap:4px 10px;align-items:center;font-size:14px;margin:8px 0 4px}
+.heat i{display:block;height:12px;border-radius:3px}
+.b.sel{outline:4px solid var(--hot);outline-offset:1px}
+.lk{all:unset;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.lk:focus-visible{outline:3px solid #00a0e9}
+.pan{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--bg);border-left:3px solid var(--ink);padding:16px 18px 40px;overflow-y:auto;transform:translateX(105%);transition:transform .25s;box-shadow:-8px 0 30px #0003}
+.pan.v{transform:none}
+.pan .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:24px;cursor:pointer;z-index:2}
+.cover{position:relative;aspect-ratio:1;margin:4px 30px 16px 0}
+.sleeve{position:absolute;inset:0;background:var(--c);border-radius:6px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;color:#111;box-shadow:0 10px 24px #0004;background-image:radial-gradient(circle at 85% 90%,#fff5 0 18%,#0000 19%),linear-gradient(135deg,#fff3,#0000 60%)}
+.disc{position:absolute;top:6%;right:-30px;width:88%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#222 2px 4px);box-shadow:inset 0 0 0 30px #111}
+.disc::after{content:"";position:absolute;inset:38%;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 9px #0003}
+.cv-st{font-weight:900;font-size:15px;background:#111;color:#fff;align-self:flex-start;padding:2px 10px;border-radius:4px}
+.cv-n{font-weight:900;font-size:clamp(26px,7vw,38px);line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}
+.cv-t{font-size:16px}
+.prow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.btn.fav.on{background:var(--hot);border-color:var(--hot);color:#fff}
+.mute{color:var(--mute)}
+.spf{display:block;width:100%;border:0;border-radius:12px;margin-bottom:10px;background:var(--cell)}
+.pan a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:600px){.pan{top:auto;width:100%;height:88vh;border-left:0;border-top:3px solid var(--ink);border-radius:16px 16px 0 0;transform:translateY(105%)}}
+.y27 #views,.y27 .opts,.y27 .sim,.y27 #note{display:none}
+body.y27{padding-bottom:0}
+.hero27{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;padding:clamp(20px,4vw,40px) max(4vw,14px) 12px;border-bottom:3px solid var(--ink)}
+.hero27 h2{margin:0;font-size:clamp(34px,7vw,56px);line-height:1.05;font-weight:900}
+.hero27 p{margin:6px 0 0;max-width:40em}.hero27 .big{font-size:clamp(20px,3.5vw,28px);margin:4px 0 8px}
+.cd{text-align:center;font-weight:700;font-size:15px;background:var(--hot);color:#fff;border-radius:12px;padding:10px 18px}
+.cd .t{display:block;font-size:clamp(44px,8vw,72px);line-height:1}
+.tools27{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px max(4vw,14px)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;padding:0 max(4vw,14px)}
+.card{position:relative;overflow:hidden;min-height:168px;border:0;border-radius:10px;background:var(--c);color:#111;text-align:left;padding:14px 14px 34px;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card .tag{align-self:flex-start;background:#111;color:#fff;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px;margin-bottom:6px}
+.card .cn{font-weight:900;font-size:clamp(22px,3vw,28px);line-height:1.1;overflow-wrap:anywhere;margin-top:auto}
+.card .cf{font-weight:700;font-size:15px;opacity:.8}
+.card .cb{position:absolute;left:14px;right:14px;bottom:10px;display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.card>i{position:absolute;left:0;bottom:0;height:5px;background:#e60012}
+.card.on{box-shadow:inset 0 0 0 4px #111}
+.card.sel{outline:4px solid var(--hot);outline-offset:2px}
+.cv-n small{display:block;font-size:.55em;margin-top:4px}
+@media(max-width:600px){.hero27{grid-template-columns:1fr}.cd{justify-self:start}}
+.scrim{display:none}
+@media(max-width:600px){
+  header{padding:10px 14px 8px}h1{font-size:26px}header p{display:none}
+  .ctl{padding:8px 12px;gap:8px}.ctl .sp{display:none}
+  #days{display:flex;width:100%}#days button{flex:1;padding:0 4px;font-size:15px}
+  #views{flex:1;display:flex}#views button{flex:1;padding:0 8px}
+  .opts{width:100%;gap:8px}.opts>span:first-child{font-size:13px}
+  #pace{flex:1;display:flex}#pace button{flex:1;padding:0 4px;font-size:15px}
+  .note{font-size:12px;padding:4px 12px 6px}
+  .wrap{padding:0 0 8px}
+  .grid{--tw:42px;grid-template-columns:var(--tw) repeat(11,minmax(92px,1fr));min-width:1060px}
+  .hd{font-size:16px;height:46px}.hd.tm{font-size:12px}
+  .tick{font-size:11px;padding-left:2px}
+  .b{left:2px;right:2px;padding:4px 4px 15px}.b .n{font-size:13.5px}.b .s{font-size:11px}
+  .sim{padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:4px 10px}
+  .sim .play{width:44px;height:44px;font-size:18px}
+  .sim .st{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sim .st b{font-size:15px}
+  body{padding-bottom:120px}
+  .scrim.v{display:block;position:fixed;inset:0;background:#0007;z-index:29}
+  body.lock{overflow:hidden}
+  .pan{padding-top:26px}
+  .pan::before{content:"";position:absolute;top:9px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line)}
+  .cover{margin:0 34px 14px 0;max-width:300px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 12px}
+  .card{min-height:136px;padding:12px 12px 32px}.card .cn{font-size:20px}.card .cf{font-size:13px}.card .cb{left:12px;right:12px;font-size:13px}
+  .tools27{padding:10px 12px}
+  .hero27{padding:18px 12px 12px;gap:10px}.hero27 h2{font-size:32px}.hero27 p{font-size:15px}
+  .cd{display:flex;align-items:baseline;gap:6px;padding:6px 14px}.cd .t{display:inline;font-size:36px}
+  .mapbox svg{max-height:46vh}
+  .plan{padding:8px 12px 24px}
+  .it .t{font-size:18px}.it h3{font-size:18px}
+}
+@media(max-width:600px){
+  body.gv .opts,body.gv #note{display:none}
+  .now span{left:2px;top:-10px;font-size:11px;padding:0 4px}
+  .b.on::before{font-size:12px;top:2px;right:3px}
+  .cover{max-width:190px;margin:0 0 14px}
+  .cv-n{font-size:22px}.cv-st{font-size:12px}.cv-t{font-size:13px}.sleeve{padding:12px}
+  .disc{right:-36px}
+}
+.savebtn{margin-left:auto;align-self:center;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:44px;padding:5px 14px;border:2px solid #fff;border-radius:10px;background:none;color:#fff;cursor:pointer;font:inherit;text-align:left;line-height:1.25}
+.savebtn b{font-size:16px}.savebtn b.t{font-size:19px;letter-spacing:.06em}.savebtn small{font-size:12px;opacity:.8}
+.savebtn.warn small{color:#ffd400;opacity:1}
+.svh{margin:6px 0 4px;font-size:28px;font-weight:900}
+.sv{border-top:2px solid var(--line);padding:14px 0 6px;margin-top:12px}
+.sv h3{margin:0 0 6px;font-size:19px;display:flex;align-items:baseline;gap:8px}.sv h3 small{font-size:13px;color:var(--mute);font-weight:500}
+.sv p{margin:6px 0 10px;font-size:15px}
+.code{font-size:44px;font-weight:700;letter-spacing:.12em;background:var(--tc);color:light-dark(#111,#ffe58a);border-radius:10px;padding:6px 14px;display:inline-block;user-select:all}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#loadf label{width:100%;font-weight:700;font-size:15px;margin-top:8px}
+#loadf input{flex:1;min-width:0;font:700 20px "Archivo Narrow",monospace;letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;min-height:44px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.warnp{background:light-dark(#fff3c4,#3a3210);border-radius:8px;padding:10px 12px;font-size:14px}
+@media(max-width:600px){.savebtn{padding:4px 10px}.savebtn b{font-size:15px}.savebtn b.t{font-size:17px}.savebtn small{font-size:11px}.code{font-size:36px}}
+.hbtns{margin-left:auto;display:flex;gap:8px;align-self:center}.hbtns .savebtn{margin-left:0}
+body.gp #views,body.gp .opts,body.gp #note{display:none}
+.fhero{padding:clamp(18px,4vw,34px) max(4vw,14px) 10px;border-bottom:3px solid var(--ink)}.fhero h2{margin:0;font-size:clamp(30px,6vw,44px);font-weight:900}.fhero p{margin:6px 0 0;max-width:42em}
+.fnote{margin:12px max(4vw,14px) 0;padding:10px 12px;border:2px dashed var(--line);border-radius:10px;font-size:14px;color:var(--mute)}
+.ftools{display:flex;flex-wrap:wrap;gap:6px;padding:12px max(4vw,14px) 4px;align-items:center}.ftools input{flex:1 1 180px;min-height:40px;border:2px solid var(--line);border-radius:999px;padding:0 14px;font:500 16px "Noto Sans TC",sans-serif;background:none;color:var(--ink)}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;padding:8px max(4vw,14px)}
+.pick{border:2px solid var(--ink);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px}.pick b{font-size:18px}.pick span{font-size:14px;color:var(--mute)}
+.fz{padding:4px max(4vw,14px)}.fz h3{margin:16px 0 6px;font-size:17px}.fz h3 small{font-weight:500;color:var(--mute);font-size:13px;margin-left:6px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}.fchips .fi{flex:0 1 auto;width:auto;max-width:100%}.fi{min-height:38px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:none;color:var(--ink);font:600 15px "Noto Sans TC",sans-serif;cursor:pointer;text-align:left}
+.fi.on{border-color:var(--hot);background:var(--hot);color:#fff}.pick .fi{align-self:flex-start;margin-top:4px}
+.mi{font:900 17px "Noto Sans TC",sans-serif;fill:#fff;pointer-events:none}
+.gjoin{padding:0;max-width:760px}.gjoin h2,.ghead h2{margin:0 0 6px;font-size:clamp(30px,6vw,44px);font-weight:900}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:700;margin:14px 0}
+.fl input,.gbox input,.txt{font:700 18px "Noto Sans TC",sans-serif;padding:8px 12px;min-height:44px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
+.gbox input{font-family:"Archivo Narrow",monospace;letter-spacing:.1em;text-transform:uppercase}
+.gopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:8px 0 14px}
+.gbox{border:2px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.gbox h3{margin:0;font-size:19px}.gbox p{margin:0;font-size:14px;color:var(--mute)}
+.ghead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}.ghead p{margin:0}.gcode{font-size:20px;color:var(--ink);letter-spacing:.06em}
+.gh3{margin:18px 0 8px;font-size:18px}
+.ckrow{display:flex;flex-wrap:wrap;gap:6px}
+.ck{min-height:40px;padding:0 12px;border-radius:999px;border:2px solid var(--c,var(--ink));background:none;color:var(--ink);font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
+.ck.on{background:var(--c,var(--ink));color:#111}.ck.auto.on{background:var(--ink);color:var(--bg)}
+.glist{list-style:none;margin:0;padding:0}.glist li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.glist i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 16px "Noto Sans TC",sans-serif;font-style:normal;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.glist b{display:block;font-size:16px}.glist span{font-size:14px;color:var(--mute)}
+@media(max-width:600px){.hbtns{gap:6px}.hbtns .savebtn{padding:3px 8px}.ck{min-height:38px;padding:0 10px;font-size:14px}h1{font-size:22px}}
+body.no26 .y26{display:none!important}
+body.no26.gp .sim{display:none}body.no26.gp{padding-bottom:24px}
+.mtab{margin-bottom:8px;display:flex}.mtab button{flex:1;padding:0 10px;font-size:15px}
+.lmap{height:min(62vh,560px);border-radius:10px;overflow:hidden;border:2px solid var(--line);z-index:0}
+.pin{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#fff;font:900 16px "Noto Sans TC",sans-serif;border:3px solid #fff;box-shadow:0 2px 6px #0007}
+.pin.self{width:38px;height:38px;border-width:5px;margin:-2px}
+.leaflet-tooltip{font:600 14px "Noto Sans TC",sans-serif}
+:root:not([data-theme=light]) .lmap .leaflet-tile-pane{filter:var(--tilef)}
+@media(prefers-color-scheme:dark){:root{--tilef:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
+:root[data-theme=dark]{--tilef:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+.story{display:block;width:100%;max-width:320px;border-radius:12px;box-shadow:0 8px 24px #0006;margin:10px 0 12px}
+@media(max-width:600px){.tools27 .row{width:100%}.tools27 .row .btn{flex:1}.story{max-width:62vw;margin:8px auto 12px}}
+.toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.v{opacity:1}
+@media(max-width:600px){.ctl{gap:6px}.seg button{padding:0 12px}.it{grid-template-columns:1fr}.mv{grid-column:1}}
+@media(prefers-reduced-motion:reduce){.b,.me{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>大港趕場機</h1>
+  <p>點演出看介紹、試聽，喜歡就加入行程；自動算趕場。每張卡下方的紅條＝擁擠的人數，越長越擠。</p>
+  <span class="hbtns"><button class="savebtn warn" id="savebtn" aria-label="存檔"><b>存檔</b><small>換手機也找得回來</small></button></span>
+</header>
+<div class="ctl">
+  <span class="seg" id="days"><button data-d="2027" aria-pressed="true">2027 卡司</button><button data-d="0321" aria-pressed="false" class="y26">2026・3/21</button><button data-d="0322" aria-pressed="false" class="y26">2026・3/22</button><button data-d="food" aria-pressed="false">覓食</button><button data-d="group" aria-pressed="false" id="grptab">揪團</button></span>
+  <span class="seg" id="views"><button data-v="grid" aria-pressed="true">時間表</button><button data-v="plan" aria-pressed="false">我的行程</button></span>
+  <span class="sp"></span>
+  <div class="opts">
+    <span>現場人潮</span>
+    <span class="seg" id="pace"><button data-p="0.8" aria-pressed="false">人少<small>開場・冷門時段</small></button><button data-p="1" aria-pressed="true">一般<small>不確定選這個</small></button><button data-p="1.4" aria-pressed="false">擠爆<small>大團剛散場</small></button></span>
+  </div>
+</div>
+<div class="note" id="note">2026 年官方時間表（megaportfest.com），先拿來練習。步行時間依官方場地圖的路線估算（南霸天到海龍王最遠，約 25 分）；撞場時到「我的行程」可以選要看完還是先走。</div>
+<main id="main"></main>
+<div class="sim">
+  <button class="play" id="play" aria-label="播放模擬">▶</button>
+  <input type="range" id="clock" min="750" max="1320" step="5" value="780" aria-label="模擬時間">
+  <div class="st" id="st"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="pan" id="pan" aria-label="演出介紹"></aside>
+<div class="toast" id="toast"></div>
+<script>
+{
+const ST=[["南霸天","#8dc63f"],["海龍王","#9a88cc"],["女神龍","#ec3e97"],["海波浪","#33b3ee"],["卡魔麥","#ef7e77"],["出頭天","#f7b500"],["大雄丸","#ef3a3a"],["藍寶石","#2f6fc4"],["青春夢","#f3a56e"],["小港祭","#b59a74"],["大樹下","#2fae5f"]];
+const RAW={
+"0321":`南霸天|12:30|13:10|椅子樂團
+南霸天|14:10|14:50|The Birthday [JP]
+南霸天|15:50|16:30|Aooo [JP]
+南霸天|17:30|18:10|滅火器
+南霸天|19:10|19:50|milet [JP]
+南霸天|21:10|21:50|血肉果汁機 ft. 陳亞蘭
+海龍王|13:10|13:50|NEE [JP]
+海龍王|14:40|15:20|jo0ji [JP]
+海龍王|16:00|16:40|黑狼人肉戰車那卡西
+海龍王|17:20|18:00|AVRALIZE [DE]
+海龍王|18:40|19:20|無妄合作社
+海龍王|20:10|21:00|Käärijä [FI]
+女神龍|12:30|13:00|海豚刑警
+女神龍|13:50|14:30|漂流出口
+女神龍|15:10|15:50|南瓜妮歌迷俱樂部
+女神龍|16:40|17:20|the band apart [JP]
+女神龍|18:00|18:40|same Sam but different.
+女神龍|19:30|20:10|李竺芯 ft. 妮妃雅‧瘋
+女神龍|21:00|21:40|謝金燕
+海波浪|13:10|13:50|倒車入庫
+海波浪|14:30|15:10|DSPS
+海波浪|15:50|16:30|Yokkorio
+海波浪|17:10|17:50|Mong Tong × XTRUX
+海波浪|18:40|19:20|體熊專科
+海波浪|20:10|21:40|宅邦戰隊 OTAKUNI 學園祭
+卡魔麥|13:10|13:50|COLD DEW
+卡魔麥|14:50|15:30|Yappy
+卡魔麥|16:30|17:10|馬克
+卡魔麥|18:10|18:50|P!SCO
+卡魔麥|19:50|20:30|Manic Sheep
+出頭天|13:40|14:20|MoonD'shake
+出頭天|15:00|15:40|LAWA ft. Angie安吉
+出頭天|16:20|17:00|憂憂 ft. 奕碩
+出頭天|17:40|18:20|陳以恆
+大雄丸|13:00|14:00|何勁旻、陳冠哼
+大雄丸|15:00|16:00|光頭火鳥、光頭美麗、光頭珞亦
+大雄丸|17:00|18:00|曾國宏、許正泰
+藍寶石|14:00|14:40|黃雨晴
+藍寶石|15:20|16:00|昭霖 & 甜吻吻
+藍寶石|16:40|17:20|BBFFMF
+藍寶石|18:00|18:40|美麗本人 ft. 異鄉人
+藍寶石|19:20|21:20|大象體操 紀錄長片
+青春夢|13:20|14:00|共振效應
+青春夢|14:40|15:20|帕崎拉
+青春夢|16:00|16:40|MOTIF HIVE
+青春夢|17:20|18:00|震樂堂
+青春夢|18:40|19:20|庵心自在所
+小港祭|15:00|16:10|DJ N.OERS
+小港祭|16:10|17:20|DJ GAN3DA
+小港祭|17:20|18:40|DJ GTER
+小港祭|18:40|19:50|DJ YU
+小港祭|19:50|21:00|DJ DINDIN
+大樹下|15:00|15:30|Brain Youth
+大樹下|15:30|16:30|Slow Roast 慢熟
+大樹下|16:30|17:00|Brain Youth
+大樹下|17:00|18:00|Mr. Kloud
+大樹下|18:00|19:00|DJ ChiLL`,
+"0322":`南霸天|12:30|13:10|結束バンド [JP]
+南霸天|14:10|14:50|芒果醬
+南霸天|15:50|16:30|康士坦的變化球
+南霸天|17:30|18:10|怕胖團 ft. 陽帆
+南霸天|19:10|19:50|拍謝少年 ft. AYUNi D
+南霸天|21:10|21:50|落日飛車
+海龍王|13:20|14:00|EmptyORio
+海龍王|14:40|15:20|ゲシュタルト乙女 ft. yurinasia
+海龍王|16:00|16:40|隨性 ft. 婷文
+海龍王|17:20|18:00|NOVELISTS [FR]
+海龍王|18:40|19:20|巨大的轟鳴
+海龍王|20:10|21:10|Hiromi's Sonicwonder
+女神龍|12:40|13:20|HUSH
+女神龍|14:00|14:40|TOOBOE [JP]
+女神龍|15:20|16:00|Gummy B × 陳嫺靜
+女神龍|16:40|17:20|當代電影大師
+女神龍|18:00|18:40|鄭宜農
+女神龍|19:30|20:10|BAND-MAID [JP]
+女神龍|21:00|21:40|AiNA THE END [JP]
+海波浪|13:10|13:50|黃宇寒
+海波浪|14:30|15:10|KINAKO & 東京中央線
+海波浪|15:50|16:30|多米多羅 ft. 可凡
+海波浪|17:10|17:50|FunkyMo ft. 小尾巴
+海波浪|18:30|19:10|粉紅噪音
+海波浪|20:10|21:40|派對超人
+卡魔麥|13:10|13:50|TSS [FR]
+卡魔麥|14:50|15:30|恆月三途
+卡魔麥|16:30|17:10|五月五日 [KR]
+卡魔麥|18:10|18:50|Infernal Chaos
+卡魔麥|19:50|20:30|忘憂水
+出頭天|13:40|14:20|畫室
+出頭天|15:00|15:40|薄荷葉 ft. JB
+出頭天|16:20|17:00|馬尾 ft. 立長
+出頭天|17:40|18:20|洪安妮
+大雄丸|13:00|14:00|呱吉、迪拉、李毅誠
+大雄丸|15:00|16:00|柯家洋、阿舌
+大雄丸|17:00|18:00|小堯、阿賢
+藍寶石|14:00|14:40|LEIGHT NINE
+藍寶石|15:20|16:00|破地獄
+藍寶石|16:40|17:20|喜劇開港 單口喜劇
+藍寶石|18:00|18:40|Plutato
+青春夢|13:20|14:00|打倒三明治
+青春夢|14:40|15:20|壓滿俱樂部
+青春夢|16:00|16:40|沈默紳士
+青春夢|17:20|18:00|debloop
+青春夢|18:40|19:20|猫膽汁
+小港祭|15:00|16:20|DJ QuestionMark
+小港祭|16:20|17:00|DCIV + Lazy Habits
+小港祭|17:00|17:40|Flowstrong + Dac
+小港祭|17:40|18:20|BRADD + 阿法
+小港祭|18:20|19:50|That's My Shhh
+小港祭|19:50|21:00|DJ 賴皮 MR.SKIN
+大樹下|15:00|16:00|蘇俊穎 掌中木偶劇團
+大樹下|16:00|17:00|DJ Hunter
+大樹下|17:00|18:00|DJ ChiLL
+大樹下|18:00|19:00|DJ Litro ft. 大樹下練歌坊`};
+const T0=750,T1=1320,PX=2.4,$=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mm=s=>{const[h,m]=s.split(":");return h*60+ +m};
+const hm=m=>{m=Math.round(m);return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")};
+const SI=Object.fromEntries(ST.map((s,i)=>[s[0],i]));
+const SHOWS={};
+for(const d in RAW)SHOWS[d]=RAW[d].trim().split("\n").map(l=>{const[st,a,b,n]=l.split("|");return{id:d+"-"+SI[st]+"-"+a.replace(":",""),day:d,st,a:mm(a),b:mm(b),n}});
+const BYID={};for(const d in SHOWS)for(const s of SHOWS[d])BYID[s.id]=s;
+const L27=[{"id":"27-1","n":"The HU","ft":"","tag":"蒙古","sp":["0b2B3PwcYzQAhuJacmcYgc"]},{"id":"27-2","n":"SiM","ft":"","tag":"日本","sp":["2BM933ADIluGGrPBOhPgIt"]},{"id":"27-3","n":"THE ORAL CIGARETTES","ft":"","tag":"日本","sp":["4rqJz9fE9prZvQd8WsQv6q"]},{"id":"27-4","n":"Pay money To my Pain","ft":"","tag":"日本","sp":["07BBdQ03C1t2EPSQ7AeAJw"]},{"id":"27-5","n":"Hump Back","ft":"","tag":"日本","sp":["0zgpYPDY3hFaK1DqbWgCjI"]},{"id":"27-6","n":"Tempalay","ft":"","tag":"日本","sp":["5IlQkA8Lq4X0dOWHBumeJP"]},{"id":"27-7","n":"洪榮宏","ft":"","tag":"台灣","sp":["21GU61itsJIOXs64dkcwzZ"]},{"id":"27-8","n":"美秀集團","ft":"ft. 王識賢","tag":"台灣","sp":["3n16EAnJtz6SZGx2zJssrI","2IJkBBttAMfjjcriPdxouJ"]},{"id":"27-9","n":"宇宙人","ft":"ft. 蘇慧倫","tag":"台灣","sp":["0tNjyz75Px29Yuf1sjs25G","0HT1FqSMdbL40XGpLcLnoF"]},{"id":"27-10","n":"我是機車少女","ft":"ft. 萬芳","tag":"台灣","sp":["00RNgtcAow7k32rk5KiUcl","468BFRg8N0wGREo2L4TXZp"]},{"id":"27-11","n":"公館青少年","ft":"ft. 呂允","tag":"台灣","sp":["70tzNPv1y3Ft17QI4KLdSp","0IOTVYHqENzrhSgJQmIkE9"]},{"id":"27-12","n":"非人物種","ft":"雙鼓手編制","tag":"台灣","sp":["1bSuXaZRDQeCLEgtFb6a1U"]},{"id":"27-13","n":"icyball 冰球樂團","ft":"","tag":"台灣","sp":["4GsjZQZJ3viOq4Uw8wZDbW"]},{"id":"27-14","n":"阿跨面 Aquaman","ft":"X 馬克SAVAGE.M","tag":"台灣","sp":["26QeJhwzQ5vwSNX8wH1t0D","0N7qBbcs5Ij44dxbAKy2Sl"]},{"id":"27-15","n":"昏鴉","ft":"","tag":"台灣","sp":["2KkXfY70iFAsWujKlsSLhz"]},{"id":"27-16","n":"OBSESS","ft":"","tag":"台灣","sp":["1CnX88uQKiTPRNeFInBey9"]},{"id":"27-17","n":"魚條","ft":"","tag":"台灣","sp":["5NpkBOIMi2iJocLhi5MTde"]},{"id":"27-18","n":"拍謝少年","ft":"","tag":"台灣","sp":["6c4IBMTcnFDhsKHXNSBBvp"]},{"id":"27-19","n":"Paledusk","ft":"","tag":"日本","sp":["2GWuBfYdmPB91krBNQavHa"]},{"id":"27-20","n":"CLAN QUEEN","ft":"","tag":"日本","sp":["7MDWmWGdcgGcxawAnA1FUY"]},{"id":"27-21","n":"甜約翰","ft":"","tag":"台灣","sp":["78UcIEW1VFh2WOgNk0E7mm"]},{"id":"27-22","n":"陰式搖滾 Radiohand","ft":"","tag":"台灣","sp":[]},{"id":"27-23","n":"SoulFa 靈魂沙發","ft":"","tag":"台灣","sp":["2eJX9VONHesNkNhdVKuBTY"]},{"id":"27-24","n":"上山","ft":"","tag":"台灣","sp":["7N2rbojmxF4iaq8QhM0UfH"]},{"id":"27-25","n":"Usay Panan","ft":"","tag":"台灣","sp":["5m9BR9opWunqBhvL7j3Bg9"]},{"id":"27-26","n":"ana","ft":"","tag":"台灣","sp":["4FltjZrBvXgVkoN591o4jR"]},{"id":"27-27","n":"Xmoraz","ft":"","tag":"台灣","sp":["2I3zpt3h9DSFmz4tzQ4jf5"]},{"id":"27-28","n":"鄭宜農","ft":"","tag":"台灣","sp":["0mVEQWHpQc30NdVqwtj8WJ"]},{"id":"27-29","n":"昆蟲白 presents 甜梅號","ft":"","tag":"台灣","sp":["3bIkZhgJDhZa3ttujkLMI3","3LJmUBY0O89KTOccPF9tYV"]},{"id":"27-30","n":"淺堤","ft":"ft. Kim Oki（韓國）","tag":"台灣","sp":["6xDRh6bnmn1CQhRUntBka9","1Z8Khxem5wcnSoH3WpwMbF"]},{"id":"27-31","n":"黑狼找到就放回去那卡西","ft":"","tag":"台灣","sp":["5PHuhTDybVRNNrZgGruPSj"]},{"id":"27-32","n":"吳汶芳","ft":"","tag":"台灣","sp":["2GluLnUHh09d9sUXwpoMJu"]},{"id":"27-33","n":"Rainy Knight","ft":"","tag":"台灣","sp":["26eRFZliHhBkup3l9gCAPO"]},{"id":"27-34","n":"Vuize王鍾惟","ft":"","tag":"台灣","sp":["4yq5847C6qMEvioOQkEc8H"]},{"id":"27-35","n":"薄暮 EVENFALL","ft":"","tag":"台灣","sp":["778rPzhc5oSLtFOeA3SfyF"]},{"id":"27-36","n":"存在証明NFNR","ft":"-BAND SET-","tag":"台灣","sp":["2QEV11VZbOFCYIOVK7O1t2"]},{"id":"27-37","n":"Niki the Unicorn","ft":"","tag":"台灣","sp":["3p87hio1EUjj3wCzaYMe6q"]}];
+for(const a of L27)BYID[a.id]=Object.assign({day:"2027",st:null},a);
+const PAL=ST.map(s=>s[1]);const c27=a=>PAL[(+a.id.slice(3)-1)%PAL.length];
+const ls={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let favs=new Set(ls.get("mp26favs",[]).filter(id=>BYID[id]));
+let counts={},live=false;
+const S=Object.assign({day:"2027",view:"grid",pace:1,keep:[],clock:780},ls.get("mp26set",{}));
+const SHOW26=false; /* 2026 時間表先隱藏；2027 時間表上線時改回 true 並換成新資料 */
+if(!SHOW26&&(S.day==="0321"||S.day==="0322")){S.day="2027";if(S.view!=="group")S.view="grid"}
+delete S.walk;if(!S.v27){S.day="2027";S.v27=1}if(![0.8,1,1.4].includes(S.pace))S.pace=1;if(!Array.isArray(S.keep))S.keep=[];delete S.crowd;delete S.mode;
+$("#clock").value=S.clock;
+
+const MIN=[[0,25,21,17,8,14,19,16,21,11,11],[25,0,11,13,21,15,15,12,8,24,16],[21,11,0,9,17,11,9,8,8,20,12],[17,13,9,0,13,8,7,3,8,16,8],[8,21,17,13,0,10,15,12,17,7,7],[14,15,11,8,10,0,10,7,11,13,5],[19,15,9,7,15,10,0,6,11,18,10],[16,12,8,3,12,7,6,0,7,15,7],[21,8,8,8,17,11,11,7,0,20,11],[11,24,20,16,7,13,18,15,20,0,10],[11,16,12,8,7,5,10,7,11,10,0]],DIST=[[0,1132,908,735,183,536,733,674,931,370,369],[1132,0,431,573,1072,730,594,512,321,1259,763],[908,431,0,373,849,506,241,312,298,1035,539],[735,573,373,0,676,333,197,61,373,862,366],[183,1072,849,676,0,476,674,615,872,311,310],[536,730,506,333,476,0,331,273,530,663,167],[733,594,241,197,674,331,0,137,394,860,364],[674,512,312,61,615,273,137,0,312,802,306],[931,321,298,373,872,530,394,312,0,1059,563],[370,1259,1035,862,311,663,860,802,1059,0,496],[369,763,539,366,310,167,364,306,563,496,0]],PATH=[[[],[[35,352],[145,352],[240,352],[330,352],[355,455],[380,455],[420,612],[560,760],[690,880],[690,940]],[[35,352],[145,352],[240,352],[330,352],[355,455],[380,455],[375,665],[375,840],[365,850]],[[35,352],[145,352],[240,352],[330,352],[355,455],[380,455],[420,612],[445,612],[500,612]],[[35,352],[145,352],[90,340]],[[35,352],[145,352],[240,352],[330,352],[355,455],[380,455],[440,465]],[[35,352],[145,352],[240,352],[330,352],[355,455],[380,455],[375,665],[345,665]],[[35,352],[145,352],[240,352],[330,352],[355,455],[380,455],[420,612],[445,612]],[[35,352],[145,352],[240,352],[330,352],[355,455],[380,455],[420,612],[560,760],[560,815]],[[35,352],[145,352],[145,178],[197,178]],[[35,352],[145,352],[240,352],[330,352],[343,390]]],[[[690,940],[690,880],[560,760],[420,612],[380,455],[355,455],[330,352],[240,352],[145,352],[35,352]],[],[[690,940],[690,880],[375,840],[365,850]],[[690,940],[690,880],[560,760],[420,612],[445,612],[500,612]],[[690,940],[690,880],[560,760],[420,612],[380,455],[355,455],[330,352],[240,352],[145,352],[90,340]],[[690,940],[690,880],[560,760],[420,612],[380,455],[440,465]],[[690,940],[690,880],[560,760],[420,612],[375,665],[345,665]],[[690,940],[690,880],[560,760],[420,612],[445,612]],[[690,940],[690,880],[560,760],[560,815]],[[690,940],[690,880],[560,760],[420,612],[380,455],[355,455],[330,352],[240,352],[145,352],[145,178],[197,178]],[[690,940],[690,880],[560,760],[420,612],[380,455],[355,455],[343,390]]],[[[365,850],[375,840],[375,665],[380,455],[355,455],[330,352],[240,352],[145,352],[35,352]],[[365,850],[375,840],[690,880],[690,940]],[],[[365,850],[375,840],[375,665],[420,612],[445,612],[500,612]],[[365,850],[375,840],[375,665],[380,455],[355,455],[330,352],[240,352],[145,352],[90,340]],[[365,850],[375,840],[375,665],[380,455],[440,465]],[[365,850],[375,840],[375,665],[345,665]],[[365,850],[375,840],[375,665],[420,612],[445,612]],[[365,850],[375,840],[560,760],[560,815]],[[365,850],[375,840],[375,665],[380,455],[355,455],[330,352],[240,352],[145,352],[145,178],[197,178]],[[365,850],[375,840],[375,665],[380,455],[355,455],[343,390]]],[[[500,612],[445,612],[420,612],[380,455],[355,455],[330,352],[240,352],[145,352],[35,352]],[[500,612],[445,612],[420,612],[560,760],[690,880],[690,940]],[[500,612],[445,612],[420,612],[375,665],[375,840],[365,850]],[],[[500,612],[445,612],[420,612],[380,455],[355,455],[330,352],[240,352],[145,352],[90,340]],[[500,612],[445,612],[420,612],[380,455],[440,465]],[[500,612],[445,612],[420,612],[375,665],[345,665]],[[500,612],[445,612]],[[500,612],[445,612],[420,612],[560,760],[560,815]],[[500,612],[445,612],[420,612],[380,455],[355,455],[330,352],[240,352],[145,352],[145,178],[197,178]],[[500,612],[445,612],[420,612],[380,455],[355,455],[343,390]]],[[[90,340],[145,352],[35,352]],[[90,340],[145,352],[240,352],[330,352],[355,455],[380,455],[420,612],[560,760],[690,880],[690,940]],[[90,340],[145,352],[240,352],[330,352],[355,455],[380,455],[375,665],[375,840],[365,850]],[[90,340],[145,352],[240,352],[330,352],[355,455],[380,455],[420,612],[445,612],[500,612]],[],[[90,340],[145,352],[240,352],[330,352],[355,455],[380,455],[440,465]],[[90,340],[145,352],[240,352],[330,352],[355,455],[380,455],[375,665],[345,665]],[[90,340],[145,352],[240,352],[330,352],[355,455],[380,455],[420,612],[445,612]],[[90,340],[145,352],[240,352],[330,352],[355,455],[380,455],[420,612],[560,760],[560,815]],[[90,340],[145,352],[145,178],[197,178]],[[90,340],[145,352],[240,352],[330,352],[343,390]]],[[[440,465],[380,455],[355,455],[330,352],[240,352],[145,352],[35,352]],[[440,465],[380,455],[420,612],[560,760],[690,880],[690,940]],[[440,465],[380,455],[375,665],[375,840],[365,850]],[[440,465],[380,455],[420,612],[445,612],[500,612]],[[440,465],[380,455],[355,455],[330,352],[240,352],[145,352],[90,340]],[],[[440,465],[380,455],[375,665],[345,665]],[[440,465],[380,455],[420,612],[445,612]],[[440,465],[380,455],[420,612],[560,760],[560,815]],[[440,465],[380,455],[355,455],[330,352],[240,352],[145,352],[145,178],[197,178]],[[440,465],[380,455],[355,455],[343,390]]],[[[345,665],[375,665],[380,455],[355,455],[330,352],[240,352],[145,352],[35,352]],[[345,665],[375,665],[420,612],[560,760],[690,880],[690,940]],[[345,665],[375,665],[375,840],[365,850]],[[345,665],[375,665],[420,612],[445,612],[500,612]],[[345,665],[375,665],[380,455],[355,455],[330,352],[240,352],[145,352],[90,340]],[[345,665],[375,665],[380,455],[440,465]],[],[[345,665],[375,665],[420,612],[445,612]],[[345,665],[375,665],[420,612],[560,760],[560,815]],[[345,665],[375,665],[380,455],[355,455],[330,352],[240,352],[145,352],[145,178],[197,178]],[[345,665],[375,665],[380,455],[355,455],[343,390]]],[[[445,612],[420,612],[380,455],[355,455],[330,352],[240,352],[145,352],[35,352]],[[445,612],[420,612],[560,760],[690,880],[690,940]],[[445,612],[420,612],[375,665],[375,840],[365,850]],[[445,612],[500,612]],[[445,612],[420,612],[380,455],[355,455],[330,352],[240,352],[145,352],[90,340]],[[445,612],[420,612],[380,455],[440,465]],[[445,612],[420,612],[375,665],[345,665]],[],[[445,612],[420,612],[560,760],[560,815]],[[445,612],[420,612],[380,455],[355,455],[330,352],[240,352],[145,352],[145,178],[197,178]],[[445,612],[420,612],[380,455],[355,455],[343,390]]],[[[560,815],[560,760],[420,612],[380,455],[355,455],[330,352],[240,352],[145,352],[35,352]],[[560,815],[560,760],[690,880],[690,940]],[[560,815],[560,760],[375,840],[365,850]],[[560,815],[560,760],[420,612],[445,612],[500,612]],[[560,815],[560,760],[420,612],[380,455],[355,455],[330,352],[240,352],[145,352],[90,340]],[[560,815],[560,760],[420,612],[380,455],[440,465]],[[560,815],[560,760],[420,612],[375,665],[345,665]],[[560,815],[560,760],[420,612],[445,612]],[],[[560,815],[560,760],[420,612],[380,455],[355,455],[330,352],[240,352],[145,352],[145,178],[197,178]],[[560,815],[560,760],[420,612],[380,455],[355,455],[343,390]]],[[[197,178],[145,178],[145,352],[35,352]],[[197,178],[145,178],[145,352],[240,352],[330,352],[355,455],[380,455],[420,612],[560,760],[690,880],[690,940]],[[197,178],[145,178],[145,352],[240,352],[330,352],[355,455],[380,455],[375,665],[375,840],[365,850]],[[197,178],[145,178],[145,352],[240,352],[330,352],[355,455],[380,455],[420,612],[445,612],[500,612]],[[197,178],[145,178],[145,352],[90,340]],[[197,178],[145,178],[145,352],[240,352],[330,352],[355,455],[380,455],[440,465]],[[197,178],[145,178],[145,352],[240,352],[330,352],[355,455],[380,455],[375,665],[345,665]],[[197,178],[145,178],[145,352],[240,352],[330,352],[355,455],[380,455],[420,612],[445,612]],[[197,178],[145,178],[145,352],[240,352],[330,352],[355,455],[380,455],[420,612],[560,760],[560,815]],[],[[197,178],[145,178],[145,352],[240,352],[330,352],[343,390]]],[[[343,390],[330,352],[240,352],[145,352],[35,352]],[[343,390],[355,455],[380,455],[420,612],[560,760],[690,880],[690,940]],[[343,390],[355,455],[380,455],[375,665],[375,840],[365,850]],[[343,390],[355,455],[380,455],[420,612],[445,612],[500,612]],[[343,390],[330,352],[240,352],[145,352],[90,340]],[[343,390],[355,455],[380,455],[440,465]],[[343,390],[355,455],[380,455],[375,665],[345,665]],[[343,390],[355,455],[380,455],[420,612],[445,612]],[[343,390],[355,455],[380,455],[420,612],[560,760],[560,815]],[[343,390],[330,352],[240,352],[145,352],[145,178],[197,178]],[]]];
+const LBL=[[-13,50,"start"],[10,-28,"end"],[22,8,"start"],[22,8,"start"],[22,-14,"start"],[22,8,"start"],[-22,8,"end"],[-22,8,"end"],[22,8,"start"],[22,8,"start"],[22,8,"start"]];
+const POS=[[35,352],[690,940],[365,850],[500,612],[90,340],[440,465],[345,665],[445,612],[560,815],[197,178],[343,390]];
+const walkT=(a,b,pc=S.pace)=>a===b?0:Math.max(2,Math.round(MIN[SI[a]][SI[b]]*pc));
+const meters=(a,b)=>Math.round(DIST[SI[a]][SI[b]]/10)*10;
+function along(a,b,f){const pts=PATH[SI[a]][SI[b]];if(!pts||!pts.length)return POS[SI[b]];
+  let L=0;const seg=[];for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}
+  let t=Math.max(0,Math.min(1,f))*L;for(let i=0;i<seg.length;i++){if(t<=seg[i]){const k=seg[i]?t/seg[i]:0;return[pts[i][0]+(pts[i+1][0]-pts[i][0])*k,pts[i][1]+(pts[i+1][1]-pts[i][1])*k]}t-=seg[i]}
+  return pts[pts.length-1]}
+const MC=["#ff3b30","#007aff","#34c759","#ff9500","#af52de","#00c7be","#ff2d55","#a2845e","#5856d6","#30b0c7","#e6b800","#8e8e93"];
+function memLayer(M){
+  const gp={};for(const m of M){const k=Math.round(m.p[0]/24)+","+Math.round(m.p[1]/24);(gp[k]=gp[k]||[]).push(m)}
+  let s="";for(const k in gp){const g=gp[k];g.forEach((m,i)=>{const n=g.length,a=n>1?i/n*2*Math.PI-Math.PI/2:0,r=n>1?(n>4?34:28):0,x=m.p[0]+Math.cos(a)*r,y=m.p[1]+Math.sin(a)*r;
+    s+=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="${m.self?19:16}" fill="${MC[m.c%MC.length]}" stroke="#fff" stroke-width="${m.self?5:3}"/><text class="mi" y="7" text-anchor="middle">${esc([...m.name][0]||"?")}</text></g>`})}
+  return s}
+function mapSVG(P,M){
+  const route=P.filter(r=>r.walk&&r.walk.w>0).map(r=>`<polyline points="${PATH[SI[r.walk.from]][SI[r.walk.to]].map(p=>p.join(",")).join(" ")}" fill="none" style="stroke:var(--hot)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 12"/>`).join("");
+  const mine=new Set(P.map(r=>r.s.st));
+  const marks=ST.map(([n,c],i)=>{const[x,y]=POS[i],on=mine.has(n),[dx,dy,anc]=LBL[i],lx=x+dx;
+    return `<circle cx="${x}" cy="${y}" r="${on?17:12}" fill="${c}" style="stroke:${on?"var(--ink)":"#fff"}" stroke-width="${on?5:3}"/><text class="sl" x="${lx}" y="${y+dy}" text-anchor="${anc}" opacity="${on?1:.6}">${n}</text>`}).join("");
+  return `<figure><svg viewBox="0 120 740 860" role="img" aria-label="駁二場地示意圖與你的移動路線">
+  <rect x="0" y="120" width="740" height="860" style="fill:light-dark(#f6efe2,#18222f)"/>
+  <path d="M245 120H325V440H245ZM245 470H358V980H245ZM0 120H14V980H0Z" style="fill:light-dark(#8fd3f0,#123a55)"/>
+  <rect x="15" y="362" width="92" height="440" rx="6" fill="#8dc63f" opacity=".35"/>
+  <rect x="70" y="210" width="32" height="125" fill="#ef7e77" opacity=".35"/>
+  <path d="M362 860h110v120H362ZM590 900h110v80H590Z" style="fill:light-dark(#e0d4bd,#223042)"/>
+  <g style="stroke:light-dark(#d8c9ad,#2c3d52)" stroke-width="12" fill="none" stroke-linecap="round"><path d="M145 140V800M20 352H340M145 455H380V990M380 455H720M375 665H430L560 760L690 880V990M375 840L560 760M375 840L690 880M690 455V880"/></g>
+  <g style="fill:light-dark(#fff,#3a4b60);stroke:light-dark(#a48c62,#6b7f96)" stroke-width="2"><rect x="236" y="344" width="98" height="16"/><rect x="236" y="447" width="128" height="16"/></g>
+  <text x="290" y="495" text-anchor="middle" font-size="18" style="fill:light-dark(#2a6f8f,#7cc3e6)">大港橋</text>
+  <text x="500" y="970" text-anchor="middle" font-size="16" style="fill:var(--mute)">高雄流行音樂中心</text>
+  ${route}${marks}${M?memLayer(M):""}<g id="dot" style="display:none"><circle r="15" style="fill:var(--hot)" stroke="#fff" stroke-width="4"/></g></svg>
+  <figcaption>依官方 2026 場地圖簡化，距離為沿路步行估算。</figcaption></figure>`}
+function plan(day,m){
+  const F=m?new Set(m.f||[]):favs,K=m?(m.keep||[]):S.keep,pc=m?(m.pace||1):S.pace;
+  const L=(SHOWS[day]||[]).filter(s=>F.has(s.id)).sort((x,y)=>x.a-y.a||x.b-y.b);
+  const out=[];let prev=null;
+  for(const s of L){
+    const r={s,from:s.a,to:s.b,walk:null};
+    if(prev){
+      const w=walkT(prev.s.st,s.st,pc);
+      const ontime=!K.includes(s.id);
+      let leave=ontime?Math.min(prev.to,s.a-w):prev.to;
+      leave=Math.max(leave,prev.from);
+      if(ontime&&s.a-w<prev.from)leave=prev.from;
+      prev.to=Math.min(prev.to,leave);
+      const arr=leave+w;r.from=Math.max(s.a,arr);
+      r.walk={t0:leave,t1:arr,w,from:prev.s.st,to:s.st,slack:s.a-arr};
+    }
+    out.push(r);prev=r;
+  }
+  return out;
+}
+const cnt=id=>counts[id]||0;
+const maxC=()=>Math.max(1,...SHOWS[S.day].map(s=>cnt(s.id)));
+
+function renderGrid(){
+  const P=plan(S.day),mx=maxC(),H=(T1-T0)*PX;
+  let ticks="";for(let t=T0;t<T1;t+=10)ticks+=`<div class="tick t${t%60===0?" hr":""}" style="top:${(t-T0)*PX}px">${t%30===0?hm(t):""}</div>`;
+  const cols=ST.map(([name,c])=>{
+    const bl=SHOWS[S.day].filter(s=>s.st===name).map(s=>{
+      const p=P.find(r=>r.s===s),on=favs.has(s.id),k=cnt(s.id);
+      const miss=p&&p.to-p.from<=0;
+      const w=p&&!miss?`<div class="watch" style="top:${(p.from-T0)*PX}px;height:${(p.to-p.from)*PX}px"></div>`:"";
+      return w+`<button class="b${on?" on":""}${miss?" miss":""}" data-id="${esc(s.id)}" style="top:${(s.a-T0)*PX+1}px;height:${(s.b-s.a)*PX-2}px;background-color:${c}" aria-pressed="${on}"><span class="n">${esc(s.n)}</span><span class="s t">${hm(s.a)}–${hm(s.b)}</span><span class="c"><i style="width:${k/mx*70}%"></i>${k?"♥"+k:""}</span></button>`}).join("");
+    return `<div class="col" style="height:${H}px">${bl}</div>`}).join("");
+  $("#main").innerHTML=`<div class="wrap" id="wrap"><div class="grid" id="grid" style="--h10:${10*PX}px">
+  <div class="hd tm">${S.day.slice(0,2)}/${S.day.slice(2)}</div>${ST.map(([n,c])=>`<div class="hd" style="background:${c}">${n}</div>`).join("")}
+  <div class="col tcol" style="height:${H}px">${ticks}</div>${cols}
+  <div class="now" id="now"><span class="t"></span></div><div class="me" id="me" hidden></div></div></div>`;
+  placeNow();
+}
+function renderLineup(){
+  const mx=Math.max(1,...L27.map(a=>cnt(a.id))),fest=new Date(2027,2,20),now=new Date(),days=Math.ceil((fest-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+  const sorted=S.sort27?[...L27].sort((a,b)=>cnt(b.id)-cnt(a.id)):L27;
+  $("#main").innerHTML=`<section class="hero27"><div><h2>2027 大港開唱</h2><p class="t big">3/20 六 – 3/21 日・高雄駁二</p><p>已公布 <b>${L27.length}</b> 組，時間表還沒出。先點卡片試聽，喜歡就按「想看」；時間表公布後，想看的團會直接排進你的趕場行程。</p></div><div class="cd">${days>0?`<span class="t">${days}</span>天後開唱`:"開唱中"}</div></section>
+  <div class="tools27"><span class="mute">👥 = 擁擠的人數，越多越擠</span><span class="row" style="margin:0"><button class="btn primary" id="mkstory">產生我的想看清單圖</button><button class="btn" id="sort27">${S.sort27?"照公布順序":"照擁擠人數排"}</button></span></div>
+  <div class="cards">${sorted.map(a=>{const k=cnt(a.id),on=favs.has(a.id);return `<button class="card${on?" on":""}${openId===a.id?" sel":""}" data-open="${esc(a.id)}" style="--c:${c27(a)}">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}<span class="cn">${esc(a.n)}</span>${a.ft?`<span class="cf">${esc(a.ft)}</span>`:""}<span class="cb"><span>▶ 試聽</span><span class="t">${on?"♥ 想看・":""}👥 ${k}</span></span><i style="width:${k/mx*100}%"></i></button>`}).join("")}</div>
+  <p class="note" style="padding:8px max(4vw,14px) 28px">卡司依官方公布與新聞整理（至 2026/12/23），之後公布的會再補上。</p>`;
+}
+function renderPlan(){
+  const P=plan(S.day);
+  if(!P.length){$("#main").innerHTML=`<div class="plan"><p class="empty">這天還沒有收藏的演出。到「時間表」點一下演出就會加進來。</p></div>`;return}
+  const rows=P.map(r=>{
+    const s=r.s,c=ST[SI[s.st]][1];let mv="";
+    if(r.walk){const w=r.walk,late=r.from-s.a,pv=P[P.indexOf(r)-1].s,cut=w.t0<pv.b,kept=S.keep.includes(s.id);
+      const sw=(late>0||cut||r.to-r.from<=0)&&w.w>0?`<br><button class="btn" data-keep="${esc(s.id)}">${kept?`改成準時趕 ${esc(s.n)}`:`改成看完 ${esc(pv.n)} 再走`}</button>`:"";
+      if(r.to-r.from<=0)mv=`<div class="mv bad">完全撞場：走過來已經結束了${sw}</div>`;
+      else if(w.w===0)mv=`<div class="mv ok">同一個舞台，不用移動</div>`;
+      else if(late>0)mv=`<div class="mv bad">${esc(w.from)} → ${esc(w.to)} 約 ${meters(w.from,w.to)} 公尺、走 ${Math.round(w.w)} 分，會遲到 ${Math.round(late)} 分${sw}</div>`;
+      else if(cut)mv=`<div class="mv bad">${hm(w.t0)} 要提早離開 ${esc(w.from)}，到 ${esc(w.to)} 約 ${meters(w.from,w.to)} 公尺、走 ${Math.round(w.w)} 分剛好趕上${sw}</div>`;
+      else mv=`<div class="mv ok">${hm(w.t0)} 離開 ${esc(w.from)}，到 ${esc(w.to)} 約 ${meters(w.from,w.to)} 公尺、走 ${Math.round(w.w)} 分，還有 ${Math.round(w.slack)} 分空檔</div>`}
+    const seen=Math.max(0,r.to-r.from);
+    return `${mv?`<div class="it">${mv}</div>`:""}<div class="it"><div class="t">${hm(s.a)}–${hm(s.b)}</div><div><span class="chip" style="background:${c}">${esc(s.st)}</span><span style="color:var(--mute);font-size:14px">♥ ${cnt(s.id)} 人收藏 · 可看 ${Math.round(seen)}/${s.b-s.a} 分</span><h3><button class="lk" data-open="${esc(s.id)}">${esc(s.n)}</button></h3></div></div>`}).join("");
+  const tot=P.reduce((a,r)=>a+Math.max(0,r.to-r.from),0),bad=P.filter(r=>r.walk&&(r.from>r.s.a||r.to<r.s.b||r.to-r.from<=0)).length;
+  $("#main").innerHTML=`<div class="plan pl"><div class="mapbox">${mapSVG(P)}</div><div><p><b>${P.length}</b> 場 · 實際看 <b>${Math.floor(tot/60)} 小時 ${Math.round(tot%60)} 分</b> · <b style="color:var(--hot)">${bad}</b> 處要取捨 <button class="btn" id="copy">複製行程文字</button></p>${rows}<div id="heat"></div></div></div>`;
+  renderHeat();
+}
+function renderHeat(){
+  const el=$("#heat");if(!el)return;const t=+S.clock,mx=maxC();
+  const on=SHOWS[S.day].filter(s=>s.a<=t&&t<s.b);
+  el.innerHTML=`<h3 style="margin:24px 0 4px">${hm(t)} 各舞台收藏熱度</h3>`+(on.length?`<div class="heat">${on.sort((a,b)=>cnt(b.id)-cnt(a.id)).map(s=>`<span>${esc(s.st)}</span><span title="${esc(s.n)}"><i style="width:${Math.max(2,cnt(s.id)/mx*100)}%;background:${ST[SI[s.st]][1]}"></i></span><span class="t">♥${cnt(s.id)}</span>`).join("")}</div>`:`<p class="empty" style="padding:4px 0">這個時間沒有演出。</p>`);
+}
+function where(t,day=S.day,m){
+  const P=plan(day,m);
+  for(const r of P){
+    if(r.walk&&t>=r.walk.t0&&t<r.walk.t1&&r.walk.w>0)return{k:"walk",r,p:(t-r.walk.t0)/r.walk.w};
+    if(t>=r.from&&t<r.to)return{k:"watch",r};
+  }
+  const nx=P.find(r=>r.from>t);return{k:"free",nx};
+}
+function placeNow(){
+  if(S.view==="group"){placeGroup();return}
+  if(S.day==="2027"||S.view==="food")return;
+  const t=+S.clock,y=(t-T0)*PX+46,n=$("#now"),me=$("#me"),w=where(t);
+  if(n){n.style.top=y+"px";n.firstChild.textContent=hm(t)}
+  if(me){const g=$("#grid"),tw=g.querySelector(".tcol").offsetWidth,cw=(g.clientWidth-tw)/11,cx=i=>tw+cw*(i+.5);
+    if(w.k==="watch"){me.hidden=false;me.style.left=cx(SI[w.r.s.st])+"px";me.style.top=y+"px"}
+    else if(w.k==="walk"){me.hidden=false;const a=cx(SI[w.r.walk.from]),b=cx(SI[w.r.walk.to]);me.style.left=a+(b-a)*w.p+"px";me.style.top=y+"px"}
+    else me.hidden=true}
+  let m;
+  if(w.k==="watch")m=`<b>${hm(t)}</b> 你在 <b>${esc(w.r.s.st)}</b> 看 ${esc(w.r.s.n)}（還有 ${Math.ceil(w.r.to-t)} 分要走）`;
+  else if(w.k==="walk")m=`<b>${hm(t)}</b> 正在走去 <b>${esc(w.r.walk.to)}</b>，約 ${Math.ceil(w.r.walk.t1-t)} 分後到`;
+  else m=`<b>${hm(t)}</b> 空檔`+(w.nx?`，下一場 ${hm(w.nx.from)} ${esc(w.nx.s.st)}・${esc(w.nx.s.n)}`:favs.size?"，今天的行程結束了":"，先點幾場演出加入最愛");
+  $("#st").innerHTML=m;renderHeat();
+  const dot=$("#dot");if(dot){let p=null;if(w.k==="watch")p=POS[SI[w.r.s.st]];else if(w.k==="walk")p=along(w.r.walk.from,w.r.walk.to,w.p);
+    dot.style.display=p?"":"none";if(p)dot.setAttribute("transform",`translate(${p[0]},${p[1]})`)}
+}
+function render(){
+  document.querySelectorAll("#days button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===S.day));
+  document.querySelectorAll("#pace button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.p===S.pace));
+  document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.view));
+  const sx=$("#wrap")?.scrollLeft;
+  const gpv=S.view==="group"||S.view==="food";
+  document.body.classList.toggle("y27",!gpv&&S.day==="2027");document.body.classList.toggle("gv",!gpv&&S.day!=="2027"&&S.view==="grid");document.body.classList.toggle("gp",gpv);
+  document.body.classList.toggle("no26",!SHOW26);
+  if(gpv)document.querySelectorAll("#days button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===S.view));
+  S.view==="food"?renderFood():gpv?renderGroup():S.day==="2027"?renderLineup():S.view==="grid"?renderGrid():renderPlan();
+  if($("#wrap")){if(sx)$("#wrap").scrollLeft=sx;fitWrap(sx==null)}
+  placeNow();ls.set("mp26set",S);
+  if(openId){renderPanel();document.querySelector(`.b[data-id="${CSS.escape(openId)}"]`)?.classList.add("sel")}
+}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("v");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("v"),1600)}
+function toggleFav(id){
+  const on=!favs.has(id);on?favs.add(id):favs.delete(id);persist();
+  counts[id]=Math.max(0,cnt(id)+(on?1:-1));
+  if(MP.remote)MP.remote.bump(id,on?1:-1).catch(()=>toast("人流同步失敗，收藏已存在這台裝置"));
+  toast(on?(id.startsWith("27-")?"♥ 想看":"♥ 加入行程"):"已移除");render();
+}
+const SPOT={"AVRALIZE [DE]":["6h9Yjv46RWsgt2NQ1F6Jb5"],"AiNA THE END [JP]":["5k7KS34gxQbzdQaXWSOVKC"],"Aooo [JP]":["2Tz9q3iKdePddG0s46E9X2"],"BAND-MAID [JP]":["5Wh3G01Xfxn2zzEZNpuYHH"],"BBFFMF":["5O8J8WassRWJWfg6WDK1Ox"],"BRADD + 阿法":["1T72OjsUb6ZGUElSwtixNO","3NvVbjPU6W2AOEWitAUqwe"],"COLD DEW":["1wK8TaYMCje9VRs0y1R8b7"],"DCIV + Lazy Habits":["1ek0Tv8frXGgW6GCCE2jit","3Bwm7GVj1bGNj6fxf80OKP"],"DJ QuestionMark":["2IW4lytcDNwEMQWAWCMYti"],"DJ 賴皮 MR.SKIN":["2VzOzwYyC1C6s8oHArjQmo"],"DSPS":["4EJY7H6gmi3nXtTvt2ddD7"],"EmptyORio":["5XuYYh7VssmjmETxEBUF2M"],"Flowstrong + Dac":["3KgKUvLzPtJSiXz0WC71YH","0nWX29koulPYFLJoMxIpJx"],"FunkyMo ft. 小尾巴":["4qYwZQPZRdnMnjnlXWM19A"],"Gummy B × 陳嫺靜":["041GibkKYtPdNlIAqxs1gs","4wbipbaGeTXkuF5paNuJqB"],"HUSH":["5Mx85GBWB3PbMOhZAVxXkR"],"Hiromi's Sonicwonder":["7DeuppKQdCVhuWrzzCBBpc"],"Infernal Chaos":["7vmFTSdU7nsz7m7dItytcd"],"KINAKO & 東京中央線":["2TjqgFvoG2UWJmur5tu8IE"],"Käärijä [FI]":["6LkMGN0t3HDNL8hIvma70r"],"LAWA ft. Angie安吉":["6YRem17JxNaJkYGXm13ElV","4FtbSiZ7Ev2pCRnowp1WIU"],"LEIGHT NINE":["38sVAbWd44wDnLHL1cdKcw"],"MOTIF HIVE":["0TzZGtByDjlFroO4ZX5WnK"],"Manic Sheep":["6JXdjqMVpq61fvihemTbfI"],"Mong Tong × XTRUX":["61QVaGjYK4UNd6uTz7Lzuo"],"MoonD'shake":["4SJCiABYv6wZlnDJMfKLER"],"NEE [JP]":["1gh7KnvnbRnc1gXEPuV8KH"],"NOVELISTS [FR]":["6o8sDniHcZPM1SixvjKiYS"],"P!SCO":["5ucZzHHKydsmjyZJT9vOWe"],"Plutato":["3A3zuAop7uM5dY6Vs41dsR"],"TOOBOE [JP]":["0HZLpOSMHpalBlUnONhynN"],"That's My Shhh":["5iUU1iEJjzYNmZv8l2rMVp"],"The Birthday [JP]":["58zME34zPsQx58YXCyFryH"],"Yappy":["28G5rtbvCmWsjyp5G6LwMe"],"Yokkorio":["5yGZhAsU9EHqFszyq19jXg"],"debloop":["0xOOE7MZvWploulCZXFnQR"],"jo0ji [JP]":["5Wfhi0FggHCfOSa3ux39fk"],"milet [JP]":["45ft4DyTCEJfQwTBHXpdhM"],"the band apart [JP]":["6g7JH6zxP3JTfg7i8bZwbf"],"ゲシュタルト乙女 ft. yurinasia":["7gBefUcQxW9DQljFrjOFwL","7fkVAsI7xk3O6EhsUq0wep"],"五月五日 [KR]":["59THIwTnvgT7SeGFzocky2"],"倒車入庫":["5dnOo3EpTCmEnLwoC4tP78"],"共振效應":["6NqHU787X96L2d3ItfceoM"],"南瓜妮歌迷俱樂部":["0bOeyvNd7Y87TJ15SH2HnS"],"壓滿俱樂部":["7FtWMxCoS1Hu7WW8O9Qj7F"],"多米多羅 ft. 可凡":["6PhjEg6DFAQedTqRjlrau6"],"大象體操 紀錄長片":["2rqNUPgkBgbhcRabUQ5C9g"],"巨大的轟鳴":["1eIwDRL56k56ZlGNcIvMz8"],"帕崎拉":["5nXlEFPq9PX2TJjNA6ZgbW"],"庵心自在所":["2seNyxWz5SOuYTmhxetJjJ"],"康士坦的變化球":["4fmdz90I7bCk35iK6GZ9fK"],"忘憂水":["6hwGNRMHwuw0jJxLV6UBzA"],"怕胖團 ft. 陽帆":["0jz8mea3EKbqvOxZY6skBz","6ojI4XJq5CM2JtGSdx3dE3"],"恆月三途":["0BeS0OZOWqc3LmKedIh9vP"],"憂憂 ft. 奕碩":["3t5mkVPf9oeHvrkNJa41Jt","7sfPm6sLvBx4jIGNpNoCjq"],"打倒三明治":["50FEJC364l9cY3wTRZQ8I8"],"拍謝少年 ft. AYUNi D":["6c4IBMTcnFDhsKHXNSBBvp","73IyP7qAS0gk2yz1D25nzh"],"昭霖 & 甜吻吻":["6QG7iU3HlpXfClUyquYIj3","3IrU6z6QTIKhbZiV9P47PL"],"李竺芯 ft. 妮妃雅‧瘋":["0qI7jcxX3CFiafnkAe7Rjp"],"沈默紳士":["0GV5nHc17AGtGu5Z0dG2hi"],"洪安妮":["3ZlBKjbfPWDT0RUWTpWzwv"],"海豚刑警":["5F14oggNO5Nvl08UsULzaT"],"滅火器":["7qBIgabdHdcr6NLujDxWAU"],"漂流出口":["2MTlHJpV27LEGE9HYVBGxy"],"無妄合作社":["6py5j29igdKEvG75sZpTbW"],"猫膽汁":["3jB1rrv3m8Uass8V0WBjX4"],"畫室":["1B7Kl4sj7umXtT5FYsvtNU"],"當代電影大師":["1Zho9gJQQCYaLYKkmWp337"],"破地獄":["4rgGqYYp43VQDKdRHnDrgw"],"粉紅噪音":["6KqJmhq0XyOpT4LOyd5qxK"],"美麗本人 ft. 異鄉人":["2EqCLoWLxNjPIBQLRtNRE9"],"芒果醬":["1t1GIb4bb1lARAXwWEekUN"],"落日飛車":["7BqRcZsHYYQeqMAOp7e532"],"薄荷葉 ft. JB":["60rRASfjRQDHGKsnmef9oN"],"血肉果汁機 ft. 陳亞蘭":["78ltY2tUrZpkWJ9CWYGZfl","3XxVdSWDoDukvxYG9aSssX"],"謝金燕":["7J59BD03maCvbOJKBlryQK"],"鄭宜農":["0mVEQWHpQc30NdVqwtj8WJ"],"陳以恆":["26ptiw0RrtrYZcRPPGHj5G"],"隨性 ft. 婷文":["49HrBvSTA170eDdlemSH62","3W7hlg14oaYsK8hnZpbhoA"],"震樂堂":["7JdvpeT6SiyVpfQDp9QmBi"],"馬尾 ft. 立長":["4wFJB4d7JL4ehriQU0vaKf"],"體熊專科":["6XJMXBBFw2cpcFhytyv5Q4"],"黃宇寒":["58na39JAZ12nojYGPuqdWg"],"黃雨晴":["2Peqh4pXySabABIVbVbKZf"]};
+let openId=null;
+function renderPanel(){
+  const el=$("#pan");$("#scrim").classList.toggle("v",!!openId);document.body.classList.toggle("lock",!!openId);if(!openId){el.classList.remove("v");return}
+  if(openId==="__save"){renderSave(el);return}
+  if(openId==="__share"){if(SH)renderShare(el);return}
+  const s=BYID[openId],y=s.day==="2027",c=y?c27(s):ST[SI[s.st]][1],on=favs.has(s.id),ids=y?s.sp:(SPOT[s.n]||[]);
+  const q=s.n.replace(/\s*\[[A-Z]+\]/,"").split(/ ft\. | × | & | \+ /)[0];
+  el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>
+  <div class="cover" style="--c:${c}"><i class="disc"></i><div class="sleeve"><span class="cv-st">${y?"2027 已公布":esc(s.st)}</span><span class="cv-n">${esc(s.n)}${y&&s.ft?`<small>${esc(s.ft)}</small>`:""}</span><span class="cv-t t">${y?"3/20–21・時間表未公布":`${s.day.slice(0,2)}/${s.day.slice(2)} ${hm(s.a)}–${hm(s.b)}`}</span></div></div>
+  <div class="prow"><button class="btn fav${on?" on":""}" id="pfav">${on?(y?"♥ 想看":"♥ 已在行程裡"):(y?"♡ 想看":"♡ 加入行程")}</button><span class="mute">👥 擁擠人數 ${cnt(s.id)}</span></div>
+  ${ids.length?ids.map((a,i)=>`<iframe class="spf" src="https://open.spotify.com/embed/artist/${encodeURIComponent(a)}?utm_source=generator" height="${i?152:352}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify 試聽"></iframe>`).join(""):`<p class="mute">Spotify 上找不到這場。DJ、講座和特別企劃常常沒有上架。</p>`}
+  <p><a class="btn" href="https://open.spotify.com/search/${encodeURIComponent(q)}" target="_blank" rel="noopener">在 Spotify 搜尋「${esc(q)}」</a></p>
+  ${ids.length?`<p class="mute" style="font-size:13px">歌單由 Spotify 依名稱比對，如果不是同一團請用上面的搜尋。</p>`:""}`;
+  el.classList.add("v");
+  $("#pfav").onclick=()=>toggleFav(s.id);$("#pclose").onclick=closePanel;
+}
+function openPanel(id){if(!BYID[id])return;openId=id;renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));document.querySelector(`.b[data-id="${CSS.escape(id)}"],.card[data-open="${CSS.escape(id)}"]`)?.classList.add("sel")}
+function closePanel(){openId=null;renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"))}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openId)closePanel()});
+/* ---------- 存檔：存檔碼 + Google 登入 ---------- */
+const AB="23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+let code=ls.get("mp26code",null),user=null,lastT=ls.get("mp26t",0),saveTimer=null,saveState="";
+if(typeof code!=="string"||!/^[2-9A-HJKMNP-Z]{6}$/.test(code))code=null;
+const fmtCode=c=>c.slice(0,3)+"-"+c.slice(3);
+const normCode=v=>String(v).toUpperCase().replace(/[^0-9A-Z]/g,"");
+const inApp=/Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent);
+const stateNow=()=>({f:[...favs],keep:[...S.keep],pace:S.pace,t:lastT});
+function persist(){
+  gsync();lastT=Date.now();ls.set("mp26t",lastT);ls.set("mp26favs",[...favs]);ls.set("mp26set",S);
+  if(!MP.cloud||(!code&&!user)){setSave("");return}
+  setSave("saving");clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{saveTimer=null;const st=stateNow();
+    try{await Promise.all([code?MP.cloud.saveCode(code,st):0,user?MP.cloud.saveUser(st):0]);setSave("ok")}catch(e){setSave("err")}},700);
+}
+function setSave(s){saveState=s;renderSaveBtn();if(openId==="__save")renderPanel()}
+function renderSaveBtn(){
+  const b=$("#savebtn"),label=user?"已登入":code?fmtCode(code):"存檔";
+  const sub=saveState==="saving"?"儲存中…":saveState==="err"?"存檔失敗，稍後重試":(user||code)?"自動存檔中":"換手機也找得回來";
+  b.innerHTML=`<b class="${code&&!user?"t":""}">${esc(label)}</b><small>${esc(sub)}</small>`;b.classList.toggle("warn",!user&&!code);
+}
+function applyState(d,merge){
+  const f=(Array.isArray(d.f)?d.f:[]).filter(x=>typeof x==="string"&&BYID[x]);
+  const k=(Array.isArray(d.keep)?d.keep:[]).filter(x=>typeof x==="string"&&BYID[x]);
+  if(merge){for(const x of f)favs.add(x);S.keep=[...new Set([...S.keep,...k])]}
+  else{favs=new Set(f);S.keep=k}
+  if([0.8,1,1.4].includes(d.pace))S.pace=d.pace;
+  render();
+}
+function renderSave(el){
+  const st=saveState==="saving"?"儲存中…":saveState==="err"?"上次存檔失敗，網路恢復後改一下任何東西就會重存。":saveState==="ok"?"已存到雲端。":"";
+  const nf=favs.size;
+  el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>
+  <h2 class="svh">存檔</h2>
+  <p class="mute">會存：${nf} 個收藏與想看、撞場的選擇、人潮設定。${st?`<b>${esc(st)}</b>`:""}</p>
+  <section class="sv"><h3>存檔碼<small>不用登入</small></h3>
+  ${code?`<div class="code t" id="codebig">${fmtCode(code)}</div>
+    <p>之後每次改動都會自動存到這組代碼。在別台手機按「用存檔碼讀取」輸入它，就能讀回來。<b>請截圖或抄下來，弄丟就找不回。</b></p>
+    <div class="row"><button class="btn primary" id="copycode">複製存檔碼</button><button class="btn" id="forget">這台不再用這組</button></div>`
+  :`<p>按一下產生一組 6 碼代碼，之後每次改動都會自動存。</p><button class="btn primary" id="mkcode"${MP.cloud?"":" disabled"}>產生存檔碼</button>`}
+  <form id="loadf" class="row"><label for="codein">用存檔碼讀取</label><input id="codein" maxlength="8" placeholder="例如 K7P-2QX" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"><button class="btn">讀取</button></form>
+  </section>
+  <section class="sv"><h3>Google 帳號<small>最保險</small></h3>
+  ${user?`<p>已登入 <b>${esc(user.name)}</b>。在別台裝置登入同一個帳號，收藏就會同步過去。</p><button class="btn" id="logout">登出</button>`
+  :inApp?`<p class="warnp">LINE、Facebook、IG 裡的內建瀏覽器不能用 Google 登入。請點右上角選單的「以瀏覽器開啟」，或先用上面的存檔碼。</p>`
+  :`<p>登入後收藏存在你的 Google 帳號，換手機、換電腦登入就回來。我們只用來存檔，不會發任何訊息。</p><button class="btn primary" id="login"${MP.cloud?"":" disabled"}>用 Google 登入</button>`}
+  </section>
+  ${MP.cloud?"":`<p class="warnp">目前連不到雲端，存檔功能暫時不能用，收藏仍會存在這台裝置。</p>`}`;
+  el.classList.add("v");
+  $("#pclose").onclick=closePanel;
+  const on=(id,f)=>{const x=$("#"+id);if(x)x.onclick=f};
+  on("mkcode",createCode);on("forget",()=>{code=null;ls.set("mp26code",null);MP.cloud?.watchCode(null);setSave("");toast("這台裝置不再使用存檔碼")});
+  on("copycode",()=>navigator.clipboard.writeText(fmtCode(code)).then(()=>toast("已複製存檔碼"),()=>toast("無法複製，請截圖")));
+  on("login",()=>MP.cloud.login().then(u=>{if(u)MP.onAuth(u)}).catch(e=>{const c=e&&e.code||"";
+    toast(c==="auth/popup-blocked"?"瀏覽器擋住了登入視窗，請允許彈出視窗":/configuration-not-found|operation-not-allowed/.test(c)?"Google 登入還沒在 Firebase 開啟":c==="auth/popup-closed-by-user"?"登入視窗被關掉了":"登入沒有完成")}));
+  on("logout",async()=>{await leaveDoc();await MP.cloud.logout();toast("已登出，收藏仍留在這台裝置")});
+  $("#loadf").onsubmit=e=>{e.preventDefault();loadByCode($("#codein").value)};
+}
+async function createCode(){
+  if(!MP.cloud)return;
+  try{
+    let c="";for(let i=0;i<5&&!c;i++){const r=crypto.getRandomValues(new Uint32Array(6));const t=[...r].map(x=>AB[x%AB.length]).join("");if(!(await MP.cloud.loadCode(t)))c=t}
+    if(!c)throw 0;
+    code=c;ls.set("mp26code",c);persist();MP.cloud.watchCode(c);toast("存檔碼已產生");
+  }catch(e){toast("產生失敗，請稍後再試")}
+}
+async function loadByCode(v){
+  const c=normCode(v);if(!/^[2-9A-HJKMNP-Z]{6}$/.test(c)){toast("存檔碼是 6 個英數字，例如 K7P-2QX");return}
+  if(!MP.cloud){toast("目前連不到雲端");return}
+  try{const d=await MP.cloud.loadCode(c);if(!d){toast("找不到這組存檔碼");return}
+    applyState(d,true);code=c;ls.set("mp26code",c);persist();MP.cloud.watchCode(c);toast("已讀取，和這台的收藏合併了")}
+  catch(e){toast("讀取失敗，請檢查網路")}
+}
+function openSave(){openId="__save";renderPanel()}
+/* ---------- 揪團 ---------- */
+const LM=[["大港橋",22.61784,120.28387],["輕軌駁二大義站",22.618519,120.284174],["Live Warehouse",22.618351,120.285895],["大義公園",22.6192,120.2870],["輕軌真愛碼頭站",22.619265,120.289426],["高雄流行音樂中心",22.61836,120.29214],["輕軌駁二蓬萊站",22.620457,120.279899],["哈瑪星台灣鐵道館",22.620849,120.278425],["棧貳庫",22.618967,120.277089],["捷運鹽埕埔站",22.624155,120.284077]];
+const geoD=(a,b,c,d)=>{const R=6371e3,x=(d-b)*Math.PI/180*Math.cos((a+c)/2*Math.PI/180),y=(c-a)*Math.PI/180;return Math.hypot(x,y)*R};
+function nearTxt(la,lo){let best=null,bd=1e9;for(const[n,a,b]of LM){const d=geoD(la,lo,a,b);if(d<bd){bd=d;best=n}}
+  return bd<300?`在 ${best} 附近（約 ${Math.max(10,Math.round(bd/10)*10)} 公尺）`:`離會場約 ${(geoD(la,lo,22.6187,120.2855)/1000).toFixed(1)} 公里`}
+const G={gps:false,me:null,wid:null,sent:null,code:ls.get("mp26grp",null),name:ls.get("mp26name",""),members:[],ck:ls.get("mp26ck",{st:-1,t:0}),pending:null};
+if(typeof G.code!=="string"||!/^[2-9A-HJKMNP-Z]{6}$/.test(G.code))G.code=null;
+if(!G.ck||typeof G.ck.st!=="number")G.ck={st:-1,t:0};
+if(!S.gday||!SHOWS[S.gday])S.gday="0321";
+{const m=location.hash.match(/^#join-([2-9A-HJKMNP-Za-hjkmnp-z]{6})$/);if(m){G.pending=m[1].toUpperCase();S.view="group";history.replaceState(null,"",location.pathname)}}
+const CKMIN=90,ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?"剛剛":m<60?m+" 分前":Math.floor(m/60)+" 小時前"};
+const ckFresh=(ck,t)=>ck>=0&&Date.now()-t<CKMIN*6e4;
+const hashC=s=>{let x=0;for(const ch of String(s))x=(x*31+ch.charCodeAt(0))>>>0;return x%MC.length};
+let gT=null;
+function gsync(){if(!G.code||!MP.group)return;clearTimeout(gT);gT=setTimeout(()=>{gT=null;
+  MP.group.put(G.code,{name:G.name||"團員",c:hashC(MP.group.uid()||G.name),f:[...favs],keep:[...S.keep],pace:S.pace,ck:G.ck.st,ckt:G.ck.t,t:Date.now(),...(G.gps&&G.me?{la:G.me.la,lo:G.me.lo,ga:Math.min(9999,G.me.acc),gt:G.me.t}:{})}).catch(()=>toast("揪團同步失敗，請檢查網路"))},500)}
+function startGPS(){
+  if(!navigator.geolocation){toast("這個瀏覽器不支援定位");return}
+  if(G.wid!=null)return;
+  G.gps=true;ls.set("mp26gps",true);
+  G.wid=navigator.geolocation.watchPosition(p=>{
+    const me={la:+p.coords.latitude.toFixed(5),lo:+p.coords.longitude.toFixed(5),acc:Math.round(p.coords.accuracy),t:Date.now()};G.me=me;
+    if(!G.sent||geoD(G.sent.la,G.sent.lo,me.la,me.lo)>15||me.t-G.sent.t>6e4){G.sent=me;gsync()}
+    placeGroup()},
+  e=>{if(e.code===1){toast("沒有定位權限，請到瀏覽器設定允許這個網站使用位置");stopGPS()}else toast("暫時抓不到 GPS，室內訊號可能比較差")},
+  {enableHighAccuracy:true,maximumAge:1e4,timeout:3e4});
+  render();
+}
+function stopGPS(){if(G.wid!=null)navigator.geolocation.clearWatch(G.wid);G.wid=null;G.gps=false;G.me=null;G.sent=null;ls.set("mp26gps",false);gsync();render()}
+async function leaveDoc(){if(G.code&&MP.group)try{await MP.group.leave(G.code)}catch(e){}}
+function memState(m,t){
+  if(typeof m.la==="number"&&Date.now()-(m.gt||0)<10*6e4){const ck=ckFresh(m.ck,m.ckt);
+    return{p:ck?POS[m.ck]:null,gps:[m.la,m.lo,m.ga||50],txt:`GPS：${nearTxt(m.la,m.lo)}・${ago(m.gt)}`+(ck?`・打卡 ${ST[m.ck][0]}`:"")}}
+  if(ckFresh(m.ck,m.ckt))return{p:POS[m.ck],txt:`在 ${ST[m.ck][0]}・打卡 ${ago(m.ckt)}`};
+  if(!SHOW26)return{p:null,txt:m.ck>=0?`上次打卡在 ${ST[m.ck][0]}（${ago(m.ckt)}）`:"還沒打卡"};
+  const w=where(t,S.gday,m);
+  if(w.k==="watch")return{p:POS[SI[w.r.s.st]],txt:`照行程：在 ${w.r.s.st} 看 ${w.r.s.n}`};
+  if(w.k==="walk")return{p:along(w.r.walk.from,w.r.walk.to,w.p),txt:`照行程：正在走去 ${w.r.walk.to}，${Math.ceil(w.r.walk.t1-t)} 分後到`};
+  return{p:null,txt:w.nx?`空檔，${hm(w.nx.from)} 要去 ${w.nx.s.st}`:(m.f||[]).some(id=>id.startsWith(S.gday))?"今天的行程結束了":"還沒排這天的行程"};
+}
+function groupList(){
+  const uid=MP.group?.uid(),me={id:uid||"me",name:G.name||"我",c:hashC(uid||G.name),f:[...favs],keep:S.keep,pace:S.pace,ck:G.ck.st,ckt:G.ck.t,self:true,...(G.gps&&G.me?{la:G.me.la,lo:G.me.lo,ga:G.me.acc,gt:G.me.t}:{})};
+  return [me,...G.members.filter(m=>m.id!==uid&&Date.now()-(m.t||0)<36e5*18)];
+}
+/* ---------- 覓食 ---------- */
+const FOOD27=[]; // 官方公布 2027 美食地圖後填入：{n,z,d}
+const FZ=[["港邊市集 × foodpanda 專區", "小港祭舞台旁", ["阿美嬤紅茶奶", "小扁擔米糕", "空空塔可飯 Konkon Taco Rice", "浪頭叔叔 Uncle Waves", "H&H現炸吉拿棒", "食好粿大富粿", "ThisBALL.pancakes", "泰渴泰式奶茶", "Eric’s kitchen 艾瑞克廚房 ft. 迷因炸雞", "糯夫米糕", "緩食甜點 Lentement", "柒壹喫堂大港版刈包", "香茗茶行1946", "ONE-R 章魚燒", "尻雞實驗室", "Temperature Studio 溫度劑", "美滿總匯 MM Fantastic Club", "叄男美式三明治The 3rd"]], ["美食餐車", "", ["Taugamma頭家嬤煙燻BBQ", "Mr. Cowboy 牛仔先生", "What’s up 熱狗堡", "Machala馬查拉漢堡", "CAMPO蔬食古巴三明治", "LA la Taco 啦啦塔可餐車", "糸屯貝果_me too bage", "鯊到蚵仔煎", "海龜哺哺", "Jimny Coffee 居米珈琲"]], ["三輪車攤", "", ["小日秀秀", "川田 手切冰淇淋-貳店", "焼き焼きYAKI", "熊老闆地瓜球", "FULL SANDWICH", "頑固油飯", "WEBBERGER", "小俠愛吃沙威瑪", "貳春Smoothie", "SNOW 雪諾義式冰淇淋", "敝姓蔡。可麗餅", "喵屋，爌肉星球", "炸鷄合作社", "逐夢__烤餅", "印度脆球-帕尼布尼", "魷嫩有蝦", "傲蕉香蕉煎餅", "日腸小室", "鄰座熱狗堡", "嫩比金豬"]], ["風格桌攤（美食）", "", ["杦月初。植感食光", "歐拉蔬食", "Jameson美式煙燻BBQ", "就想吃蛋餅", "餃人", "旗津順-烤小卷", "CHEF PETER CUISINE 半個流浪廚師", "金香香豆腐", "TAEBAK 韓食", "純愛小吃部", "アケド騎樓雞排", "BULA冷奶油咖椰吐司", "老爸麵線", "想不到mobile kitchen", "吃草的妞", "平和居", "蔦丘｜日式", "元濱大叔滷味專家", "狂草咖哩", "一杯手撕雞吧", "堡貝蛋", "超好吃豬肋排｜市集概念店", "炸魚小鎮", "花得法廚房", "浪丸燒", "隅生雞蛋糕", "MOODY 泰式手作調飲", "駱駝婦人-北非料理", "小啡巷 Coffee Alley", "AI-YO哎呦愛玉", "吉獅。吉事 吉拿棒", "一點點mini可頌", "怪獸鈴噹銅鑼燒 MonsterDorayaki", "Yen的廚房la cocina de Yen", "Kaju義式手作冰淇淋", "冰冰蹦蹦", "黑輪妹の三輪車", "爅登煙醺 Modern Smoker B.B.Q", "恩美刈包", "美滿雞媽媽炸雞百貨", "擼串串 / 燒烤專門", "CHU CHU炒泡麵", "饗食", "R.E泰式奶茶", "SINGHOMEI 咖椰球", "旦旦鳥蛋", "布魯托熱狗堡", "泊塢 屋台酒食", "家庭號傳統甜品"]], ["帳篷攤位", "", ["HOT BOX BARBECUE", "吉米樂狗", "溫度漢堡 We-Do Burger", "臺米菜飯TAIMIRICE", "邱記碳烤", "iff coffee 若且唯若", "春日糖餅", "butterkaka 美式肉桂捲", "新村站著吃烤肉", "五桐號", "搖滾雞炸雞專賣店", "倉。挽肉君", "天天來冷飲DGCD", "Akau Coffee 猻物咖啡", "MÚO", "沙嗲佬", "迪記法式豬舌飯", "一人一伴 ともだち", "明宏拔絲地瓜", "旁聽席", "海王餃煎製", "微醺花園X海味", "好初早餐", "巴歌浪小聚所", "BELIEF比立福牛排", "巷宮刈包 SIANG GONG"]]];
+const FPICK=[["香茗茶行1946", "鹽埕 70 年老茶行，鐵觀音霜淇淋"], ["MÚO", "柴燒法式餐廳，手工義式煙燻腸、豬五花賈巴達三明治"], ["迪記法式豬舌飯", "舒肥再炙燒的豬舌飯，龍華市場排隊名店"], ["ONE-R 章魚燒", "松露醬、明太子等創意口味，黑色麵糊"], ["糯夫米糕", "麻油豬軟骨米糕"]];
+let yum=new Set(ls.get("mp26food",[])),fq="",fmine=false;
+function yumBtn(n){const on=yum.has(n);return `<button class="fi${on?" on":""}" data-yum="${esc(n)}" aria-pressed="${on}">${on?"♥ ":""}${esc(n)}</button>`}
+function renderFood(){
+  const q=fq.trim().toLowerCase(),ok=n=>(!q||n.toLowerCase().includes(q))&&(!fmine||yum.has(n));
+  const total=FZ.reduce((a,z)=>a+z[2].length,0);
+  const zs=FZ.map(([z,w,l])=>{const m=l.filter(ok);return m.length?`<div class="fz"><h3>${esc(z)}<small>${w?esc(w)+"・":""}${m.length} 攤</small></h3><div class="fchips">${m.map(yumBtn).join("")}</div></div>`:""}).join("");
+  $("#main").innerHTML=`<section class="fhero"><h2>覓食</h2><p>大港的美食在「港邊市集」：散在駁二各處，餐車、三輪車、帳篷攤都有。點店名加進「想吃」，現場比較好找。</p></section>
+  <div class="fnote">${FOOD27.length?"":"<b>2027 的攤位還沒公布</b>，官方通常開唱前才會公布美食地圖，公布後會換上。"}下面是 <b>2024 年港邊市集</b>（共 ${total} 攤美食）的名單，給你參考會有哪些類型，不代表 2027 一定會來。資料來源：<a href="https://www.nownews.com/news/6394858" target="_blank" rel="noopener">NOWnews 2024/3/30</a>。</div>
+  ${!q&&!fmine?`<div class="fz"><h3>2024 媒體推薦<small>NOWnews 精選</small></h3></div><div class="picks">${FPICK.map(([n,d])=>`<div class="pick"><b>${esc(n)}</b><span>${esc(d)}</span><button class="fi${yum.has(n)?" on":""}" data-yum="${esc(n)}" aria-pressed="${yum.has(n)}">${yum.has(n)?"♥ 想吃":"♡ 想吃"}</button></div>`).join("")}</div>`:""}
+  <div class="ftools"><input id="fq" type="search" placeholder="搜尋：咖哩、BBQ、咖啡、冰淇淋…" value="${esc(fq)}" aria-label="搜尋店名"><span class="seg"><button id="fall" aria-pressed="${!fmine}">全部</button><button id="fmine" aria-pressed="${fmine}">我想吃 ${yum.size||""}</button></span></div>
+  ${zs||`<p class="empty" style="padding:12px max(4vw,14px)">${fmine?"還沒有想吃的，點店名就會加進來。":"找不到，換個關鍵字試試。"}</p>`}
+  <p class="note" style="padding:12px max(4vw,14px) 28px">非官方整理；攤位、位置以現場與官方公告為準。「想吃」只存在這台裝置。</p>`;
+  const i=$("#fq");i.oninput=()=>{fq=i.value;const p=i.selectionStart;renderFood();const j=$("#fq");j.focus();j.setSelectionRange(p,p)};
+  $("#fall").onclick=()=>{fmine=false;renderFood()};$("#fmine").onclick=()=>{fmine=true;renderFood()};
+}
+$("#main").addEventListener("click",e=>{const b=e.target.closest("[data-yum]");if(!b)return;const n=b.dataset.yum,on=!yum.has(n);on?yum.add(n):yum.delete(n);ls.set("mp26food",[...yum]);toast(on?"♥ 想吃":"已移除");renderFood()});
+function renderGrpBtn(){const b=$("#grptab");b.textContent=G.code?`揪團・${groupList().length} 人`:"揪團"}
+function renderGroup(){
+  renderGrpBtn();
+  if(!G.code){
+    $("#main").innerHTML=`<div class="plan pl"><div class="mapbox">${mapSVG([],[])}</div><section class="gjoin"><h2>揪團</h2><p>開一個團，把代碼傳給朋友。在現場一鍵打卡「我在女神龍」，大家就會在地圖上看到你；時間表公布後，沒打卡的人也會照行程自動顯示。</p>
+    <label class="fl">你的暱稱<input id="gname" maxlength="12" value="${esc(G.name)}" placeholder="例如 小港" autocomplete="nickname"></label>
+    <div class="gopts"><div class="gbox"><h3>開新團</h3><p>拿到團代碼後傳給朋友。</p><button class="btn primary" id="gnew">開一個新團</button></div>
+    <form class="gbox" id="gjoinf"><h3>加入朋友的團</h3><input id="gcodein" maxlength="8" value="${G.pending?fmtCode(G.pending):""}" placeholder="例如 K7P-2QX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn primary">加入</button></form></div>
+    <p class="mute" style="font-size:13px">團員看得到你的暱稱、收藏的場次和打卡的舞台，不會用到 GPS。離開團就會刪掉你在團裡的資料。</p></section></div>`;
+    const sv=()=>{G.name=$("#gname").value.trim().slice(0,12);ls.set("mp26name",G.name)};
+    $("#gname").onchange=sv;
+    $("#gnew").onclick=()=>{sv();createGroup()};
+    $("#gjoinf").onsubmit=e=>{e.preventDefault();sv();joinGroup($("#gcodein").value)};
+    return;
+  }
+  const fresh=ckFresh(G.ck.st,G.ck.t);
+  const mv=S.gmap==="live"?"live":"stage";
+  $("#main").innerHTML=`<div class="plan pl"><div class="mapbox"><span class="seg mtab" id="mtab"><button data-m="stage" aria-pressed="${mv==="stage"}">舞台圖・打卡</button><button data-m="live" aria-pressed="${mv==="live"}">即時地圖・GPS</button></span>
+    <div id="gmap"${mv==="live"?" hidden":""}></div><div id="lmap" class="lmap"${mv==="live"?"":" hidden"}></div>
+    ${mv==="live"?`<p class="mute" style="font-size:13px;margin:4px 0">只顯示有開 GPS 分享的人。2027 場地圖公布後會把舞台標上去。</p>`:""}</div><div>
+    <div class="ghead"><div><h2>揪團</h2><p class="mute">團代碼 <b class="t gcode">${fmtCode(G.code)}</b></p></div><button class="btn primary" id="ginv">複製邀請連結</button></div>
+    <h3 class="gh3">我在哪？</h3>
+    <div class="ckrow">${ST.map(([n,c],i)=>`<button class="ck${fresh&&G.ck.st===i?" on":""}" data-ck="${i}" style="--c:${c}">${n}</button>`).join("")}<button class="ck auto${fresh?"":" on"}" data-ck="-1">${SHOW26?"照行程":"取消打卡"}</button></div>
+    <p class="mute" style="font-size:13px;margin:4px 0 0">${fresh?`你打卡在 ${ST[G.ck.st][0]}（${ago(G.ck.t)}），${CKMIN} 分鐘後自動${SHOW26?"改回照行程":"失效"}。`:SHOW26?"沒打卡時，大家看到的是你照行程推算的位置。":"點你所在的舞台打卡，團員就會看到你。"}</p>
+    <h3 class="gh3">GPS 即時位置<small class="mute" style="font-weight:500;font-size:13px">　選用</small></h3>
+    ${G.gps?`<p id="gpsst" class="mute" style="font-size:14px;margin:0 0 8px">定位中…</p><button class="btn" id="gpsoff">停止分享 GPS</button>`
+      :`<p class="mute" style="font-size:14px;margin:0 0 8px">開啟後團員會在「即時地圖」看到你的真實位置。網頁要開著才會更新，手機鎖螢幕就會暫停；室內誤差可能有幾十公尺。</p><button class="btn primary" id="gpson">開始分享 GPS</button>`}
+    <h3 class="gh3">團員 <span id="gn"></span></h3><ul class="glist" id="glist"></ul>
+    <div class="row y26" style="margin-top:6px"><span class="mute" style="font-size:13px">練習用時間表：</span><span class="seg" id="gday"><button data-g="0321" aria-pressed="${S.gday==="0321"}">2026・3/21</button><button data-g="0322" aria-pressed="${S.gday==="0322"}">3/22</button></span></div>
+    <p class="mute" style="font-size:13px">${SHOW26?"2027 時間表公布前，位置先用 2026 的時間表和下方的模擬時間推算；打卡則是即時的。":"2027 時間表公布後，沒打卡的人會照行程自動顯示位置；現在先用打卡。"}</p>
+    <div class="row"><button class="btn" id="grename">改暱稱</button><button class="btn" id="gleave">離開這個團</button></div>
+  </div></div>`;
+  $("#ginv").onclick=()=>{const u=location.origin+location.pathname+"#join-"+G.code;navigator.clipboard.writeText(`來跟我揪團逛大港！點連結加入：${u}`).then(()=>toast("邀請連結已複製，貼給朋友"),()=>toast("無法複製，團代碼是 "+fmtCode(G.code)))};
+  document.querySelectorAll(".ck").forEach(b=>b.onclick=()=>{const i=+b.dataset.ck;G.ck={st:i,t:i>=0?Date.now():0};ls.set("mp26ck",G.ck);gsync();render();toast(i>=0?`已打卡：${ST[i][0]}`:SHOW26?"改回照行程":"已取消打卡")});
+  $("#gday").onclick=e=>{const g=e.target.dataset.g;if(g){S.gday=g;render()}};
+  $("#mtab").onclick=e=>{const m=e.target.dataset.m;if(m){S.gmap=m;ls.set("mp26set",S);render()}};
+  const gon=$("#gpson");if(gon)gon.onclick=()=>{startGPS();S.gmap="live";render()};
+  const gof=$("#gpsoff");if(gof)gof.onclick=stopGPS;
+  $("#gleave").onclick=async()=>{if(G.gps)stopGPS();await leaveDoc();MP.group?.watch(null);G.code=null;G.members=[];ls.set("mp26grp",null);toast("已離開");render()};
+  $("#grename").onclick=renderRename;
+  placeGroup();
+}
+function renderRename(){const p=document.querySelector(".ghead");if(!p)return;
+  p.insertAdjacentHTML("afterend",`<form class="row" id="renf"><input id="rnin" maxlength="12" class="txt" placeholder="新暱稱"><button class="btn primary">儲存</button></form>`);
+  $("#rnin").focus();$("#renf").onsubmit=e=>{e.preventDefault();const v=$("#rnin").value.trim().slice(0,12);if(v){G.name=v;ls.set("mp26name",v);gsync();render()}}}
+function placeGroup(){
+  if(S.view!=="group")return;const t=+S.clock,L=G.code?groupList():[];
+  const rows=L.map(m=>({m,st:memState(m,t)}));
+  const gm=$("#gmap");if(gm)gm.innerHTML=mapSVG([],rows.filter(r=>r.st.p).map(r=>({name:r.m.name,c:r.m.c,p:r.st.p,self:r.m.self})));
+  const gl=$("#glist");if(gl)gl.innerHTML=rows.map(({m,st})=>`<li><i style="background:${MC[m.c%MC.length]}">${esc([...m.name][0]||"?")}</i><div><b>${esc(m.name)}${m.self?"（你）":""}</b><span>${esc(st.txt)}</span></div></li>`).join("");
+  const gn=$("#gn");if(gn)gn.textContent=L.length+" 人";
+  const gs=$("#gpsst");if(gs)gs.textContent=G.me?`已分享・${nearTxt(G.me.la,G.me.lo)}・精準度 ±${G.me.acc} 公尺`:"定位中…第一次會跳出「允許位置」，請按允許";
+  if(S.gmap==="live")drawLive(rows);
+  $("#st").innerHTML=`<b>${hm(t)}</b> 模擬時間・拖動看大家什麼時候在哪`;
+}
+let LF=null,lmap=null,lmLayer=null,lmFit=false;
+function loadLeaflet(){if(LF)return LF;LF=new Promise((ok,no)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);
+  const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.onload=()=>ok(window.L);s.onerror=no;document.head.appendChild(s)});return LF}
+async function drawLive(rows){
+  const el=$("#lmap");if(!el)return;let L;try{L=await loadLeaflet()}catch(e){el.textContent="地圖載入失敗，請檢查網路";return}
+  if(!lmap||lmap.getContainer()!==el){if(lmap)lmap.remove();lmap=L.map(el,{zoomControl:true,attributionControl:true}).setView([22.6188,120.2848],16);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(lmap);
+    for(const[n,a,b]of LM)L.circleMarker([a,b],{radius:5,color:"#888",weight:2,fillColor:"#fff",fillOpacity:1}).bindTooltip(n).addTo(lmap);
+    lmLayer=L.layerGroup().addTo(lmap);lmFit=false}
+  lmLayer.clearLayers();const pts=[];
+  for(const{m,st}of rows){if(!st.gps)continue;const[la,lo,acc]=st.gps,col=MC[m.c%MC.length];pts.push([la,lo]);
+    L.circle([la,lo],{radius:Math.min(acc,200),color:col,weight:1,fillColor:col,fillOpacity:.12}).addTo(lmLayer);
+    L.marker([la,lo],{icon:L.divIcon({className:"",html:`<span class="pin${m.self?" self":""}" style="background:${col}">${esc([...m.name][0]||"?")}</span>`,iconSize:[34,34],iconAnchor:[17,17]})})
+      .bindTooltip(`${esc(m.name)}${m.self?"（你）":""}・${esc(st.txt.replace(/^GPS：/,""))}`).addTo(lmLayer)}
+  if(pts.length&&!lmFit){lmFit=true;if(pts.length===1)lmap.setView(pts[0],17);else lmap.fitBounds(pts,{padding:[40,40],maxZoom:18})}
+  setTimeout(()=>lmap.invalidateSize(),50);
+}
+async function createGroup(){
+  if(!G.name){toast("先輸入暱稱");$("#gname")?.focus();return}
+  if(!MP.group){toast("目前連不到雲端");return}
+  try{let c="";for(let i=0;i<5&&!c;i++){const r=crypto.getRandomValues(new Uint32Array(6));const x=[...r].map(v=>AB[v%AB.length]).join("");if(!(await MP.group.exists(x)))c=x}
+    if(!c)throw 0;await MP.group.create(c);G.code=c;ls.set("mp26grp",c);MP.group.watch(c);gsync();toast("開團成功，複製邀請連結給朋友吧");render()}
+  catch(e){toast(/operation-not-allowed|configuration-not-found|admin-restricted/.test(e&&e.code||"")?"揪團需要先在 Firebase 開啟匿名登入":"開團失敗，請稍後再試")}
+}
+async function joinGroup(v){
+  const c=normCode(v);if(!/^[2-9A-HJKMNP-Z]{6}$/.test(c)){toast("團代碼是 6 個英數字，例如 K7P-2QX");return}
+  if(!G.name){toast("先輸入暱稱");$("#gname")?.focus();return}
+  if(!MP.group){toast("目前連不到雲端");return}
+  try{if(!(await MP.group.exists(c))){toast("找不到這個團");return}
+    G.code=c;G.pending=null;ls.set("mp26grp",c);MP.group.watch(c);gsync();toast("加入成功");render()}
+  catch(e){toast(/operation-not-allowed|configuration-not-found|admin-restricted/.test(e&&e.code||"")?"揪團需要先在 Firebase 開啟匿名登入":"加入失敗，請稍後再試")}
+}
+setInterval(()=>{if(S.view==="group")placeGroup()},30000);
+$("#savebtn").onclick=openSave;
+window.MP={remote:null,
+  setCounts(d){const c={};for(const k in d)if(BYID[k]&&typeof d[k]==="number")c[k]=Math.max(0,d[k]);counts=c;live=true;
+    $("#note").textContent="2026 年的時間表給你先練習趕場。♥ 是所有使用者的收藏加總；撞場時到「我的行程」可以選要看完還是先走。";render()},
+  offline(){$("#note").textContent+=" 目前連不到人流資料，♥ 只算你自己。"},
+  cloud:null,
+  cloudReady(){if(code)MP.cloud.watchCode(code);renderSaveBtn();if(openId==="__save")renderPanel();if(G.code){MP.group.watch(G.code);gsync()}},
+  beforeUidChange:()=>leaveDoc(),
+  onGroup(list){G.members=list;renderGrpBtn();if(S.view==="group")placeGroup()},
+  onAuth(u){user=u;renderSaveBtn();if(openId==="__save")renderPanel();if(G.code)gsync();
+    if(u)MP.cloud.loadUser().then(d=>{if(d)applyState(d,true);persist();MP.cloud.watchUser(true)}).catch(()=>{});else MP.cloud.watchUser(false)},
+  onRemote(d){if(d&&typeof d.t==="number"&&d.t>lastT&&!saveTimer){lastT=d.t;ls.set("mp26t",lastT);applyState(d,false);ls.set("mp26favs",[...favs]);toast("已同步其他裝置的變更")}}};
+$("#main").addEventListener("click",e=>{
+  const b=e.target.closest(".b,[data-open]");
+  if(b){openPanel(b.dataset.id||b.dataset.open);return}
+  const k=e.target.closest("[data-keep]");
+  if(k){const id=k.dataset.keep;S.keep=S.keep.includes(id)?S.keep.filter(x=>x!==id):[...S.keep,id];persist();render();return}
+  if(e.target.id==="copy"){
+    const P=plan(S.day),txt=`大港開唱 ${S.day.slice(0,2)}/${S.day.slice(2)} 我的行程\n`+P.map(r=>`${hm(r.s.a)}-${hm(r.s.b)} ${r.s.st}｜${r.s.n}${r.to-r.from<=0?"（撞場）":r.from>r.s.a?`（遲到${Math.round(r.from-r.s.a)}分）`:r.to<r.s.b?`（${hm(r.to)}先走）`:""}`).join("\n");
+    navigator.clipboard.writeText(txt).then(()=>toast("已複製"),()=>toast("無法複製，請手動選取"))}
+});
+function fitWrap(first){const w=$("#wrap");if(!w)return;const top=w.getBoundingClientRect().top+scrollY,sim=$(".sim").offsetHeight;
+  w.style.height=Math.max(300,innerHeight-top-sim)+"px";
+  if(first){const y=(+S.clock-T0)*PX;w.scrollTop=Math.max(0,y-w.clientHeight/3)}}
+addEventListener("resize",()=>fitWrap());
+$("#scrim").onclick=closePanel;
+$("#days").onclick=e=>{const d=e.target.dataset.d;if(!d)return;if(d==="group"||d==="food")S.view=d;else{S.day=d;if(S.view==="group"||S.view==="food")S.view="grid"}render();scrollTo(0,0)};
+document.addEventListener("click",e=>{if(e.target.id==="sort27"){S.sort27=!S.sort27;render()}if(e.target.id==="mkstory")makeStory()});
+/* ---------- 想看清單圖（IG 限動 1080×1920） ---------- */
+let SH=null;
+function wrapLines(x,text,maxW){const tk=text.match(/[A-Za-z0-9!'’.\-&+]+|\s+|./gu)||[];const out=[];let line="";
+  for(const t of tk){const cand=line+t;if(x.measureText(cand.trimEnd()).width>maxW&&line.trim()){out.push(line.trimEnd());line=t.trim()?t:""}else line=cand}
+  if(line.trim())out.push(line.trimEnd());return out}
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+async function makeStory(){
+  const acts=L27.filter(a=>favs.has(a.id));
+  if(!acts.length){toast("先在卡片上按幾個「想看」");return}
+  toast("圖片產生中…");
+  try{await Promise.all(['900 80px "Noto Sans TC"','700 40px "Noto Sans TC"','700 40px "Archivo Narrow"'].map(f=>document.fonts.load(f,"大港想看ABC123")))}catch(e){}
+  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),F='"Noto Sans TC",sans-serif';
+  x.fillStyle="#0c1420";x.fillRect(0,0,W,H);
+  x.save();x.translate(W-300,0);x.transform(1,0,-.25,1,0,0);PAL.forEach((col,i)=>{x.fillStyle=col;x.fillRect(i*30,0,30,170)});x.restore();
+  x.fillStyle="#ffd400";x.font=`700 40px ${F}`;x.fillText("2027 大港開唱・3/20–21 高雄駁二",70,250);
+  x.fillStyle="#fff";x.font=`900 112px ${F}`;x.fillText("我想看的",70,385);
+  const tw=x.measureText("我想看的").width;x.fillStyle="#ff3b30";x.fillText(` ${acts.length} 組`,70+tw,385);
+  const top=450,bottom=H-250,n=acts.length,cols=n>6?2:1,rows=Math.ceil(n/cols),gap=22,cw=(W-140-(cols-1)*gap)/cols,ch=Math.min(cols>1?240:200,(bottom-top-(rows-1)*gap)/rows);
+  const fs0=Math.max(34,Math.min(60,ch*.3));
+  acts.forEach((a,i)=>{const col=i%cols,row=Math.floor(i/cols),X=70+col*(cw+gap),Y=top+row*(ch+gap);
+    x.fillStyle=c27(a);rr(x,X,Y,cw,ch,18);x.fill();
+    const tg=a.tag||"",tgs=Math.round(fs0*.48),tagH=tg?tgs*1.5:0,sub=a.ft||"";
+    if(tg){x.font=`700 ${tgs}px ${F}`;const tgw=x.measureText(tg).width+24;x.fillStyle="#111";rr(x,X+18,Y+16,tgw,tagH,8);x.fill();x.fillStyle="#fff";x.fillText(tg,X+30,Y+16+tagH*.74)}
+    let fs=fs0,ls;for(;fs>=24;fs-=2){x.font=`900 ${fs}px ${F}`;ls=wrapLines(x,a.n,cw-36);const tall=16+tagH+12+ls.length*fs*1.08+(sub?fs*.6:0)+14;
+      if(ls.length<=2&&ls.every(l=>x.measureText(l).width<=cw-36)&&tall<=ch)break}
+    x.fillStyle="#111";x.font=`900 ${fs}px ${F}`;
+    const lh=fs*1.08,base=Y+ch-18-(sub?fs*.6:0)-(ls.length-1)*lh;
+    ls.forEach((l,j)=>x.fillText(l,X+18,base+j*lh));
+    if(sub){x.font=`700 ${Math.round(Math.max(22,fs*.5))}px ${F}`;x.globalAlpha=.8;x.fillText(sub,X+18,Y+ch-18);x.globalAlpha=1}});
+  x.fillStyle="#fff";x.font=`900 48px ${F}`;x.fillText("一起去大港！",70,H-140);
+  x.fillStyle="#9aa6b4";x.font=`700 34px ${F}`;x.fillText("用大港趕場機試聽・排行程・揪團",70,H-88);
+  x.font=`700 34px "Archivo Narrow",${F}`;x.fillText("mega-a9c1c.web.app",70,H-44);
+  const blob=await new Promise(r=>c.toBlob(r,"image/png"));
+  if(!blob){toast("圖片產生失敗");return}
+  if(SH)URL.revokeObjectURL(SH.url);
+  SH={url:URL.createObjectURL(blob),file:new File([blob],"我的大港想看清單.png",{type:"image/png"})};
+  openId="__share";renderPanel();
+}
+function renderShare(el){
+  const canFile=!!(navigator.canShare&&SH&&navigator.canShare({files:[SH.file]}));
+  el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button><h2 class="svh">我的想看清單</h2>
+  <img class="story" src="${SH.url}" alt="我的大港想看清單圖">
+  <div class="row">${canFile?`<button class="btn primary" id="shimg">分享到 IG、LINE…</button>`:""}<a class="btn${canFile?"":" primary"}" id="dlimg" href="${SH.url}" download="我的大港想看清單.png">下載圖片</a></div>
+  <p class="mute" style="font-size:13px">iPhone 也可以長按上面的圖片，選「儲存到照片」。發限動時可以把網址貼成連結貼紙。</p>`;
+  el.classList.add("v");$("#pclose").onclick=closePanel;
+  const s=$("#shimg");if(s)s.onclick=()=>navigator.share({files:[SH.file],title:"我的大港想看清單",text:"一起去大港！ https://mega-a9c1c.web.app/"}).catch(()=>{});
+}
+$("#views").onclick=e=>{const v=e.target.dataset.v;if(v){S.view=v;render();window.scrollTo(0,0)}};
+$("#pace").onclick=e=>{const b=e.target.closest("button");if(b){S.pace=+b.dataset.p;persist();render()}};
+$("#clock").oninput=e=>{S.clock=+e.target.value;placeNow();ls.set("mp26set",S)};
+let timer=null;
+$("#play").onclick=()=>{
+  if(timer){clearInterval(timer);timer=null;$("#play").textContent="▶";return}
+  if(+S.clock>=T1)S.clock=T0;$("#play").textContent="❚❚";
+  timer=setInterval(()=>{S.clock=Math.min(T1,+S.clock+5);$("#clock").value=S.clock;placeNow();
+    const me=$("#me"),wr=$("#wrap");if(me&&!me.hidden&&wr){const x=parseFloat(me.style.left);if(x<wr.scrollLeft+60||x>wr.scrollLeft+wr.clientWidth-60)wr.scrollLeft=x-wr.clientWidth/2;
+      const y=parseFloat(me.style.top);if(y<wr.scrollTop+60||y>wr.scrollTop+wr.clientHeight-40)wr.scrollTop=y-wr.clientHeight/3}
+    if(S.clock>=T1){clearInterval(timer);timer=null;$("#play").textContent="▶"}},180)};
+new ResizeObserver(()=>placeNow()).observe(document.body);
+for(const id of favs)counts[id]=1;
+render();renderSaveBtn();renderGrpBtn();
+if(ls.get("mp26gps",false)&&G.code)startGPS();
+
+}
+</script>
+<script type="module">
+let cfg=null;
+try{cfg=(await import("./firebase-config.js")).default}catch(e){}
+if(cfg&&cfg.apiKey){
+  try{
+    const V="10.12.2";
+    const {initializeApp}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+    const {getFirestore,doc,onSnapshot,setDoc,getDoc,increment}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+    const app=initializeApp(cfg),db=getFirestore(app),ref=doc(db,"stats","counts");
+    window.MP.remote={bump:(id,d)=>setDoc(ref,{[id]:increment(d),_k:id},{merge:true})};
+    onSnapshot(ref,s=>window.MP.setCounts(s.exists()?s.data():{}),()=>window.MP.offline());
+    const A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+    const {collection,deleteDoc}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+    const auth=A.getAuth(app);let unC=null,unU=null,unG=null;
+    const mapU=u=>u&&!u.isAnonymous?{uid:u.uid,name:u.displayName||u.email||"Google 帳號"}:null;
+    const ensure=async()=>{if(!auth.currentUser)await A.signInAnonymously(auth);return auth.currentUser.uid};
+    const get=async r=>{const s=await getDoc(r);return s.exists()?s.data():null};
+    const watch=(r,old)=>{old&&old();return r?onSnapshot(r,s=>{if(!s.metadata.hasPendingWrites&&s.exists())window.MP.onRemote(s.data())},()=>{}):null};
+    const uref=()=>doc(db,"users",auth.currentUser.uid);
+    window.MP.cloud={
+      saveCode:(c,st)=>setDoc(doc(db,"saves",c),st),
+      loadCode:c=>get(doc(db,"saves",c)),
+      watchCode:c=>{unC=watch(c?doc(db,"saves",c):null,unC)},
+      saveUser:st=>setDoc(uref(),st),
+      loadUser:()=>get(uref()),
+      watchUser:on=>{unU=watch(on&&auth.currentUser?uref():null,unU)},
+      login:async()=>{const p=new A.GoogleAuthProvider(),cu=auth.currentUser;
+        if(cu&&cu.isAnonymous){try{return mapU((await A.linkWithPopup(cu,p)).user)}catch(e){if(e.code!=="auth/credential-already-in-use")throw e;await window.MP.beforeUidChange()}}
+        return mapU((await A.signInWithPopup(auth,p)).user)},
+      logout:()=>A.signOut(auth)};
+    window.MP.group={
+      uid:()=>auth.currentUser&&auth.currentUser.uid,
+      exists:async c=>{await ensure();return !!(await get(doc(db,"groups",c)))},
+      create:async c=>{await ensure();return setDoc(doc(db,"groups",c),{t:Date.now()})},
+      put:async(c,me)=>{const uid=await ensure();return setDoc(doc(db,"groups",c,"members",uid),me)},
+      leave:async c=>{if(auth.currentUser)await deleteDoc(doc(db,"groups",c,"members",auth.currentUser.uid))},
+      watch:c=>{unG&&unG();unG=c?onSnapshot(collection(db,"groups",c,"members"),s=>window.MP.onGroup(s.docs.map(d=>Object.assign({id:d.id},d.data()))),()=>{}):null}};
+    window.MP.cloudReady();
+    A.onAuthStateChanged(auth,u=>window.MP.onAuth(mapU(u)));
+  }catch(e){window.MP.offline()}
+}else window.MP.offline();
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 人流：stats/counts，每個欄位是一場演出的收藏人數。
+    // 每次寫入都要附上 _k（這次改的是哪一場），規則只允許那一場 +1 或 -1。
+    match /stats/counts {
+      allow read: if true;
+      allow create: if validKey(request.resource.data._k)
+                    && request.resource.data.keys().hasOnly([request.resource.data._k, '_k'])
+                    && request.resource.data[request.resource.data._k] == 1;
+      allow update: if validKey(request.resource.data._k)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([request.resource.data._k, '_k'])
+                    && (request.resource.data[request.resource.data._k] - resource.data.get(request.resource.data._k, 0)) in [1, -1]
+                    && request.resource.data.keys().size() < 300;
+    }
+    // 存檔碼：知道代碼的人才讀得到（不能列出全部）。
+    match /saves/{code} {
+      allow get: if validCode(code);
+      allow list, delete: if false;
+      allow create, update: if validCode(code) && okState(request.resource.data);
+    }
+    // Google 登入：只有本人能讀寫自己的存檔。
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid && okState(request.resource.data);
+    }
+    // 揪團：知道團代碼才看得到團員；每個人只能寫自己的那份。
+    match /groups/{g} {
+      allow get: if validCode(g);
+      allow create: if validCode(g) && request.auth != null
+                    && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t is int;
+      allow list, update, delete: if false;
+      match /members/{uid} {
+        allow read: if validCode(g);
+        allow create, update: if request.auth != null && request.auth.uid == uid
+                              && okMember(request.resource.data)
+                              && exists(/databases/$(database)/documents/groups/$(g));
+        allow delete: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+    function okMember(d) {
+      return d.keys().hasOnly(['name', 'c', 'f', 'keep', 'pace', 'ck', 'ckt', 't', 'la', 'lo', 'ga', 'gt'])
+          && (!('la' in d) || (d.la is number && d.lo is number && d.ga is int && d.gt is int))
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 16
+          && d.c is int && d.c >= 0 && d.c < 12
+          && d.f is list && d.f.size() <= 400 && d.keep is list && d.keep.size() <= 400
+          && d.pace is number && d.ck is int && d.ck >= -1 && d.ck <= 10
+          && d.ckt is int && d.t is int;
+    }
+    function validKey(k) { return k is string && k.matches('^(03(21|22)-[0-9]{1,2}-[0-9]{4}|27-[0-9]{1,2})$'); }
+    function validCode(c) { return c.matches('^[2-9A-HJKMNP-Z]{6}$'); }
+    function okState(d) {
+      return d.keys().hasOnly(['f', 'keep', 'pace', 't'])
+          && d.f is list && d.f.size() <= 400
+          && d.keep is list && d.keep.size() <= 400
+          && d.pace is number && d.t is int;
+    }
+  }
+}
