@@ -111,6 +111,20 @@ await p.click('#pan [data-mopen="27-40"]');await W(400);ok(await p.evaluate(()=>
 await p.click('#pback');await W(300);ok(await p.evaluate(()=>!!document.querySelector('#pan .mine')),'可以回到清單');
 ok(p.errs.length===0,'想看清單沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
 
+// ---------- 上次來之後新公布（P1-7 站內提醒）
+p=await page({});ok(await p.evaluate(n=>!document.querySelector('.since')&&JSON.parse(localStorage.mp26seenN)===n,D.n),'第一次來：不提醒，記下目前卡司');await p.close();
+p=await page({ls:{mp26seenN:40}});
+ok(await p.evaluate(n=>document.querySelector('.since b')?.textContent.includes(`新公布 ${n} 組`),D.n-40),`上次看到 27-40：提醒新公布 ${D.n-40} 組`);
+await p.click('#sinceSee');await W(300);
+let sc=await p.evaluate(()=>({ids:[...document.querySelectorAll('#cards27 .card')].map(c=>c.dataset.id),seen:JSON.parse(localStorage.mp26seenN),banner:!!document.querySelector('.since'),chip:document.querySelector('#fch27 [data-f="since"]').getAttribute('aria-pressed')}));
+ok(sc.ids.length===D.n-40&&sc.ids.every(id=>+id.slice(3)>40)&&sc.chip==='true','「看新公布的」只列新團 '+sc.ids.length);
+ok(sc.seen===D.n&&!sc.banner,'看過後不再提醒');
+await p.close();p=await page({ls:{mp26seenN:40}});await p.click('#sinceBlind');await W(500);
+ok(await p.evaluate(()=>{const s=JSON.parse(localStorage.mp26seenN||'0');return !!document.querySelector('.blind')&&s>40}),'「盲聽新團」進盲聽');
+await p.click('#blwant').catch(()=>{});await W(400);
+const rv=await p.evaluate(()=>JSON.parse(localStorage.mp26seen||'[]'));ok(rv.length===1&&+rv[0].slice(3)>40,'盲聽先放新團 '+rv);
+ok(p.errs.length===0,'新公布提醒沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
+
 // ---------- 2027 時間表（還沒公布時藏起來；?demo27 用假資料演練；錯的行會被抓出來）
 p=await page({});
 ok(await p.evaluate(()=>getComputedStyle(document.querySelector('[data-d="27-0320"]')).display==='none'),'時間表還沒公布：3/20、3/21 分頁藏起來');

@@ -252,6 +252,7 @@ body.gp #views,body.gp .opts,body.gp #note{display:none}
 .glist b{display:block;font-size:16px}.glist span{font-size:14px;color:var(--mute)}
 @media(max-width:600px){.hbtns{gap:6px}.hbtns .savebtn{padding:3px 8px}.ck{min-height:38px;padding:0 10px;font-size:14px}h1{font-size:22px}}
 body.no26 .y26,body.nofood .yfood,body.no27t .y27t{display:none!important}
+.since{margin:14px max(4vw,14px) 0;padding:12px 14px;border-radius:12px;background:var(--hot);color:#fff}.since b{display:block;font-size:18px}.since p{margin:4px 0 10px;font-size:14px;opacity:.95}.since .row{margin:0;gap:8px;flex-wrap:wrap}.since .btn{border-color:#fff;color:#fff;min-height:40px}.since .btn.primary{background:#fff;color:var(--hot)}
 .offbar{position:sticky;top:0;z-index:41;background:#3a3210;color:#ffe58a;font-size:13px;font-weight:700;text-align:center;padding:6px 10px}.offbar[hidden]{display:none}
 .demo27{position:sticky;top:0;z-index:40;background:#ffe600;color:#111;font-weight:900;text-align:center;padding:6px 10px;font-size:14px}
 body.nosched.gp .sim{display:none}body.nosched.gp{padding-bottom:24px}
@@ -561,8 +562,15 @@ function renderGrid(){
   <div class="now" id="now"><span class="t"></span></div><div class="me" id="me" hidden></div></div></div>`;
   placeNow();
 }
+// 上次來之後新公布的團（編號照公布順序遞增）：mp26seenN 記上次看到的最大編號，第一次來不提醒
+let seenN=ls.get("mp26seenN",null);if(typeof seenN!=="number"){seenN=L27.length;ls.set("mp26seenN",seenN)}
+const SINCE=new Set(L27.filter(a=>+a.id.slice(3)>seenN).map(a=>a.id));
+let sinceAck=false;
+const ackSince=()=>{sinceAck=true;ls.set("mp26seenN",Math.max(...L27.map(a=>+a.id.slice(3))))};
+function sinceBlock(){if(!SINCE.size||sinceAck)return"";const names=L27.filter(a=>SINCE.has(a.id)).map(a=>a.n),more=names.length>6?` 等 ${names.length} 組`:"";
+  return `<section class="since" role="status"><b>上次來之後，新公布 ${SINCE.size} 組</b><p>${esc(names.slice(0,6).join("、"))}${more}</p><div class="row"><button class="btn primary" id="sinceSee">看新公布的</button><button class="btn" id="sinceBlind">${HP} 盲聽新團</button><button class="btn" id="sinceOk">知道了</button></div></section>`}
 // 卡司搜尋／篩選（不存檔，重新整理就清空）
-let F27={q:"",tag:"",nw:false,mine:false},cOrd=null;
+let F27={q:"",tag:"",nw:false,mine:false,since:false},cOrd=null;
 const TAGS27=(()=>{const m={};for(const a of L27)if(a.tag)m[a.tag]=(m[a.tag]||0)+1;return Object.entries(m).sort((x,y)=>y[1]-x[1])})();
 // 排序只在使用者切換時重算：人數載入或即時更新不會讓卡片在眼前跳動
 function sorted27(){
@@ -571,13 +579,13 @@ function sorted27(){
   return S.s27==="disc"?dOrd:L27}
 const norm27=t=>String(t).toLowerCase().replace(/\s+/g,"");
 function filter27(list){const q=norm27(F27.q);
-  return list.filter(a=>(!q||norm27(a.n+" "+(a.ft||"")).includes(q))&&(!F27.tag||a.tag===F27.tag)&&(!F27.nw||isNew(a))&&(!F27.mine||favs.has(a.id)))}
-const filtered27=()=>F27.q.trim()||F27.tag||F27.nw||F27.mine;
+  return list.filter(a=>(!q||norm27(a.n+" "+(a.ft||"")).includes(q))&&(!F27.tag||a.tag===F27.tag)&&(!F27.nw||isNew(a))&&(!F27.mine||favs.has(a.id))&&(!F27.since||SINCE.has(a.id)))}
+const filtered27=()=>F27.q.trim()||F27.tag||F27.nw||F27.mine||F27.since;
 function card27(a,mx){const k=cnt(a.id),on=favs.has(a.id),sub=subOf(a);
   return `<div class="card${on?" on":""}${openId===a.id?" sel":""}${fgOn(c27(a))==="#fff"?" dk":""}" data-id="${esc(a.id)}" style="--c:${c27(a)};--fg:${fgOn(c27(a))}"><button class="cov" data-open="${esc(a.id)}"><span class="tags">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}${isNew(a)?'<span class="tag new">NEW</span>':""}</span><span class="cn">${esc(a.n)}</span>${sub?`<span class="cf">${esc(sub)}</span>`:""}<span class="cb"><span>▶<span class="lt"> 試聽</span></span><span class="t"${cst==="off"?' title="目前連不到人數資料"':""}>${PPL} ${cntTxt(a.id)}</span></span></button><button class="cheart${on?" on":""}" data-fav="${esc(a.id)}" aria-pressed="${on}" aria-label="${on?"取消想看":"想看"} ${esc(a.n)}">${on?"♥ 想看":"♡ 想看"}</button>${cst==="live"?`<i style="width:${k/mx*100}%"></i>`:""}</div>`}
 function cards27Html(){const list=filter27(sorted27()),mx=Math.max(1,...L27.map(a=>cnt(a.id)));
   return list.length?list.map(a=>card27(a,mx)).join(""):`<div class="empty" style="grid-column:1/-1">找不到符合的團。<button class="btn" id="f27clr">清除搜尋和篩選</button></div>`}
-function fch27(){return [["nw","NEW",F27.nw],["mine","♥ 只看想看",F27.mine],...TAGS27.map(([t,n])=>["tag:"+t,esc(t)+`<small>${n}</small>`,F27.tag===t])].map(([k,t,on])=>`<button data-f="${esc(k)}" aria-pressed="${!!on}">${t}</button>`).join("")}
+function fch27(){return [...(SINCE.size?[["since",`上次之後新公布<small>${SINCE.size}</small>`,F27.since]]:[]),["nw","NEW",F27.nw],["mine","♥ 只看想看",F27.mine],...TAGS27.map(([t,n])=>["tag:"+t,esc(t)+`<small>${n}</small>`,F27.tag===t])].map(([k,t,on])=>`<button data-f="${esc(k)}" aria-pressed="${!!on}">${t}</button>`).join("")}
 function n27Txt(){const n=filter27(L27).length;return filtered27()?`符合 ${n} 組（共 ${L27.length} 組）`:""}
 // 只換卡片區，不重畫整頁（打字時輸入框不會失焦）
 function refresh27(){const g=$("#cards27");if(!g)return render();g.innerHTML=cards27Html();$("#fch27").innerHTML=fch27();$("#n27").textContent=n27Txt()}
@@ -590,6 +598,7 @@ function renderLineup(){
   const fest=new Date(2027,2,20),now=new Date(),days=Math.ceil((fest-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
   if(!rpick)rpick=pickRandom();
   $("#main").innerHTML=`<section class="hero27"><div class="h27"><h2>2027 大港開唱</h2><div class="cd">${days>0?`<span class="t">${days}</span>天後開唱`:"開唱中"}</div></div><p class="t big">3/20 六 – 3/21 日・高雄駁二</p><p>已公布 <b>${L27.length}</b> 組，時間表還沒出。先點卡片試聽，喜歡就按「想看」；時間表公布後，想看的團會直接排進你的趕場行程。</p></section><i class="stripe" aria-hidden="true"></i>
+  ${sinceBlock()}
   <div class="drow">${randBlock()}<div class="disc27"><button class="btn primary big" id="goblind"><span>${HP} 盲聽挖寶</span><small>不看團名只聽歌，聽完才揭曉</small></button></div></div>
   <div class="tools27"><span class="seg" id="sort27s" aria-label="排序">${[["disc","發現順序"],["ann","公布順序"],["crowd","擁擠人數"]].map(([k,t])=>`<button data-s="${k}" aria-pressed="${S.s27===k}">${t}</button>`).join("")}</span><button class="btn" id="mine27">♥ 我的想看<b>${L27.filter(a=>favs.has(a.id)).length}</b></button></div>
   <p class="mute sortnote">${S.s27==="disc"?"發現順序：最新公布的團排前面，其他團每天換一次順序。":S.s27==="ann"?"照官方公布的先後排。":PPL+" = 擁擠的人數，越多越擠。排序在你切換時更新。"}</p>
@@ -917,7 +926,7 @@ function blindFail(msg){const st=$("#bpst"),b=$("#bpbtn");if(!st||!b||!b.disable
   st.innerHTML=`${msg} <button class="lk" id="bretry">重試</button>`;$("#bretry").onclick=()=>{st.textContent="播放器載入中…";mountPlayer(BT[BL.cur.id])}}
 const BL={cur:null,rev:false,want:false,n:0,w:0};
 function renderBlind(){
-  if(!BL.cur){const pool=blindPool();BL.cur=pool.length?wpick(pool,counts):null;BL.rev=false;BL.want=false;if(BL.cur)BL.n++}
+  if(!BL.cur){const pool=blindPool(),pref=BL.prefer?pool.filter(a=>BL.prefer.has(a.id)):[];BL.cur=pool.length?wpick(pref.length?pref:pool,counts):null;BL.rev=false;BL.want=false;if(BL.cur)BL.n++}
   const a=BL.cur,left=blindPool().length;
   if(!a){$("#main").innerHTML=`<section class="blind"><button class="btn" id="blback">← 回卡司</button><h2>盲聽挖寶</h2><div class="bcard"><p class="bdone">你把已公布的都聽過一輪了</p><p class="mute">新一波卡司公布後會再補上。想看的團可以做成清單圖分享。</p><div class="row"><button class="btn primary" id="mkstory">產生我的想看清單圖</button><button class="btn" id="blreset">重新盲聽一輪</button></div></div></section>`;bindBlind();return}
   $("#main").innerHTML=`<section class="blind"><button class="btn" id="blback">← 回卡司</button><h2>盲聽挖寶</h2><p class="mute">不看團名，只聽音樂。按 ▶ 開始聽，喜歡就按想看，按完會揭曉是誰。${blindMiss()?`共 ${L27.length-blindMiss()} 團可以盲聽；另外 ${blindMiss()} 團在 Spotify 上找不到歌，不在盲聽裡。`:""}</p>
@@ -1110,16 +1119,19 @@ $("#scrim").onclick=closePanel;
 $("#days").onclick=e=>{const d=e.target.dataset.d;if(!d)return;if(d==="group"||d==="food")S.view=d;else{S.day=d;if(S.view==="group"||S.view==="food"||S.view==="blind")S.view="grid"}render();scrollTo(0,0)};
 document.addEventListener("click",e=>{
   const so=e.target.closest("#sort27s [data-s]");if(so){S.s27=so.dataset.s;cOrd=null;render();return}
-  const fb=e.target.closest("#fch27 [data-f]");if(fb){const k=fb.dataset.f;if(k==="nw")F27.nw=!F27.nw;else if(k==="mine")F27.mine=!F27.mine;else{const t=k.slice(4);F27.tag=F27.tag===t?"":t}refresh27();return}
-  if(e.target.closest("#f27clr")){F27={q:"",tag:"",nw:false,mine:false};const q=$("#q27");if(q)q.value="";refresh27();return}
+  const fb=e.target.closest("#fch27 [data-f]");if(fb){const k=fb.dataset.f;if(k==="since")F27.since=!F27.since;else if(k==="nw")F27.nw=!F27.nw;else if(k==="mine")F27.mine=!F27.mine;else{const t=k.slice(4);F27.tag=F27.tag===t?"":t}refresh27();return}
+  if(e.target.closest("#f27clr")){F27={q:"",tag:"",nw:false,mine:false,since:false};const q=$("#q27");if(q)q.value="";refresh27();return}
   const mo=e.target.closest("#mord [data-mo]");if(mo){S.mo=mo.dataset.mo;ls.set("mp26set",S);renderPanel();return}
   const gp=e.target.closest("[data-goplan]");if(gp){closePanel();S.day=gp.dataset.goplan;S.view="plan";render();scrollTo(0,0);return}
   const mp=e.target.closest("[data-mopen]");if(mp){openPanel(mp.dataset.mopen,true);return}
   const mu=e.target.closest("[data-munfav]");if(mu){setFav(mu.dataset.munfav,false);render();$("#pan .mx,#pan #mgo")?.focus();return}
   const id=e.target.closest("button")?.id;
-  if(id==="mine27")openMine();
+  if(id==="sinceOk"){ackSince();render()}
+  else if(id==="sinceSee"){ackSince();F27.since=true;render();$("#q27")?.scrollIntoView({block:"start"})}
+  else if(id==="sinceBlind"){ackSince();BL.prefer=new Set(SINCE);S.view="blind";BL.cur=null;renderBlind();render();scrollTo(0,0)}
+  else if(id==="mine27")openMine();
   else if(id==="mkstory")makeStory();
-  else if(id==="goblind"){S.view="blind";BL.cur=null;renderBlind();render();scrollTo(0,0)}
+  else if(id==="goblind"){S.view="blind";BL.cur=null;BL.prefer=null;renderBlind();render();scrollTo(0,0)}
   else if(id==="reroll"){rpick=pickRandom();render()}
 });
 /* ---------- 想看清單圖（IG 限動 1080×1920） ---------- */
