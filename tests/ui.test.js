@@ -111,6 +111,34 @@ await p.click('#pan [data-mopen="27-40"]');await W(400);ok(await p.evaluate(()=>
 await p.click('#pback');await W(300);ok(await p.evaluate(()=>!!document.querySelector('#pan .mine')),'可以回到清單');
 ok(p.errs.length===0,'想看清單沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
 
+// ---------- 2027 時間表（還沒公布時藏起來；?demo27 用假資料演練；錯的行會被抓出來）
+p=await page({});
+ok(await p.evaluate(()=>getComputedStyle(document.querySelector('[data-d="27-0320"]')).display==='none'),'時間表還沒公布：3/20、3/21 分頁藏起來');
+await p.close();
+{const q=await b.newPage();await q.setViewport({width:390,height:900});q.errs=[];q.warns=[];q.on('pageerror',e=>q.errs.push(e.message));q.on('console',m=>/^warn/.test(m.type())&&q.warns.push(m.text()));
+ await blockFirebase(q);await fresh({ls:{mp26favs:['27-1','27-2','27-3','27-30']}})(q);await q.goto(U+'?demo27');await W(1200);
+ ok(!q.warns.some(t=>t.includes('時間表有誤')),'示範時間表沒有格式錯誤');
+ ok(await q.evaluate(()=>!!document.querySelector('.demo27')&&getComputedStyle(document.querySelector('[data-d="27-0320"]')).display!=='none'),'示範模式：有假資料橫幅、出現 3/20 分頁');
+ await q.click('[data-d="27-0320"]');await W(300);
+ const g=await q.evaluate(()=>({blocks:document.querySelectorAll('#grid .b').length,on:[...document.querySelectorAll('#grid .b.on')].map(e=>e.dataset.id).sort().join(),hd:document.querySelector('#grid .hd.tm').textContent}));
+ ok(g.blocks===Math.ceil(D.n/2)&&g.on==='27-1,27-2,27-3'&&g.hd.includes('3/20'),'3/20 時間表：'+g.blocks+' 場，想看的團自動標記 '+g.on);
+ await q.click('#views [data-v="plan"]');await W(300);
+ const pl=await q.evaluate(()=>({names:[...document.querySelectorAll('.plan .it h3')].map(e=>e.textContent),walk:[...document.querySelectorAll('.plan .mv')].map(e=>e.textContent)}));
+ ok(pl.names.length===3&&pl.names[0].includes('The HU'),'我的行程照時間排 '+pl.names.join(' / '));
+ ok(pl.walk.length===2&&pl.walk.every(t=>/約 \d+ 公尺、走 \d+ 分/.test(t)),'每段移動顯示距離和步行分鐘');
+ await q.click('[data-d="27-0321"]');await W(300);ok((await q.evaluate(()=>document.querySelectorAll('.plan .it h3').length))===1,'3/21 行程只有當天想看的團');
+ await q.click('[data-d="2027"]');await W(300);await q.click('#mine27');await W(300);
+ ok(await q.evaluate(()=>document.querySelector('#pan .mname[data-mopen="27-1"] small').textContent.includes('3/20 六 12:30')&&!!document.querySelector('#pan [data-goplan="27-0320"]')),'想看清單顯示演出時間和「我的行程」按鈕');
+ await q.click('#pan [data-mopen="27-1"]');await W(300);ok((await q.$eval('#pan .cv-t',e=>e.textContent)).includes('南霸天'),'抽屜顯示演出時間和舞台');
+ ok(q.errs.length===0,'時間表沒有 JS 錯誤 '+q.errs.join('|'));await q.close()}
+{const q=await b.newPage();q.warns=[];q.on('console',m=>/^warn/.test(m.type())&&q.warns.push(m.text()));
+ const bad='"27-0320":`南霸天|12:30|13:10|27-1\n不存在|13:00|13:40|27-2\n海龍王|14:00|13:00|27-3\n海龍王|15:00|15:40|27-999\n南霸天|12:50|13:30|27-4\n女神龍|16:00|16:40|27-1`';
+ await q.setRequestInterception(true);
+ q.on('request',r=>{if(/gstatic|firestore|firebase|identitytoolkit|securetoken/.test(r.url()))return r.abort();if(r.url().endsWith('/index.html'))return r.respond({contentType:'text/html; charset=utf-8',body:require('fs').readFileSync(require('path').join(__dirname,'../index.html'),'utf8').replace('"27-0320":``',bad)});r.continue()});
+ await q.goto(U);await W(800);const w=q.warns.join('\n');
+ ok(['沒有「不存在」這個舞台','時間不對 14:00–13:00','找不到卡司 27-999','時間重疊','重複出現'].every(t=>w.includes(t)),'時間表錯誤會被抓出來（舞台、時間、編號、重疊、重複）');
+ ok(await q.evaluate(()=>getComputedStyle(document.querySelector('[data-d="27-0320"]')).display!=='none'),'正確的行照常顯示');await q.close()}
+
 // ---------- 隱私頁、回報入口
 p=await page({});
 await p.click('#privbtn');await W(400);

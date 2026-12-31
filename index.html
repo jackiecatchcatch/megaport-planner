@@ -246,8 +246,9 @@ body.gp #views,body.gp .opts,body.gp #note{display:none}
 .glist i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 16px "Noto Sans TC",sans-serif;font-style:normal;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .glist b{display:block;font-size:16px}.glist span{font-size:14px;color:var(--mute)}
 @media(max-width:600px){.hbtns{gap:6px}.hbtns .savebtn{padding:3px 8px}.ck{min-height:38px;padding:0 10px;font-size:14px}h1{font-size:22px}}
-body.no26 .y26,body.nofood .yfood{display:none!important}
-body.no26.gp .sim{display:none}body.no26.gp{padding-bottom:24px}
+body.no26 .y26,body.nofood .yfood,body.no27t .y27t{display:none!important}
+.demo27{position:sticky;top:0;z-index:40;background:#ffe600;color:#111;font-weight:900;text-align:center;padding:6px 10px;font-size:14px}
+body.nosched.gp .sim{display:none}body.nosched.gp{padding-bottom:24px}
 .mtab{margin-bottom:8px;display:flex}.mtab button{flex:1;padding:0 10px;font-size:15px}
 .lmap{height:min(62vh,560px);border-radius:12px;overflow:hidden;border:2px solid var(--line);z-index:0}
 .pin{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#fff;font:900 16px "Noto Sans TC",sans-serif;border:3px solid #fff;box-shadow:0 2px 6px #0007}
@@ -260,7 +261,7 @@ body.no26.gp .sim{display:none}body.no26.gp{padding-bottom:24px}
 @media(max-width:600px){.tools27 .row{width:100%}.tools27 .row .btn{flex:1}.story{max-width:62vw;margin:8px auto 12px}}
 .flink{border:0;background:none;padding:0 0 0 .5em;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:32px}.priv h3{font-size:16px;margin:18px 0 4px}.priv p,.priv li{font-size:14px;line-height:1.75}.priv ul{padding-left:1.2em;margin:4px 0}
 .foot{margin-top:40px;font-size:13px;color:var(--mute)}.foot div{padding:14px max(4vw,14px) 24px;max-width:60em}.foot b{color:var(--ink)}
-body.gv .foot,body.no26.gp .foot{margin-bottom:0}
+body.gv .foot,body.nosched.gp .foot{margin-bottom:0}
 .toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 .toast.v{opacity:1}
 @media(max-width:600px){.ctl{gap:6px}.seg button{padding:0 12px}.it{grid-template-columns:1fr}.mv{grid-column:1}}
@@ -274,7 +275,7 @@ body.gv .foot,body.no26.gp .foot{margin-bottom:0}
   <span class="hbtns"><button class="savebtn warn" id="savebtn" aria-label="存檔"><b>存檔</b><small>換手機也找得回來</small></button></span>
 </header>
 <div class="ctl">
-  <span class="seg" id="days"><button data-d="2027" aria-pressed="true">2027 卡司</button><button data-d="0321" aria-pressed="false" class="y26">2026・3/21</button><button data-d="0322" aria-pressed="false" class="y26">2026・3/22</button><button data-d="food" aria-pressed="false" class="yfood">覓食</button><button data-d="group" aria-pressed="false" id="grptab">揪團</button></span>
+  <span class="seg" id="days"><button data-d="2027" aria-pressed="true">2027 卡司</button><button data-d="27-0320" aria-pressed="false" class="y27t">3/20 六</button><button data-d="27-0321" aria-pressed="false" class="y27t">3/21 日</button><button data-d="0321" aria-pressed="false" class="y26">2026・3/21</button><button data-d="0322" aria-pressed="false" class="y26">2026・3/22</button><button data-d="food" aria-pressed="false" class="yfood">覓食</button><button data-d="group" aria-pressed="false" id="grptab">揪團</button></span>
   <span class="seg" id="views"><button data-v="grid" aria-pressed="true">時間表</button><button data-v="plan" aria-pressed="false">我的行程</button></span>
   <span class="sp"></span>
   <div class="opts">
@@ -410,7 +411,8 @@ const RAW={
 大樹下|16:00|17:00|DJ Hunter
 大樹下|17:00|18:00|DJ ChiLL
 大樹下|18:00|19:00|DJ Litro ft. 大樹下練歌坊`};
-const T0=750,T1=1320,PX=2.4,$=s=>document.querySelector(s);
+const SHOW26_=false; /* 2026 時間表先隱藏（同 SHOW26） */
+let T0=750,T1=1320;const PX=2.4,$=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mm=s=>{const[h,m]=s.split(":");return h*60+ +m};
 const hm=m=>{m=Math.round(m);return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")};
@@ -420,6 +422,36 @@ for(const d in RAW)SHOWS[d]=RAW[d].trim().split("\n").map(l=>{const[st,a,b,n]=l.
 const BYID={};for(const d in SHOWS)for(const s of SHOWS[d])BYID[s.id]=s;
 const L27=[{"id":"27-1","n":"The HU","ft":"","tag":"蒙古","sp":["0b2B3PwcYzQAhuJacmcYgc"]},{"id":"27-2","n":"SiM","ft":"","tag":"日本","sp":["2BM933ADIluGGrPBOhPgIt"]},{"id":"27-3","n":"THE ORAL CIGARETTES","ft":"","tag":"日本","sp":["4rqJz9fE9prZvQd8WsQv6q"]},{"id":"27-4","n":"Pay money To my Pain","ft":"","tag":"日本","sp":["07BBdQ03C1t2EPSQ7AeAJw"]},{"id":"27-5","n":"Hump Back","ft":"","tag":"日本","sp":["0zgpYPDY3hFaK1DqbWgCjI"]},{"id":"27-6","n":"Tempalay","ft":"","tag":"日本","sp":["5IlQkA8Lq4X0dOWHBumeJP"]},{"id":"27-7","n":"洪榮宏","ft":"","tag":"台灣","sp":["21GU61itsJIOXs64dkcwzZ"]},{"id":"27-8","n":"美秀集團","ft":"ft. 王識賢","tag":"台灣","sp":["3n16EAnJtz6SZGx2zJssrI","2IJkBBttAMfjjcriPdxouJ"]},{"id":"27-9","n":"宇宙人","ft":"ft. 蘇慧倫","tag":"台灣","sp":["0tNjyz75Px29Yuf1sjs25G","0HT1FqSMdbL40XGpLcLnoF"]},{"id":"27-10","n":"我是機車少女","ft":"ft. 萬芳","tag":"台灣","sp":["00RNgtcAow7k32rk5KiUcl","468BFRg8N0wGREo2L4TXZp"]},{"id":"27-11","n":"公館青少年","ft":"ft. 呂允","tag":"台灣","sp":["70tzNPv1y3Ft17QI4KLdSp","0IOTVYHqENzrhSgJQmIkE9"]},{"id":"27-12","n":"非人物種","ft":"雙鼓手編制","tag":"台灣","sp":["1bSuXaZRDQeCLEgtFb6a1U"]},{"id":"27-13","n":"icyball 冰球樂團","ft":"","tag":"台灣","sp":["4GsjZQZJ3viOq4Uw8wZDbW"]},{"id":"27-14","n":"阿跨面 Aquaman","ft":"X 馬克SAVAGE.M","tag":"台灣","sp":["26QeJhwzQ5vwSNX8wH1t0D","0N7qBbcs5Ij44dxbAKy2Sl"]},{"id":"27-15","n":"昏鴉","ft":"","tag":"台灣","sp":["2KkXfY70iFAsWujKlsSLhz"]},{"id":"27-16","n":"OBSESS","ft":"","tag":"台灣","sp":["1CnX88uQKiTPRNeFInBey9"]},{"id":"27-17","n":"魚條","ft":"","tag":"台灣","sp":["5NpkBOIMi2iJocLhi5MTde"]},{"id":"27-18","n":"拍謝少年","ft":"","tag":"台灣","sp":["6c4IBMTcnFDhsKHXNSBBvp"]},{"id":"27-19","n":"Paledusk","ft":"","tag":"日本","sp":["2GWuBfYdmPB91krBNQavHa"]},{"id":"27-20","n":"CLAN QUEEN","ft":"","tag":"日本","sp":["7MDWmWGdcgGcxawAnA1FUY"]},{"id":"27-21","n":"甜約翰","ft":"","tag":"台灣","sp":["78UcIEW1VFh2WOgNk0E7mm"]},{"id":"27-22","n":"陰式搖滾 Radiohand","ft":"","tag":"台灣","sp":[]},{"id":"27-23","n":"SoulFa 靈魂沙發","ft":"","tag":"台灣","sp":["2eJX9VONHesNkNhdVKuBTY"]},{"id":"27-24","n":"上山","ft":"","tag":"台灣","sp":["7N2rbojmxF4iaq8QhM0UfH"]},{"id":"27-25","n":"Usay Panan","ft":"","tag":"台灣","sp":["5m9BR9opWunqBhvL7j3Bg9"]},{"id":"27-26","n":"ana","ft":"","tag":"台灣","sp":["4FltjZrBvXgVkoN591o4jR"]},{"id":"27-27","n":"Xmoraz","ft":"","tag":"台灣","sp":["2I3zpt3h9DSFmz4tzQ4jf5"]},{"id":"27-28","n":"鄭宜農","ft":"","tag":"台灣","sp":["0mVEQWHpQc30NdVqwtj8WJ"]},{"id":"27-29","n":"昆蟲白 presents 甜梅號","ft":"","tag":"台灣","sp":["3bIkZhgJDhZa3ttujkLMI3","3LJmUBY0O89KTOccPF9tYV"]},{"id":"27-30","n":"淺堤","ft":"ft. Kim Oki（韓國）","tag":"台灣","sp":["6xDRh6bnmn1CQhRUntBka9","1Z8Khxem5wcnSoH3WpwMbF"]},{"id":"27-31","n":"黑狼找到就放回去那卡西","ft":"","tag":"台灣","sp":["5PHuhTDybVRNNrZgGruPSj"]},{"id":"27-32","n":"吳汶芳","ft":"","tag":"台灣","sp":["2GluLnUHh09d9sUXwpoMJu"]},{"id":"27-33","n":"Rainy Knight","ft":"","tag":"台灣","sp":["26eRFZliHhBkup3l9gCAPO"]},{"id":"27-34","n":"Vuize王鍾惟","ft":"","tag":"台灣","sp":["4yq5847C6qMEvioOQkEc8H"]},{"id":"27-35","n":"薄暮 EVENFALL","ft":"","tag":"台灣","sp":["778rPzhc5oSLtFOeA3SfyF"]},{"id":"27-36","n":"存在証明NFNR","ft":"-BAND SET-","tag":"台灣","sp":["2QEV11VZbOFCYIOVK7O1t2"]},{"id":"27-37","n":"Niki the Unicorn","ft":"","tag":"台灣","sp":["3p87hio1EUjj3wCzaYMe6q"]},{"id":"27-38","n":"黃奇斌","ft":"ft. 洪榮宏","tag":"台灣","sp":["7td0pZH6CpEX2f36bU1H2D","21GU61itsJIOXs64dkcwzZ"]},{"id":"27-39","n":"LITE","ft":"ft. LEIGHT NINE","tag":"日本","sp":["0TF6B1cp2QZXLE0NjhTMT9","38sVAbWd44wDnLHL1cdKcw"]},{"id":"27-40","n":"Suming 舒米恩","ft":"","tag":"台灣","sp":["3jV6Ro12GySf82kJiksE7D"]},{"id":"27-41","n":"TONTRAKUL","ft":"","tag":"泰國","sp":["6PaU7ulpt0LM3gkhNbJ2tV"]},{"id":"27-42","n":"體熊專科","ft":"ft. 我是江老師","tag":"台灣","sp":["6XJMXBBFw2cpcFhytyv5Q4"]},{"id":"27-43","n":"莉莉周她說","ft":"","tag":"台灣","sp":["5UfZ1oU7ItOTwb2AUqOfDK"]},{"id":"27-44","n":"異族亡魂","ft":"","tag":"台灣","sp":["6W773DKCAfPUtq9qYZL0TP"]},{"id":"27-45","n":"波羅密ボロメ","ft":"","tag":"台灣","sp":[]},{"id":"27-46","n":"應聲倒地","ft":"","tag":"台灣","sp":["6A2fjDt1OzZ4jDBMIuQoJS"]},{"id":"27-47","n":"Ofelia 歐菲","ft":"","tag":"台灣","sp":["7FYnDuJsLEbnHOX56mh6Zr"]}];
 for(const a of L27)BYID[a.id]=Object.assign({day:"2027",st:null},a);
+/* ---------- 2027 時間表 ----------
+   官方時間表公布後貼在 RAW27：一行一場「舞台|開始|結束|卡司編號」，例如「南霸天|15:00|15:40|27-3」。
+   舞台名稱要和 ST 一樣；卡司編號是 L27 的 id，使用者按過的想看會直接變成行程。
+   有錯的行會被略過並列在 TT27ERR（tests/ui.test.js 會檢查它是空的）。步驟見 docs/timetable-checklist.md。 */
+const RAW27={"27-0320":``,"27-0321":``};
+const DAY27={"27-0320":"3/20 六","27-0321":"3/21 日"};
+const dayLbl=d=>DAY27[d]||d.slice(0,2)+"/"+d.slice(2);
+const TT27_DATE=""; // 時間表資料更新日，例如 "2027/02/10"
+// 示範用假時間表：只在本機網址加 ?demo27 才出現（測試與演練用，線上不會觸發）
+const DEMO27=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&/[?&]demo27\b/.test(location.search);
+if(DEMO27){const fmt=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0"),half=Math.ceil(L27.length/2);
+  for(const d of ["27-0320","27-0321"])RAW27[d]=L27.slice(d==="27-0320"?0:half,d==="27-0320"?half:L27.length).map((a,k)=>{const st=k%ST.length,slot=Math.floor(k/ST.length),t=750+slot*90+(st%3)*20;return `${ST[st][0]}|${fmt(t)}|${fmt(t+40)}|${a.id}`}).join("\n")}
+const TT27ERR=[];
+for(const d in RAW27){const lines=RAW27[d].trim()?RAW27[d].trim().split("\n"):[];if(!lines.length)continue;
+  const seen=new Set(),out=[];
+  lines.forEach((l,i)=>{const[st,a,b,id]=l.split("|").map(x=>(x||"").trim()),act=BYID[id],at=`${DAY27[d]} 第 ${i+1} 行`;
+    if(!(st in SI))return TT27ERR.push(`${at}：沒有「${st}」這個舞台`);
+    if(!act||act.day!=="2027")return TT27ERR.push(`${at}：找不到卡司 ${id}`);
+    if(!/^\d{1,2}:\d{2}$/.test(a)||!/^\d{1,2}:\d{2}$/.test(b)||mm(a)>=mm(b))return TT27ERR.push(`${at}：時間不對 ${a}–${b}`);
+    if(seen.has(id)||act.slot)return TT27ERR.push(`${at}：${act.n} 重複出現`);
+    const sh={id,day:d,st,a:mm(a),b:mm(b),n:act.n+(act.ft?" "+act.ft:"")};
+    const clash=out.find(o=>o.st===st&&o.a<sh.b&&sh.a<o.b);if(clash)TT27ERR.push(`${at}：和 ${clash.n} 在 ${st} 時間重疊`);
+    seen.add(id);act.slot=sh;out.push(sh)});
+  SHOWS[d]=out}
+if(TT27ERR.length)console.warn("2027 時間表有誤：\n"+TT27ERR.join("\n"));
+const TT27=Object.keys(DAY27).filter(d=>SHOWS[d]&&SHOWS[d].length);
+const SCHED=SHOW26_||TT27.length>0;
+// 時間軸涵蓋所有演出
+{const all=TT27.flatMap(d=>SHOWS[d]);if(all.length){T0=Math.min(T0,Math.floor(Math.min(...all.map(x=>x.a))/30)*30);T1=Math.max(T1,Math.ceil(Math.max(...all.map(x=>x.b))/30)*30)}}
+const slotTxt=a=>{const x=a&&BYID[a.id],t=x&&x.slot;return t?`${DAY27[t.day]} ${hm(t.a)}–${hm(t.b)}・${t.st}`:""};
 const PAL=ST.map(s=>s[1]);const c27=a=>PAL[(+a.id.slice(3)-1)%PAL.length];
 // 依底色亮度選黑字或白字（取對比較高的那個）
 const fgOn=c=>{const h=c.replace("#","");const[r,g,b]=[0,2,4].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});const L=.2126*r+.7152*g+.0722*b;return(L+.05)/.05>=1.05/(L+.05)?"#111":"#fff"};
@@ -432,7 +464,10 @@ const cntTxt=id=>cst==="live"?String(cnt(id)):"—";
 const S=Object.assign({day:"2027",view:"grid",pace:1,keep:[],clock:780},ls.get("mp26set",{}));
 const SHOWFOOD=false; /* 覓食先隱藏（2027 攤位公布後改回 true）；程式與資料都保留 */
 if(!SHOWFOOD&&S.view==="food")S.view="grid";
-const SHOW26=false; /* 2026 時間表先隱藏；2027 時間表上線時改回 true 並換成新資料 */
+const SHOW26=SHOW26_;
+if(S.day in DAY27&&!TT27.includes(S.day)){S.day="2027";if(S.view!=="group")S.view="grid"}
+$("#clock").min=T0;$("#clock").max=T1;
+if(DEMO27)document.body.insertAdjacentHTML("afterbegin",`<div class="demo27">示範用假時間表（只在本機出現），不是官方時間表</div>`);
 if(S.view==="blind")S.view="grid";
 if(typeof S.s27!=="string")S.s27=S.sort27?"crowd":"disc";delete S.sort27;
 if(!SHOW26&&(S.day==="0321"||S.day==="0322")){S.day="2027";if(S.view!=="group")S.view="grid"}
@@ -473,7 +508,7 @@ function mapSVG(P,M){
   ${pill(290,503,"middle","大港橋",24,false,"lm")}
   ${pill(525,960,"middle","高雄流行音樂中心",24,false,"lm")}
   ${route}${marks}${M?memLayer(M):""}<g id="dot" style="display:none"><circle r="15" style="fill:var(--hot)" stroke="#fff" stroke-width="4"/></g></svg>
-  <figcaption><span class="lg"><i class="lgd"></i>舞台（顏色同卡片）</span>${P.length?'<span class="lg"><i class="lgd on"></i>你行程裡的舞台</span><span class="lg"><i class="lgr"></i>移動路線</span>':""}${M&&M.length?'<span class="lg"><i class="lgm">小</i>團員（暱稱第一個字）</span>':""}<br>依官方 2026 場地圖簡化，距離為沿路步行估算。</figcaption></figure>`}
+  <figcaption><span class="lg"><i class="lgd"></i>舞台（顏色同卡片）</span>${P.length?'<span class="lg"><i class="lgd on"></i>你行程裡的舞台</span><span class="lg"><i class="lgr"></i>移動路線</span>':""}${M&&M.length?'<span class="lg"><i class="lgm">小</i>團員（暱稱第一個字）</span>':""}<br>依官方 2026 場地圖簡化，距離為沿路步行估算${TT27.length?"；2027 場地圖公布後會更新":""}。</figcaption></figure>`}
 function plan(day,m){
   const F=m?new Set(m.f||[]):favs,K=m?(m.keep||[]):S.keep,pc=m?(m.pace||1):S.pace;
   const L=(SHOWS[day]||[]).filter(s=>F.has(s.id)).sort((x,y)=>x.a-y.a||x.b-y.b);
@@ -505,10 +540,10 @@ function renderGrid(){
       const p=P.find(r=>r.s===s),on=favs.has(s.id),k=cnt(s.id);
       const miss=p&&p.to-p.from<=0;
       const w=p&&!miss?`<div class="watch" style="top:${(p.from-T0)*PX}px;height:${(p.to-p.from)*PX}px"></div>`:"";
-      return w+`<button class="b${on?" on":""}${miss?" miss":""}" data-id="${esc(s.id)}" style="top:${(s.a-T0)*PX+1}px;height:${(s.b-s.a)*PX-2}px;background-color:${c}" aria-pressed="${on}"><span class="n">${esc(s.n)}</span><span class="s t">${hm(s.a)}–${hm(s.b)}</span><span class="c"><i style="width:${k/mx*70}%"></i>${k?"♥"+k:""}</span></button>`}).join("");
+      return w+`<button class="b${on?" on":""}${miss?" miss":""}" data-id="${esc(s.id)}" style="top:${(s.a-T0)*PX+1}px;height:${(s.b-s.a)*PX-2}px;background-color:${c}" aria-pressed="${on}"><span class="n">${esc(s.n)}</span><span class="s t">${hm(s.a)}–${hm(s.b)}</span><span class="c"><i style="width:${k/mx*70}%"></i>${k?(s.id.startsWith("27-")?PPL:"♥")+k:""}</span></button>`}).join("");
     return `<div class="col" style="height:${H}px">${bl}</div>`}).join("");
   $("#main").innerHTML=`<div class="wrap" id="wrap"><div class="grid" id="grid" style="--h10:${10*PX}px">
-  <div class="hd tm">${S.day.slice(0,2)}/${S.day.slice(2)}</div>${ST.map(([n,c])=>`<div class="hd" style="background:${c}">${n}</div>`).join("")}
+  <div class="hd tm">${dayLbl(S.day)}</div>${ST.map(([n,c])=>`<div class="hd" style="background:${c}">${n}</div>`).join("")}
   <div class="col tcol" style="height:${H}px">${ticks}</div>${cols}
   <div class="now" id="now"><span class="t"></span></div><div class="me" id="me" hidden></div></div></div>`;
   placeNow();
@@ -564,7 +599,7 @@ function renderPlan(){
       else if(cut)mv=`<div class="mv bad">${hm(w.t0)} 要提早離開 ${esc(w.from)}，到 ${esc(w.to)} 約 ${meters(w.from,w.to)} 公尺、走 ${Math.round(w.w)} 分剛好趕上${sw}</div>`;
       else mv=`<div class="mv ok">${hm(w.t0)} 離開 ${esc(w.from)}，到 ${esc(w.to)} 約 ${meters(w.from,w.to)} 公尺、走 ${Math.round(w.w)} 分，還有 ${Math.round(w.slack)} 分空檔</div>`}
     const seen=Math.max(0,r.to-r.from);
-    return `${mv?`<div class="it">${mv}</div>`:""}<div class="it"><div class="t">${hm(s.a)}–${hm(s.b)}</div><div><span class="chip" style="background:${c}">${esc(s.st)}</span><span style="color:var(--mute);font-size:14px">♥ ${cnt(s.id)} 人收藏 · 可看 ${Math.round(seen)}/${s.b-s.a} 分</span><h3><button class="lk" data-open="${esc(s.id)}">${esc(s.n)}</button></h3></div></div>`}).join("");
+    return `${mv?`<div class="it">${mv}</div>`:""}<div class="it"><div class="t">${hm(s.a)}–${hm(s.b)}</div><div><span class="chip" style="background:${c}">${esc(s.st)}</span><span style="color:var(--mute);font-size:14px">${s.id.startsWith("27-")?`擁擠人數 ${cntTxt(s.id)}`:`♥ ${cnt(s.id)} 人收藏`} · 可看 ${Math.round(seen)}/${s.b-s.a} 分</span><h3><button class="lk" data-open="${esc(s.id)}">${esc(s.n)}</button></h3></div></div>`}).join("");
   const tot=P.reduce((a,r)=>a+Math.max(0,r.to-r.from),0),bad=P.filter(r=>r.walk&&(r.from>r.s.a||r.to<r.s.b||r.to-r.from<=0)).length;
   $("#main").innerHTML=`<div class="plan pl"><div class="mapbox">${mapSVG(P)}</div><div><p><b>${P.length}</b> 場 · 實際看 <b>${Math.floor(tot/60)} 小時 ${Math.round(tot%60)} 分</b> · <b style="color:var(--hot)">${bad}</b> 處要取捨 <button class="btn" id="copy">複製行程文字</button></p>${rows}<div id="heat"></div></div></div>`;
   renderHeat();
@@ -607,7 +642,8 @@ function render(){
   const sx=$("#wrap")?.scrollLeft;
   const gpv=S.view==="group"||S.view==="food"||S.view==="blind";
   document.body.classList.toggle("y27",!gpv&&S.day==="2027");document.body.classList.toggle("gv",!gpv&&S.day!=="2027"&&S.view==="grid");document.body.classList.toggle("gp",gpv);
-  document.body.classList.toggle("no26",!SHOW26);document.body.classList.toggle("nofood",!SHOWFOOD);
+  document.body.classList.toggle("no26",!SHOW26);document.body.classList.toggle("no27t",!TT27.length);document.body.classList.toggle("nosched",!SCHED);
+  if(S.day in DAY27&&S.view!=="group"&&S.view!=="food"&&S.view!=="blind")$("#note").textContent=`${DEMO27?"【示範用假時間表】":"2027 官方時間表"}${TT27_DATE?`（更新至 ${TT27_DATE}）`:""}。點演出加入想看，想看的團會自動排進「我的行程」；步行時間依場地圖估算，撞場時可以選要看完還是先走。${cst==="off"?" 目前連不到人數資料。":""}`;document.body.classList.toggle("nofood",!SHOWFOOD);
   if(gpv)document.querySelectorAll("#days button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===S.view));
   S.view==="blind"?(document.querySelector("#main .blind")||renderBlind()):S.view==="food"?renderFood():gpv?renderGroup():S.day==="2027"?renderLineup():S.view==="grid"?renderGrid():renderPlan();
   if($("#wrap")){if(sx)$("#wrap").scrollLeft=sx;fitWrap(sx==null)}
@@ -636,7 +672,7 @@ function renderPanel(){
   const s=BYID[openId],y=s.day==="2027",c=y?c27(s):ST[SI[s.st]][1],on=favs.has(s.id),ids=y?s.sp:(SPOT[s.n]||[]);
   const q=s.n.replace(/\s*\[[A-Z]+\]/,"").split(/ ft\. | × | & | \+ /)[0];
   el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>${panBack?`<button class="btn pback" id="pback">← 我的想看</button>`:""}
-  <div class="cover" style="--c:${c};--fg:${fgOn(c)}"><i class="disc"></i><div class="sleeve"><span class="cv-st">${y?"2027 已公布":esc(s.st)}</span><span class="cv-n">${esc(s.n)}${y&&subOf(s)?`<small>${esc(subOf(s))}</small>`:""}</span><span class="cv-t t">${y?"3/20–21・時間表未公布":`${s.day.slice(0,2)}/${s.day.slice(2)} ${hm(s.a)}–${hm(s.b)}`}</span></div></div>
+  <div class="cover" style="--c:${c};--fg:${fgOn(c)}"><i class="disc"></i><div class="sleeve"><span class="cv-st">${y?"2027 已公布":esc(s.st)}</span><span class="cv-n">${esc(s.n)}${y&&subOf(s)?`<small>${esc(subOf(s))}</small>`:""}</span><span class="cv-t t">${y?(slotTxt(s)||"3/20–21・時間表未公布"):`${s.day.slice(0,2)}/${s.day.slice(2)} ${hm(s.a)}–${hm(s.b)}`}</span></div></div>
   <div class="prow"><button class="btn fav${on?" on":""}" id="pfav">${on?(y?"♥ 想看":"♥ 已在行程裡"):(y?"♡ 想看":"♡ 加入行程")}</button><span class="mute" id="pcnt"${cst==="off"?' title="目前連不到人數資料"':""}>${PPL} 擁擠人數 ${cntTxt(s.id)}</span></div>
   ${ids.length?ids.map((a,i)=>`<div class="spw" style="height:${i?152:352}px"><iframe class="spf" src="https://open.spotify.com/embed/artist/${encodeURIComponent(a)}?utm_source=generator" height="${i?152:352}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify 試聽"></iframe></div>`).join(""):`<p class="mute">Spotify 上找不到這場。DJ、講座和特別企劃常常沒有上架。</p>`}
   <p><a class="btn" href="https://open.spotify.com/search/${encodeURIComponent(q)}" target="_blank" rel="noopener">在 Spotify 搜尋「${esc(q)}」</a></p>
@@ -655,9 +691,9 @@ function renderMine(el){
   el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>
   <div class="mine"><h2 class="svh">我的想看 <b>${list.length}</b> 團</h2>
   ${list.length?`<span class="seg" id="mord" aria-label="排序"><button data-mo="add" aria-pressed="${mo==="add"}">最近加入</button><button data-mo="ann" aria-pressed="${mo==="ann"}">公布順序</button></span>
-  <ul class="mlist">${list.map(a=>{const sub=subOf(a);return `<li class="mrow" style="--c:${c27(a)}"><i class="mdot" aria-hidden="true"></i><button class="mname" data-mopen="${esc(a.id)}">${esc(a.n)}${sub||a.tag?`<small>${esc([a.tag,sub].filter(Boolean).join(" · "))}</small>`:""}</button>${isNew(a)?'<span class="tag new">NEW</span>':""}<button class="mx" data-munfav="${esc(a.id)}" aria-label="取消想看 ${esc(a.n)}">×</button></li>`}).join("")}</ul>
-  <button class="btn primary" id="mkstory">產生想看清單圖，分享到 IG</button>
-  <p class="mute" style="font-size:13px">點團名可以試聽。時間表公布後，這份清單會直接變成你的趕場行程，撞場的會標出來。</p>`
+  <ul class="mlist">${list.map(a=>{const sub=subOf(a);return `<li class="mrow" style="--c:${c27(a)}"><i class="mdot" aria-hidden="true"></i><button class="mname" data-mopen="${esc(a.id)}">${esc(a.n)}${sub||a.tag||slotTxt(a)?`<small>${esc([slotTxt(a),a.tag,sub].filter(Boolean).join(" · "))}</small>`:""}</button>${isNew(a)?'<span class="tag new">NEW</span>':""}<button class="mx" data-munfav="${esc(a.id)}" aria-label="取消想看 ${esc(a.n)}">×</button></li>`}).join("")}</ul>
+  ${TT27.length?`<div class="row" style="margin:0 0 10px">${TT27.map(d=>`<button class="btn primary" data-goplan="${d}">${DAY27[d]} 我的行程</button>`).join("")}</div>`:""}<button class="btn${TT27.length?"":" primary"}" id="mkstory">產生想看清單圖，分享到 IG</button>
+  <p class="mute" style="font-size:13px">點團名可以試聽。${TT27.length?"想看的團已經照時間表排進行程，撞場和步行時間都在「我的行程」。":"時間表公布後，這份清單會直接變成你的趕場行程，撞場的會標出來。"}</p>`
   :`<p class="mute">還沒有想看的團。在卡片上按「♡ 想看」，或去盲聽挖寶，喜歡的團都會收在這裡。</p><button class="btn primary" id="mgo">去盲聽挖寶</button>`}
   </div>`;
   el.classList.add("v");$("#pclose").onclick=closePanel;
@@ -794,7 +830,7 @@ function nearTxt(la,lo){let best=null,bd=1e9;for(const[n,a,b]of LM){const d=geoD
 const G={gps:false,me:null,wid:null,sent:null,code:ls.get("mp26grp",null),name:ls.get("mp26name",""),members:[],ck:ls.get("mp26ck",{st:-1,t:0}),pending:null};
 if(typeof G.code!=="string"||!/^[2-9A-HJKMNP-Z]{6}$/.test(G.code))G.code=null;
 if(!G.ck||typeof G.ck.st!=="number")G.ck={st:-1,t:0};
-if(!S.gday||!SHOWS[S.gday])S.gday="0321";
+if(!S.gday||!SHOWS[S.gday]||(TT27.length&&!TT27.includes(S.gday)))S.gday=TT27[0]||"0321";
 {const m=location.hash.match(/^#join-([2-9A-HJKMNP-Za-hjkmnp-z]{6})$/);if(m){G.pending=m[1].toUpperCase();S.view="group";history.replaceState(null,"",location.pathname)}}
 const CKMIN=90,ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?"剛剛":m<60?m+" 分前":Math.floor(m/60)+" 小時前"};
 const ckFresh=(ck,t)=>ck>=0&&Date.now()-t<CKMIN*6e4;
@@ -820,7 +856,7 @@ function memState(m,t){
   if(typeof m.la==="number"&&Date.now()-(m.gt||0)<10*6e4){const ck=ckFresh(m.ck,m.ckt);
     return{p:ck?POS[m.ck]:null,gps:[m.la,m.lo,m.ga||50],txt:`GPS：${nearTxt(m.la,m.lo)}・${ago(m.gt)}`+(ck?`・打卡 ${ST[m.ck][0]}`:"")}}
   if(ckFresh(m.ck,m.ckt))return{p:POS[m.ck],txt:`在 ${ST[m.ck][0]}・打卡 ${ago(m.ckt)}`};
-  if(!SHOW26)return{p:null,txt:m.ck>=0?`上次打卡在 ${ST[m.ck][0]}（${ago(m.ckt)}）`:"還沒打卡"};
+  if(!SCHED)return{p:null,txt:m.ck>=0?`上次打卡在 ${ST[m.ck][0]}（${ago(m.ckt)}）`:"還沒打卡"};
   const w=where(t,S.gday,m);
   if(w.k==="watch")return{p:POS[SI[w.r.s.st]],txt:`照行程：在 ${w.r.s.st} 看 ${w.r.s.n}`};
   if(w.k==="walk")return{p:along(w.r.walk.from,w.r.walk.to,w.p),txt:`照行程：正在走去 ${w.r.walk.to}，${Math.ceil(w.r.walk.t1-t)} 分後到`};
@@ -962,19 +998,19 @@ function renderGroup(){
     ${mv==="live"?`<p class="mute" style="font-size:13px;margin:4px 0">只顯示有開 GPS 分享的人。2027 場地圖公布後會把舞台標上去。</p>`:""}</div><div>
     <div class="ghead"><div><h2>揪團</h2><i class="stripe short" aria-hidden="true"></i><p class="mute">團代碼 <b class="t gcode">${fmtCode(G.code)}</b></p></div><button class="btn primary" id="ginv">複製邀請連結</button></div>
     <h3 class="gh3">我在哪？</h3>
-    <div class="ckrow">${ST.map(([n,c],i)=>`<button class="ck${fresh&&G.ck.st===i?" on":""}" data-ck="${i}" style="--c:${c}">${n}</button>`).join("")}<button class="ck auto${fresh?"":" on"}" data-ck="-1">${SHOW26?"照行程":"取消打卡"}</button></div>
-    <p class="mute" style="font-size:13px;margin:4px 0 0">${fresh?`你打卡在 ${ST[G.ck.st][0]}（${ago(G.ck.t)}），${CKMIN} 分鐘後自動${SHOW26?"改回照行程":"失效"}。`:SHOW26?"沒打卡時，大家看到的是你照行程推算的位置。":"點你所在的舞台打卡，團員就會看到你。"}</p>
+    <div class="ckrow">${ST.map(([n,c],i)=>`<button class="ck${fresh&&G.ck.st===i?" on":""}" data-ck="${i}" style="--c:${c}">${n}</button>`).join("")}<button class="ck auto${fresh?"":" on"}" data-ck="-1">${SCHED?"照行程":"取消打卡"}</button></div>
+    <p class="mute" style="font-size:13px;margin:4px 0 0">${fresh?`你打卡在 ${ST[G.ck.st][0]}（${ago(G.ck.t)}），${CKMIN} 分鐘後自動${SCHED?"改回照行程":"失效"}。`:SCHED?"沒打卡時，大家看到的是你照行程推算的位置。":"點你所在的舞台打卡，團員就會看到你。"}</p>
     <h3 class="gh3">GPS 即時位置<small class="mute" style="font-weight:500;font-size:13px">　選用</small></h3>
     ${G.gps?`<p id="gpsst" class="mute" style="font-size:14px;margin:0 0 8px">定位中…</p><button class="btn" id="gpsoff">停止分享 GPS</button>`
       :`<p class="mute" style="font-size:14px;margin:0 0 8px">開啟後團員會在「即時地圖」看到你的真實位置。網頁要開著才會更新，手機鎖螢幕就會暫停；室內誤差可能有幾十公尺。</p><button class="btn primary" id="gpson">開始分享 GPS</button>`}
     <h3 class="gh3">團員 <span id="gn"></span></h3><ul class="glist" id="glist"></ul>
-    <div class="row y26" style="margin-top:6px"><span class="mute" style="font-size:13px">練習用時間表：</span><span class="seg" id="gday"><button data-g="0321" aria-pressed="${S.gday==="0321"}">2026・3/21</button><button data-g="0322" aria-pressed="${S.gday==="0322"}">3/22</button></span></div>
-    <p class="mute" style="font-size:13px">${SHOW26?"2027 時間表公布前，位置先用 2026 的時間表和下方的模擬時間推算；打卡則是即時的。":"2027 時間表公布後，沒打卡的人會照行程自動顯示位置；現在先用打卡。"}</p>
+    <div class="row${SCHED?"":" y26"}" style="margin-top:6px"><span class="mute" style="font-size:13px">${TT27.length?"時間表：":"練習用時間表："}</span><span class="seg" id="gday">${(TT27.length?TT27.map(d=>[d,DAY27[d]]):[["0321","2026・3/21"],["0322","3/22"]]).map(([d,t])=>`<button data-g="${d}" aria-pressed="${S.gday===d}">${t}</button>`).join("")}</span></div>
+    <p class="mute" style="font-size:13px">${TT27.length?"沒打卡的人，位置照他的行程和下方的時間推算；打卡則是即時的。":SHOW26?"2027 時間表公布前，位置先用 2026 的時間表和下方的模擬時間推算；打卡則是即時的。":"2027 時間表公布後，沒打卡的人會照行程自動顯示位置；現在先用打卡。"}</p>
     <div class="row"><button class="btn" id="grename">改暱稱</button><button class="btn" id="gleave">離開這個團</button></div>
     <p class="mute" style="font-size:13px">你的暱稱、想看的團、打卡和 GPS 位置只有同團的人看得到；停止分享 GPS 會清掉位置，離開團會刪掉你在團裡的全部資料。<button class="flink" data-priv>隱私與資料</button></p>
   </div></div>`;
   $("#ginv").onclick=()=>{const u=location.origin+location.pathname+"#join-"+G.code;navigator.clipboard.writeText(`來跟我揪團逛大港！點連結加入：${u}`).then(()=>toast("邀請連結已複製，貼給朋友"),()=>toast("無法複製，團代碼是 "+fmtCode(G.code)))};
-  document.querySelectorAll(".ck").forEach(b=>b.onclick=()=>{const i=+b.dataset.ck;G.ck={st:i,t:i>=0?Date.now():0};ls.set("mp26ck",G.ck);gsync();render();toast(i>=0?`已打卡：${ST[i][0]}`:SHOW26?"改回照行程":"已取消打卡")});
+  document.querySelectorAll(".ck").forEach(b=>b.onclick=()=>{const i=+b.dataset.ck;G.ck={st:i,t:i>=0?Date.now():0};ls.set("mp26ck",G.ck);gsync();render();toast(i>=0?`已打卡：${ST[i][0]}`:SCHED?"改回照行程":"已取消打卡")});
   $("#gday").onclick=e=>{const g=e.target.dataset.g;if(g){S.gday=g;render()}};
   $("#mtab").onclick=e=>{const m=e.target.dataset.m;if(m){S.gmap=m;ls.set("mp26set",S);render()}};
   const gon=$("#gpson");if(gon)gon.onclick=()=>{startGPS();S.gmap="live";render()};
@@ -1049,7 +1085,7 @@ $("#main").addEventListener("click",e=>{
   const k=e.target.closest("[data-keep]");
   if(k){const id=k.dataset.keep;S.keep=S.keep.includes(id)?S.keep.filter(x=>x!==id):[...S.keep,id];persist();render();return}
   if(e.target.id==="copy"){
-    const P=plan(S.day),txt=`大港開唱 ${S.day.slice(0,2)}/${S.day.slice(2)} 我的行程\n`+P.map(r=>`${hm(r.s.a)}-${hm(r.s.b)} ${r.s.st}｜${r.s.n}${r.to-r.from<=0?"（撞場）":r.from>r.s.a?`（遲到${Math.round(r.from-r.s.a)}分）`:r.to<r.s.b?`（${hm(r.to)}先走）`:""}`).join("\n");
+    const P=plan(S.day),txt=`大港開唱 ${dayLbl(S.day)} 我的行程\n`+P.map(r=>`${hm(r.s.a)}-${hm(r.s.b)} ${r.s.st}｜${r.s.n}${r.to-r.from<=0?"（撞場）":r.from>r.s.a?`（遲到${Math.round(r.from-r.s.a)}分）`:r.to<r.s.b?`（${hm(r.to)}先走）`:""}`).join("\n");
     navigator.clipboard.writeText(txt).then(()=>toast("已複製"),()=>toast("無法複製，請手動選取"))}
 });
 function fitWrap(first){const w=$("#wrap");if(!w)return;const top=w.getBoundingClientRect().top+scrollY,sim=$(".sim").offsetHeight;
@@ -1063,6 +1099,7 @@ document.addEventListener("click",e=>{
   const fb=e.target.closest("#fch27 [data-f]");if(fb){const k=fb.dataset.f;if(k==="nw")F27.nw=!F27.nw;else if(k==="mine")F27.mine=!F27.mine;else{const t=k.slice(4);F27.tag=F27.tag===t?"":t}refresh27();return}
   if(e.target.closest("#f27clr")){F27={q:"",tag:"",nw:false,mine:false};const q=$("#q27");if(q)q.value="";refresh27();return}
   const mo=e.target.closest("#mord [data-mo]");if(mo){S.mo=mo.dataset.mo;ls.set("mp26set",S);renderPanel();return}
+  const gp=e.target.closest("[data-goplan]");if(gp){closePanel();S.day=gp.dataset.goplan;S.view="plan";render();scrollTo(0,0);return}
   const mp=e.target.closest("[data-mopen]");if(mp){openPanel(mp.dataset.mopen,true);return}
   const mu=e.target.closest("[data-munfav]");if(mu){setFav(mu.dataset.munfav,false);render();$("#pan .mx,#pan #mgo")?.focus();return}
   const id=e.target.closest("button")?.id;
