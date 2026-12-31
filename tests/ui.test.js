@@ -151,4 +151,20 @@ await p.click('#repsend');await W(300);
 ok((await p.$eval('#toast',e=>e.textContent)).includes('連不到'),'連不到伺服器時回報有提示');
 await p.screenshot({path:process.env.SHOT||'/dev/null'}).catch(()=>{});
 ok(p.errs.length===0,'隱私／回報沒有 JS 錯誤 '+p.errs.join('|'));
-console.log(`\n${pass} 通過，${fail} 失敗`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(1)});
+// ---------- 離線（最後跑：會關掉本機伺服器）。?sw 才註冊 service worker，?nofb 不接 Firebase
+{const q=await b.newPage();await q.setViewport({width:390,height:900});q.errs=[];q.on('pageerror',e=>q.errs.push(e.message));
+ await fresh({ls:{mp26favs:['27-1','27-12']}})(q);
+ const UO=U+'?sw&nofb&demo27';await q.goto(UO);
+ ok(await q.evaluate(async()=>{const r=await navigator.serviceWorker.ready;return !!r.active}),'service worker 啟用');
+ await q.reload();await W(1500);
+ ok(await q.evaluate(()=>!!navigator.serviceWorker.controller),'網頁由 service worker 接管');
+ ok(await q.evaluate(()=>!!document.querySelector('link[rel=manifest]')&&fetch('manifest.webmanifest').then(r=>r.json()).then(j=>j.icons.length===2&&j.display==='standalone')),'manifest 可讀、有 icon、可加到主畫面');
+ srv.closeAllConnections&&srv.closeAllConnections();await new Promise(r=>srv.close(r));await q.setOfflineMode(true);
+ await q.reload();await W(1500);
+ const o=await q.evaluate(()=>({cards:document.querySelectorAll('#cards27 .card').length,bar:!document.querySelector('#offbar').hidden,on:document.querySelector('.card[data-id="27-1"]').classList.contains('on')}));
+ ok(o.cards===D.n&&o.bar&&o.on,`離線重新整理：${o.cards} 張卡、離線提示、想看還在`);
+ await q.click('.card[data-id="27-12"] .cov');await W(300);ok((await q.$eval('#pan',e=>e.textContent)).includes('離線中，連上網路才能試聽'),'離線時抽屜說明不能試聽');
+ await q.click('#pclose');await W(400);await q.click('[data-d="27-0320"]');await W(300);await q.click('#views [data-v="plan"]');await W(300);
+ ok((await q.evaluate(()=>document.querySelectorAll('.plan .it h3').length))===2&&await q.evaluate(()=>!!document.querySelector('.mapbox svg')),'離線時時間表、行程、舞台圖照常可用');
+ ok(q.errs.length===0,'離線沒有 JS 錯誤 '+q.errs.join('|'));await q.close()}
+console.log(`\n${pass} 通過，${fail} 失敗`);await b.close();if(srv.listening)srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(1)});

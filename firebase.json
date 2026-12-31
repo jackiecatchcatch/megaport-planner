@@ -22,7 +22,7 @@
         ]
       },
       {
-        "source": "**/*.@(html|js)",
+        "source": "**/*.@(html|js|webmanifest)",
         "headers": [
           {
             "key": "Cache-Control",

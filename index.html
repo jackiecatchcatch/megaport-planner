@@ -14,6 +14,11 @@
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0c1420">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="大港趕場機">
 <link rel="preconnect" href="https://open.spotify.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
@@ -247,6 +252,7 @@ body.gp #views,body.gp .opts,body.gp #note{display:none}
 .glist b{display:block;font-size:16px}.glist span{font-size:14px;color:var(--mute)}
 @media(max-width:600px){.hbtns{gap:6px}.hbtns .savebtn{padding:3px 8px}.ck{min-height:38px;padding:0 10px;font-size:14px}h1{font-size:22px}}
 body.no26 .y26,body.nofood .yfood,body.no27t .y27t{display:none!important}
+.offbar{position:sticky;top:0;z-index:41;background:#3a3210;color:#ffe58a;font-size:13px;font-weight:700;text-align:center;padding:6px 10px}.offbar[hidden]{display:none}
 .demo27{position:sticky;top:0;z-index:40;background:#ffe600;color:#111;font-weight:900;text-align:center;padding:6px 10px;font-size:14px}
 body.nosched.gp .sim{display:none}body.nosched.gp{padding-bottom:24px}
 .mtab{margin-bottom:8px;display:flex}.mtab button{flex:1;padding:0 10px;font-size:15px}
@@ -467,6 +473,13 @@ if(!SHOWFOOD&&S.view==="food")S.view="grid";
 const SHOW26=SHOW26_;
 if(S.day in DAY27&&!TT27.includes(S.day)){S.day="2027";if(S.view!=="group")S.view="grid"}
 $("#clock").min=T0;$("#clock").max=T1;
+/* ---------- 離線 ---------- */
+document.body.insertAdjacentHTML("afterbegin",`<div class="offbar" id="offbar" role="status" hidden>離線中：卡司、想看、時間表、行程和舞台圖照常可用；試聽、人數和揪團要有網路。</div>`);
+const offUI=()=>{$("#offbar").hidden=navigator.onLine;if(openId&&BYID[openId]&&!navigator.onLine)renderPanel()};
+addEventListener("online",()=>{offUI();if(openId&&BYID[openId])renderPanel()});addEventListener("offline",offUI);$("#offbar").hidden=navigator.onLine;
+// 自動化測試（navigator.webdriver）不註冊，避免快取干擾；本機要測離線時網址加 ?sw
+if("serviceWorker"in navigator&&(location.protocol==="https:"||/^(127\.0\.0\.1|localhost)$/.test(location.hostname))&&(!navigator.webdriver||/[?&]sw\b/.test(location.search)))
+  addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 if(DEMO27)document.body.insertAdjacentHTML("afterbegin",`<div class="demo27">示範用假時間表（只在本機出現），不是官方時間表</div>`);
 if(S.view==="blind")S.view="grid";
 if(typeof S.s27!=="string")S.s27=S.sort27?"crowd":"disc";delete S.sort27;
@@ -674,7 +687,7 @@ function renderPanel(){
   el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>${panBack?`<button class="btn pback" id="pback">← 我的想看</button>`:""}
   <div class="cover" style="--c:${c};--fg:${fgOn(c)}"><i class="disc"></i><div class="sleeve"><span class="cv-st">${y?"2027 已公布":esc(s.st)}</span><span class="cv-n">${esc(s.n)}${y&&subOf(s)?`<small>${esc(subOf(s))}</small>`:""}</span><span class="cv-t t">${y?(slotTxt(s)||"3/20–21・時間表未公布"):`${s.day.slice(0,2)}/${s.day.slice(2)} ${hm(s.a)}–${hm(s.b)}`}</span></div></div>
   <div class="prow"><button class="btn fav${on?" on":""}" id="pfav">${on?(y?"♥ 想看":"♥ 已在行程裡"):(y?"♡ 想看":"♡ 加入行程")}</button><span class="mute" id="pcnt"${cst==="off"?' title="目前連不到人數資料"':""}>${PPL} 擁擠人數 ${cntTxt(s.id)}</span></div>
-  ${ids.length?ids.map((a,i)=>`<div class="spw" style="height:${i?152:352}px"><iframe class="spf" src="https://open.spotify.com/embed/artist/${encodeURIComponent(a)}?utm_source=generator" height="${i?152:352}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify 試聽"></iframe></div>`).join(""):`<p class="mute">Spotify 上找不到這場。DJ、講座和特別企劃常常沒有上架。</p>`}
+  ${!navigator.onLine?`<p class="warnp">離線中，連上網路才能試聽。</p>`:ids.length?ids.map((a,i)=>`<div class="spw" style="height:${i?152:352}px"><iframe class="spf" src="https://open.spotify.com/embed/artist/${encodeURIComponent(a)}?utm_source=generator" height="${i?152:352}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify 試聽"></iframe></div>`).join(""):`<p class="mute">Spotify 上找不到這場。DJ、講座和特別企劃常常沒有上架。</p>`}
   <p><a class="btn" href="https://open.spotify.com/search/${encodeURIComponent(q)}" target="_blank" rel="noopener">在 Spotify 搜尋「${esc(q)}」</a></p>
   ${ids.length?`<p class="mute" style="font-size:13px">歌單由 Spotify 依名稱比對，如果不是同一團請用上面的搜尋。</p>`:""}
   ${y?repBox(s.id):""}`;
@@ -921,6 +934,7 @@ function withSpotify(f){if(spApi)return f(spApi);spWait.push(f);if(spWait.length
 function mountPlayer(track){
   if(BL.ctl){try{BL.ctl.destroy()}catch(e){}BL.ctl=null}
   const tok=BL.tok=(BL.tok||0)+1;
+  if(!navigator.onLine){setTimeout(()=>blindFail("離線中，連上網路才能盲聽。"),0);return}
   setTimeout(()=>{if(tok===BL.tok)blindFail("播放器載入失敗。")},12000);
   withSpotify(A=>{const el=$("#bembed");if(!el||tok!==BL.tok)return;
     A.createController(el,{uri:"spotify:track:"+track,width:"100%",height:152},c=>{
@@ -1175,7 +1189,8 @@ if(ls.get("mp26gps",false)&&G.code)startGPS();
 </script>
 <script type="module">
 let cfg=null;
-try{cfg=(await import("./firebase-config.js")).default}catch(e){}
+// 本機網址加 ?nofb 不接 Firebase（離線測試用，線上不會觸發）
+if(!(/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&/[?&]nofb\b/.test(location.search)))try{cfg=(await import("./firebase-config.js")).default}catch(e){}
 if(cfg&&cfg.apiKey){
   try{
     const V="10.12.2";
