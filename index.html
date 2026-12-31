@@ -468,6 +468,7 @@ const ls={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}
 let favs=new Set(ls.get("mp26favs",[]).filter(id=>BYID[id]));
 let counts={},live=false,cst="load";
 const cntTxt=id=>cst==="live"?String(cnt(id)):"—";
+let cntAt=null;const cntAtTxt=()=>cst==="live"&&cntAt?`${String(cntAt.getHours()).padStart(2,"0")}:${String(cntAt.getMinutes()).padStart(2,"0")} 更新。`:cst==="off"?"目前連不到人數資料。":"人數載入中。";
 const S=Object.assign({day:"2027",view:"grid",pace:1,keep:[],clock:780},ls.get("mp26set",{}));
 const SHOWFOOD=false; /* 覓食先隱藏（2027 攤位公布後改回 true）；程式與資料都保留 */
 if(!SHOWFOOD&&S.view==="food")S.view="grid";
@@ -593,6 +594,7 @@ function refresh27(){const g=$("#cards27");if(!g)return render();g.innerHTML=car
 function paintCounts(){const g=$("#cards27");if(!g)return false;const mx=Math.max(1,...L27.map(a=>cnt(a.id)));
   g.querySelectorAll(".card").forEach(c=>{const id=c.dataset.id,t=c.querySelector(".cb .t");if(t){t.innerHTML=PPL+" "+cntTxt(id);t.removeAttribute("title")}
     let i=c.querySelector(":scope>i");if(!i){i=document.createElement("i");c.appendChild(i)}i.style.width=cnt(id)/mx*100+"%"});
+  const ca=$("#cntat");if(ca)ca.textContent=cntAtTxt();
   const pc=$("#pcnt");if(pc&&openId)pc.innerHTML=PPL+" 擁擠人數 "+cntTxt(openId);return true}
 function renderLineup(){
   const fest=new Date(2027,2,20),now=new Date(),days=Math.ceil((fest-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
@@ -601,7 +603,7 @@ function renderLineup(){
   ${sinceBlock()}
   <div class="drow">${randBlock()}<div class="disc27"><button class="btn primary big" id="goblind"><span>${HP} 盲聽挖寶</span><small>不看團名只聽歌，聽完才揭曉</small></button></div></div>
   <div class="tools27"><span class="seg" id="sort27s" aria-label="排序">${[["disc","發現順序"],["ann","公布順序"],["crowd","擁擠人數"]].map(([k,t])=>`<button data-s="${k}" aria-pressed="${S.s27===k}">${t}</button>`).join("")}</span><button class="btn" id="mine27">♥ 我的想看<b>${L27.filter(a=>favs.has(a.id)).length}</b></button></div>
-  <p class="mute sortnote">${S.s27==="disc"?"發現順序：最新公布的團排前面，其他團每天換一次順序。":S.s27==="ann"?"照官方公布的先後排。":PPL+" = 擁擠的人數，越多越擠。排序在你切換時更新。"}</p>
+  <p class="mute sortnote">${S.s27==="disc"?"發現順序：最新公布的團排前面，其他團每天換一次順序。":S.s27==="ann"?"照官方公布的先後排。":PPL+` = 擁擠的人數：所有使用者按「想看」的總數，每人每團算一次，越多越擠。<span id="cntat">${cntAtTxt()}</span>排序在你切換時更新。`}</p>
   <div class="flt27"><input id="q27" type="search" value="${esc(F27.q)}" placeholder="搜尋團名或嘉賓" aria-label="搜尋卡司" autocomplete="off" enterkeyhint="search"><span class="fch" id="fch27" role="group" aria-label="篩選">${fch27()}</span></div>
   <p class="mute sortnote" id="n27" aria-live="polite">${n27Txt()}</p>
   <div class="cards" id="cards27">${cards27Html()}</div>
@@ -623,7 +625,7 @@ function renderPlan(){
     const seen=Math.max(0,r.to-r.from);
     return `${mv?`<div class="it">${mv}</div>`:""}<div class="it"><div class="t">${hm(s.a)}–${hm(s.b)}</div><div><span class="chip" style="background:${c}">${esc(s.st)}</span><span style="color:var(--mute);font-size:14px">${s.id.startsWith("27-")?`擁擠人數 ${cntTxt(s.id)}`:`♥ ${cnt(s.id)} 人收藏`} · 可看 ${Math.round(seen)}/${s.b-s.a} 分</span><h3><button class="lk" data-open="${esc(s.id)}">${esc(s.n)}</button></h3></div></div>`}).join("");
   const tot=P.reduce((a,r)=>a+Math.max(0,r.to-r.from),0),bad=P.filter(r=>r.walk&&(r.from>r.s.a||r.to<r.s.b||r.to-r.from<=0)).length;
-  $("#main").innerHTML=`<div class="plan pl"><div class="mapbox">${mapSVG(P)}</div><div><p><b>${P.length}</b> 場 · 實際看 <b>${Math.floor(tot/60)} 小時 ${Math.round(tot%60)} 分</b> · <b style="color:var(--hot)">${bad}</b> 處要取捨 <button class="btn" id="copy">複製行程文字</button></p>${rows}<div id="heat"></div></div></div>`;
+  $("#main").innerHTML=`<div class="plan pl"><div class="mapbox">${mapSVG(P)}</div><div><p><b>${P.length}</b> 場 · 實際看 <b>${Math.floor(tot/60)} 小時 ${Math.round(tot%60)} 分</b> · <b style="color:var(--hot)">${bad}</b> 處要取捨 <button class="btn" id="copy">複製行程文字</button>${S.day in DAY27?' <button class="btn" id="mkplanimg">產生行程圖</button>':""}</p>${rows}<div id="heat"></div></div></div>`;
   renderHeat();
 }
 function renderHeat(){
@@ -959,7 +961,7 @@ function blindFail(msg){const st=$("#bpst"),b=$("#bpbtn");if(!st||!b||!b.disable
 const BL={cur:null,rev:false,want:false,n:0,w:0};
 function renderBlind(){
   if(!BL.cur){const pool=blindPool(),pref=BL.prefer?pool.filter(a=>BL.prefer.has(a.id)):[];BL.cur=pool.length?wpick(pref.length?pref:pool,counts):null;BL.rev=false;BL.want=false;if(BL.cur)BL.n++}
-  const a=BL.cur,left=blindPool().length;
+  const a=BL.cur,left=blindPool().filter(x=>!a||x.id!==a.id).length; // 不含正在聽的這團
   if(!a){$("#main").innerHTML=`<section class="blind"><button class="btn" id="blback">← 回卡司</button><h2>盲聽挖寶</h2><div class="bcard"><p class="bdone">你把已公布的都聽過一輪了</p><p class="mute">新一波卡司公布後會再補上。想看的團可以做成清單圖分享。</p><div class="row"><button class="btn primary" id="mkstory">產生我的想看清單圖</button><button class="btn" id="blreset">重新盲聽一輪</button></div></div></section>`;bindBlind();return}
   $("#main").innerHTML=`<section class="blind"><button class="btn" id="blback">← 回卡司</button><h2>盲聽挖寶</h2><p class="mute">不看團名，只聽音樂。按 ▶ 開始聽，喜歡就按想看，按完會揭曉是誰。${blindMiss()?`共 ${L27.length-blindMiss()} 團可以盲聽；另外 ${blindMiss()} 團在 Spotify 上找不到歌，不在盲聽裡。`:""}</p>
   <div class="bcard"><div class="bhead" id="bhead"><span class="bq">?</span><span class="mute">第 ${BL.n} 團・還有 ${left} 團沒聽</span></div>
@@ -1124,7 +1126,7 @@ setInterval(()=>{if(S.view==="group")placeGroup()},30000);
 $("#savebtn").onclick=openSave;
 $("#main").addEventListener("input",e=>{if(e.target.id==="q27"){F27.q=e.target.value;refresh27()}});
 window.MP={remote:null,
-  setCounts(d){const c={};for(const k in d)if(BYID[k]&&typeof d[k]==="number")c[k]=Math.max(0,d[k]);counts=c;live=true;cst="live";ls.set("mp26cc",c);
+  setCounts(d){const c={};for(const k in d)if(BYID[k]&&typeof d[k]==="number")c[k]=Math.max(0,d[k]);counts=c;live=true;cst="live";cntAt=new Date();ls.set("mp26cc",c);
     $("#note").textContent="2026 年的時間表給你先練習趕場。♥ 是所有使用者的收藏加總；撞場時到「我的行程」可以選要看完還是先走。";if(!paintCounts())render()},
   offline(){if(cst==="off")return;cst="off";$("#note").textContent+=" 目前連不到人流資料，♥ 只算你自己。";render()},
   cloud:null,
@@ -1166,6 +1168,7 @@ document.addEventListener("click",e=>{
   else if(id==="mine27")openMine();
   else if(id==="mkstory")makeStory();
   else if(id==="mkrecap")makeRecap();
+  else if(id==="mkplanimg")makePlanStory();
   else if(id==="cmpshare")shareCmp();
   else if(id==="cmpall"&&CMP){for(const i of CMP.ids)if(!favs.has(i))setFav(i,true);toast("已全部加入想看");render()}
   else if(id==="goblind"){S.view="blind";BL.cur=null;BL.prefer=null;renderBlind();render();scrollTo(0,0)}
@@ -1252,6 +1255,36 @@ async function makeRecap(){
   if(!blob){toast("圖片產生失敗");return}
   if(SH)URL.revokeObjectURL(SH.url);
   SH={url:URL.createObjectURL(blob),file:new File([blob],"我的大港回顧.png",{type:"image/png"}),t:"我的大港回顧",R};
+  openId="__share";renderPanel();
+}
+// 行程版分享圖（2028-vision P1-11）：時間表公布後，把兩天的行程畫成一張限動圖
+async function makePlanStory(){
+  const days=TT27.map(d=>[d,plan(d)]).filter(([,P])=>P.length);
+  if(!days.length){toast("先按幾個想看，行程才有內容");return}
+  toast("圖片產生中…");
+  try{await Promise.all(['900 80px "Noto Sans TC"','700 40px "Noto Sans TC"','700 40px "Archivo Narrow"'].map(f=>document.fonts.load(f,"大港行程0123456789:")))}catch(e){}
+  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),F='"Noto Sans TC",sans-serif',N=`"Archivo Narrow",${F}`;
+  x.fillStyle="#0c1420";x.fillRect(0,0,W,H);
+  x.save();x.translate(W-300,0);x.transform(1,0,-.25,1,0,0);PAL.forEach((col,i)=>{x.fillStyle=col;x.fillRect(i*30,0,30,170)});x.restore();
+  x.fillStyle="#ffd400";x.font=`700 40px ${F}`;x.fillText("2027 大港開唱・3/20–21 高雄駁二",70,250);
+  x.fillStyle="#fff";x.font=`900 112px ${F}`;x.fillText("我的趕場行程",70,385);
+  const rows=days.reduce((n,[,P])=>n+P.length,0),avail=H-250-450-days.length*90,rh=Math.max(48,Math.min(96,avail/rows));
+  let Y=450;
+  for(const [d,P] of days){x.fillStyle="#fff";x.font=`900 56px ${F}`;x.fillText(DAY27[d],70,Y+60);Y+=90;
+    for(const r of P){const s=r.s,col=ST[SI[s.st]][1],bad=r.to-r.from<=0||r.from>s.a||(r.walk&&r.to<s.b),fs=Math.round(rh*.42);
+      x.fillStyle="#9aa6b4";x.font=`700 ${fs}px ${N}`;x.fillText(`${hm(s.a)}–${hm(s.b)}`,70,Y+rh*.62);
+      const sx=70+x.measureText("00:00–00:00").width+20;
+      x.font=`700 ${Math.round(fs*.85)}px ${F}`;const stw=x.measureText(s.st).width+24;x.fillStyle=col;rr(x,sx,Y+rh*.18,stw,rh*.6,rh*.3);x.fill();x.fillStyle=fgOn(col);x.fillText(s.st,sx+12,Y+rh*.6);
+      const nx=sx+stw+18;x.fillStyle="#fff";x.font=`900 ${fs}px ${F}`;let nm=s.n;const mxw=W-70-nx-(bad?120:0);while(x.measureText(nm).width>mxw&&nm.length>2)nm=nm.slice(0,-2)+"…";x.fillText(nm,nx,Y+rh*.62);
+      if(bad){x.fillStyle="#ff3b30";x.font=`900 ${Math.round(fs*.8)}px ${F}`;x.fillText(r.to-r.from<=0?"撞場":"趕",W-70-x.measureText(r.to-r.from<=0?"撞場":"趕").width,Y+rh*.62)}
+      Y+=rh}}
+  x.fillStyle="#fff";x.font=`900 48px ${F}`;x.fillText("現場見！",70,H-140);
+  x.fillStyle="#9aa6b4";x.font=`700 34px ${F}`;x.fillText("用大港趕場機試聽・排行程・揪團",70,H-88);
+  x.font=`700 34px ${N}`;x.fillText("mega-a9c1c.web.app",70,H-44);
+  const blob=await new Promise(r=>c.toBlob(r,"image/png"));
+  if(!blob){toast("圖片產生失敗");return}
+  if(SH)URL.revokeObjectURL(SH.url);
+  SH={url:URL.createObjectURL(blob),file:new File([blob],"我的大港行程.png",{type:"image/png"}),t:"我的趕場行程"};
   openId="__share";renderPanel();
 }
 function renderShare(el){

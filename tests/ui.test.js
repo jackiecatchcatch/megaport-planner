@@ -125,6 +125,14 @@ await p.click('#blwant').catch(()=>{});await W(400);
 const rv=await p.evaluate(()=>JSON.parse(localStorage.mp26seen||'[]'));ok(rv.length===1&&+rv[0].slice(3)>40,'盲聽先放新團 '+rv);
 ok(p.errs.length===0,'新公布提醒沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
 
+// ---------- P2-13：盲聽剩餘數不含正在聽的、人數說明
+p=await page({});await p.click('#goblind');await W(600);
+ok((await p.$eval('#bhead',e=>e.textContent)).includes(`還有 ${D.blind-1} 團沒聽`),`盲聽第 1 團時顯示還有 ${D.blind-1} 團`);
+await p.click('#blback');await W(300);await p.click('#sort27s [data-s="crowd"]');await W(200);
+ok((await p.$eval('.sortnote',e=>e.textContent)).includes('每人每團算一次'),'擁擠排序說明人數怎麼算');
+await p.evaluate(()=>window.MP.setCounts({'27-1':3}));await W(200);ok(/\d\d:\d\d 更新/.test(await p.$eval('#cntat',e=>e.textContent)),'顯示人數更新時間');
+await p.close();
+
 // ---------- 我的大港回顧（P1-5）
 p=await page({ls:{mp26favs:['27-1'],mp26bstat:{h:['27-1','27-2','27-5'],w:['27-1']}}});
 await p.click('#mine27');await W(300);await p.click('#mkrecap');await W(2500);
@@ -170,6 +178,8 @@ await p.close();
  await q.click('[data-d="2027"]');await W(300);await q.click('#mine27');await W(300);
  ok(await q.evaluate(()=>document.querySelector('#pan .mname[data-mopen="27-1"] small').textContent.includes('3/20 六 12:30')&&!!document.querySelector('#pan [data-goplan="27-0320"]')),'想看清單顯示演出時間和「我的行程」按鈕');
  await q.click('#pan [data-mopen="27-1"]');await W(300);ok((await q.$eval('#pan .cv-t',e=>e.textContent)).includes('南霸天'),'抽屜顯示演出時間和舞台');
+ await q.click('#pclose');await W(400);await q.click('[data-d="27-0320"]');await W(300);await q.click('#views [data-v="plan"]');await W(300);await q.evaluate(()=>document.querySelector('#mkplanimg').click());await W(2500);
+ ok(await q.evaluate(()=>document.querySelector('#pan h2')?.textContent.includes('我的趕場行程')&&document.querySelector('#pan img.story')?.naturalWidth===1080),'產生行程圖');
  ok(q.errs.length===0,'時間表沒有 JS 錯誤 '+q.errs.join('|'));await q.close()}
 {const q=await b.newPage();q.warns=[];q.on('console',m=>/^warn/.test(m.type())&&q.warns.push(m.text()));
  const bad='"27-0320":`南霸天|12:30|13:10|27-1\n不存在|13:00|13:40|27-2\n海龍王|14:00|13:00|27-3\n海龍王|15:00|15:40|27-999\n南霸天|12:50|13:30|27-4\n女神龍|16:00|16:40|27-1`';

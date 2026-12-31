@@ -45,3 +45,10 @@ cd tests && npm run ui
 ## 看「資料有誤」回報
 
 使用者在抽屜按「資料有誤？」送出的回報存在 Firestore 的 `reports` 集合，前端讀不到。到 Firebase 主控台 → Firestore Database → `reports` 查看，每筆有 `k`（團的編號）、`t`（`name` 團名、`tag` 國別、`sp` 試聽、`other` 其他）、`m`（說明）、`at`（時間）。處理完可以在主控台刪掉。
+
+## 每次發布前檢查（2028-vision P2-15）
+
+- `cd tests && npm run ui` 全過；改了 `firestore.rules` 再跑 `npm run rules` 和 `npm run e2e`。
+- 手機實機（約 390px 寬）打開一次：頂部分頁不擠、卡片人數沒被「想看」鈕蓋住、抽屜能開能關。
+- 抽屜關閉後不能被 tab 到（測試已涵蓋：關閉時 inert＋清空）。
+- 部署後確認線上和 main 一致。
