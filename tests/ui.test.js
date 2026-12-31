@@ -159,6 +159,23 @@ await p.close();
 p=await page({});await p.goto(U+'?c#vs=x~!!!');await W(600);ok(await p.evaluate(()=>!document.querySelector('#pan .mine')),'壞掉的比對連結不會出錯');
 ok(p.errs.length===0,'比對沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
 
+// ---------- 許願池（P1-8）
+p=await page({});await p.click('#wish27');await W(300);
+const wsub=async v=>{await p.evaluate(()=>{document.querySelector('#wishin').value=''});await p.type('#wishin',v);await p.evaluate(()=>document.querySelector('#wishf').requestSubmit());await W(300)};
+await wsub('落日飛車');ok(await p.evaluate(()=>JSON.parse(localStorage.mp26wish).length===1&&document.querySelector('#pan .mlist').textContent.includes('落日飛車')),'許願後出現在清單');
+await wsub(' 落日 飛車 ');ok(await p.evaluate(()=>JSON.parse(localStorage.mp26wish).length===1),'同一團（空白不同）不能重複許');
+await wsub('the hu');ok(await p.evaluate(()=>JSON.parse(localStorage.mp26wish).length===1&&document.querySelector('#pan .cv-n')?.textContent.includes('The HU')),'已公布的團：不收、直接打開卡片');
+await p.click('#pclose');await W(400);await p.click('#wish27');await W(300);await wsub('banana');ok(await p.evaluate(()=>JSON.parse(localStorage.mp26wish).length===2),'banana 不會被當成已公布的 ana');
+await wsub('洪榮宏');ok(await p.evaluate(()=>JSON.parse(localStorage.mp26wish).length===2),'已公布的嘉賓名也認得');
+await p.close();
+p=await page({ls:{mp26wish:[{n:'suming',k:'suming',t:1},{n:'草東沒有派對',k:'草東沒有派對',t:2}]}});
+ok(await p.evaluate(()=>document.querySelector('.since.wish')?.textContent.includes('Suming 舒米恩')),'公布的團對到願望：提示許願成真');
+await p.click('#wishok');await W(300);ok(await p.evaluate(()=>!document.querySelector('.since.wish')&&JSON.parse(localStorage.mp26wish)[0].seen===1),'知道了之後不再提示');
+await p.click('#wish27');await W(300);ok(await p.evaluate(()=>document.querySelector('#pan [data-mopen="27-40"]')?.textContent.includes('來了')&&document.querySelector('#pan .mlist').textContent.includes('等公布')),'許願池標出成真和等公布');
+await p.click('#pan [data-mopen="27-40"]');await W(300);ok((await p.$eval('#pback',e=>e.textContent)).includes('許願池'),'從許願池看卡片，返回回許願池');
+await p.click('#pback');await W(300);await p.click('#pan [data-wdel="草東沒有派對"]');await W(200);ok(await p.evaluate(()=>JSON.parse(localStorage.mp26wish).length===1),'可以移除願望');
+ok(p.errs.length===0,'許願池沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
+
 // ---------- 2027 時間表（還沒公布時藏起來；?demo27 用假資料演練；錯的行會被抓出來）
 p=await page({});
 ok(await p.evaluate(()=>getComputedStyle(document.querySelector('[data-d="27-0320"]')).display==='none'),'時間表還沒公布：3/20、3/21 分頁藏起來');

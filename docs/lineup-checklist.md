@@ -46,6 +46,10 @@ cd tests && npm run ui
 
 使用者在抽屜按「資料有誤？」送出的回報存在 Firestore 的 `reports` 集合，前端讀不到。到 Firebase 主控台 → Firestore Database → `reports` 查看，每筆有 `k`（團的編號）、`t`（`name` 團名、`tag` 國別、`sp` 試聽、`other` 其他）、`m`（說明）、`at`（時間）。處理完可以在主控台刪掉。
 
+## 看「許願池」
+
+使用者的願望存在 Firestore 的 `wishes` 集合（前端讀不到）。到 Firebase 主控台 → Firestore Database → `wishes` 查看：文件編號是「匿名帳號編號_正規化團名」，`n` 是使用者寫的團名、`at` 是時間。同一團會有很多筆（每人一筆），數筆數就知道多少人許願。公布新一波時，使用者手機上會自動比對並提示「許願成真」，不用另外處理。
+
 ## 每次發布前檢查（2028-vision P2-15）
 
 - `cd tests && npm run ui` 全過；改了 `firestore.rules` 再跑 `npm run rules` 和 `npm run e2e`。

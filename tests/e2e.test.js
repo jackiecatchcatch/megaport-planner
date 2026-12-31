@@ -54,6 +54,14 @@ ok(reps&&reps[0].k==='27-12'&&reps[0].t==='sp'&&reps[0].m==='這不是同一團'
 ok(await until(()=>a.evaluate(()=>!!document.querySelector('#repok'))),'送出後顯示已收到');
 await a.click('#pclose');
 
+// ---------- 許願池
+await a.evaluate(()=>document.querySelector('#wish27').click());await W(300);
+for(const v of ['落日飛車','草東沒有派對']){await a.evaluate(()=>{document.querySelector('#wishin').value=''});await a.type('#wishin',v);await a.evaluate(()=>document.querySelector('#wishf').requestSubmit());await W(800)}
+const ws=await until(()=>admin(async d=>(await getDocs(collection(d,'wishes'))).docs.map(x=>({id:x.id,...x.data()}))).then(r=>r.length===2?r:null),10000);
+ok(ws&&ws.every(w=>w.at&&w.id.endsWith('_'+w.n)),'願望寫進 wishes（文件編號含匿名帳號）');
+const wu=await admin(async d=>(await getDocs(collection(d,'wu'))).docs.map(x=>x.data().n));ok(wu.length===1&&wu[0]===2,'每人計數 2');
+await a.evaluate(()=>document.querySelector('#pclose').click());await W(300);
+
 // ---------- 揪團
 await a.evaluate(()=>document.querySelector('#grptab').click());await W(300);
 await a.type('#gname','阿明');await a.click('#gnew');

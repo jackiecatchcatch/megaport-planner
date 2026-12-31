@@ -75,6 +75,22 @@ await t('回報不能夾帶其他欄位',()=>assertFails(addDoc(collection(A,'re
 await t('回報時間不能自己填',()=>assertFails(addDoc(collection(A,'reports'),{...R,at:new Date(0)})));
 await t('只能回報 2027 卡司',()=>assertFails(addDoc(collection(A,'reports'),{...R,k:'0321-3-1530',at:serverTimestamp()})));
 
+// ---------- 許願池
+const wish=(db,uid,key,n,cnt)=>{const b=writeBatch(db);b.set(doc(db,'wishes',uid+'_'+key),{n,at:serverTimestamp()});b.set(doc(db,'wu',uid),{n:cnt});return b.commit()};
+await t('登入後可以許願',()=>assertSucceeds(wish(A,'alice','落日飛車','落日飛車',1)));
+await t('同一團不能重複許願',()=>assertFails(wish(A,'alice','落日飛車','落日飛車',2)));
+await t('許願要同時更新個人計數',()=>assertFails(setDoc(doc(A,'wishes','alice_草東'),{n:'草東',at:serverTimestamp()})));
+await t('計數不能跳號',()=>assertFails(wish(A,'alice','草東','草東',5)));
+await t('不能用別人的編號許願',()=>assertFails(wish(A,'bob','草東','草東',1)));
+await t('未登入不能許願',()=>assertFails(setDoc(doc(N,'wishes','x_草東'),{n:'草東',at:serverTimestamp()})));
+await t('團名最多 40 字',()=>assertFails(wish(A,'alice','長','字'.repeat(41),2)));
+await t('不能夾帶其他欄位',async()=>{const b=writeBatch(A);b.set(doc(A,'wishes','alice_草東'),{n:'草東',at:serverTimestamp(),x:1});b.set(doc(A,'wu','alice'),{n:2});await assertFails(b.commit())});
+await t('許願讀不到',()=>assertFails(getDocs(collection(A,'wishes'))));
+await t('讀得到自己的計數',()=>assertSucceeds(getDoc(doc(A,'wu','alice'))));
+await t('讀不到別人的計數',()=>assertFails(getDoc(doc(B,'wu','alice'))));
+await t('許願不能刪',()=>assertFails(deleteDoc(doc(A,'wishes','alice_落日飛車'))));
+await t('每人最多 20 個',async()=>{for(let i=2;i<=20;i++)await wish(A,'alice','團'+i,'團'+i,i);await assertFails(wish(A,'alice','團21','團21',21))});
+
 await env.cleanup();stop();
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});

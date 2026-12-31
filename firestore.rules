@@ -49,6 +49,28 @@ service cloud.firestore {
                     && request.resource.data.m is string && request.resource.data.m.size() <= 200
                     && request.resource.data.at == request.time;
     }
+    // 許願池：使用者希望來大港的團名（尚未公布的）。只能新增、前端讀不到，維護者到主控台看。
+    // 文件編號 = {uid}_{正規化團名}：每人每團只算一次；wu/{uid}.n 記每人許了幾個，最多 20 個。
+    match /wishes/{wid} {
+      allow read, update, delete: if false;
+      allow create: if request.auth != null
+                    && wid.matches(request.auth.uid + '_.{1,60}')
+                    && request.resource.data.keys().hasOnly(['n', 'at'])
+                    && request.resource.data.n is string
+                    && request.resource.data.n.size() >= 1 && request.resource.data.n.size() <= 40
+                    && request.resource.data.at == request.time
+                    && wishCountAfter() == wishCountBefore() + 1
+                    && wishCountAfter() <= 20;
+    }
+    match /wu/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, delete: if false;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                            && request.resource.data.keys().hasOnly(['n'])
+                            && request.resource.data.n is int
+                            && request.resource.data.n == wishCountBefore() + 1
+                            && request.resource.data.n <= 20;
+    }
     // 存檔碼：知道代碼的人才讀得到（不能列出全部）。
     match /saves/{code} {
       allow get: if validCode(code);
@@ -85,6 +107,9 @@ service cloud.firestore {
           && d.pace is number && d.ck is int && d.ck >= -1 && d.ck <= 10
           && d.ckt is int && d.t is int;
     }
+    function wuPath() { return /databases/$(database)/documents/wu/$(request.auth.uid); }
+    function wishCountBefore() { return exists(wuPath()) ? get(wuPath()).data.n : 0; }
+    function wishCountAfter() { return getAfter(wuPath()).data.n; }
     function validKey(k) { return k is string && k.matches('^(03(21|22)-[0-9]{1,2}-[0-9]{4}|27-[0-9]{1,2})$'); }
     function discKey(k) { return k is string && k.matches('^(op|bs|bw)-27-[0-9]{1,2}$'); }
     function validCode(c) { return c.matches('^[2-9A-HJKMNP-Z]{6}([2-9A-HJKMNP-Z]{2})?$'); }
