@@ -206,6 +206,8 @@ body.gp #views,body.gp .opts,body.gp #note{display:none}
 @media(min-width:900px){.drow{grid-template-columns:minmax(0,1fr) minmax(260px,32%)}.drow .rand{padding:12px 14px}.drow .disc27 .btn{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}}
 .flt27{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 max(4vw,14px) 4px}.flt27 input{flex:1 1 220px;min-width:0;font:16px "Noto Sans TC",sans-serif;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink)}.flt27 input:focus{border-color:var(--ink)}.fch{display:flex;flex-wrap:wrap;gap:6px}.fch button{min-height:38px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:none;color:var(--ink);font:700 14px "Noto Sans TC",sans-serif;cursor:pointer}.fch button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.fch small{font-weight:500;opacity:.7;margin-left:3px}
 .spw{position:relative;margin:0 0 10px;border-radius:12px;background:var(--cell);overflow:hidden}.spw::before{content:"Spotify 載入中…";position:absolute;left:16px;top:16px;font-size:14px;color:var(--mute)}.spw.slow::before{content:"Spotify 載入比較久，也可以用下面的按鈕直接開 Spotify。";right:16px}.spw iframe{position:relative;display:block;margin:0}
+.mine h2{margin:0 0 4px}.mine h2 b{color:var(--hot)}.mlist{list-style:none;margin:10px 0 14px;padding:0;border-top:1px solid var(--line)}.mrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.mdot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c)}.mname{flex:1;min-width:0;text-align:left;font:700 16px "Noto Sans TC",sans-serif;min-height:44px;border:0;background:none;color:var(--ink);cursor:pointer;padding:0;overflow-wrap:anywhere}.mname small{display:block;font-weight:500;font-size:13px;color:var(--mute)}.mrow .tag{flex:none;display:inline-block;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px;background:var(--hot);color:#fff}.mx{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;color:var(--ink);font-size:20px;cursor:pointer}.mx:hover{border-color:var(--hot);color:var(--hot)}.mine .seg button{font-size:14px;min-height:38px;padding:0 12px}.pback{margin:0 0 10px}
+#mine27 b{margin-left:4px}
 .yr{display:inline-block;vertical-align:middle;margin-left:10px;font-size:15px;font-weight:900;background:var(--hot);color:#fff;padding:2px 10px;border-radius:999px;letter-spacing:0}
 .rand{margin:14px max(4vw,14px) 0;padding:12px 14px;border-radius:12px;border:2px solid var(--c);display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .rtxt{display:flex;flex-direction:column;min-width:0}.rtxt b{font-size:22px;line-height:1.2;overflow-wrap:anywhere}.rsub{font-size:14px;color:var(--mute)}
@@ -541,7 +543,7 @@ function renderLineup(){
   if(!rpick)rpick=pickRandom();
   $("#main").innerHTML=`<section class="hero27"><div class="h27"><h2>2027 大港開唱</h2><div class="cd">${days>0?`<span class="t">${days}</span>天後開唱`:"開唱中"}</div></div><p class="t big">3/20 六 – 3/21 日・高雄駁二</p><p>已公布 <b>${L27.length}</b> 組，時間表還沒出。先點卡片試聽，喜歡就按「想看」；時間表公布後，想看的團會直接排進你的趕場行程。</p></section><i class="stripe" aria-hidden="true"></i>
   <div class="drow">${randBlock()}<div class="disc27"><button class="btn primary big" id="goblind"><span>${HP} 盲聽挖寶</span><small>不看團名只聽歌，聽完才揭曉</small></button></div></div>
-  <div class="tools27"><span class="seg" id="sort27s" aria-label="排序">${[["disc","發現順序"],["ann","公布順序"],["crowd","擁擠人數"]].map(([k,t])=>`<button data-s="${k}" aria-pressed="${S.s27===k}">${t}</button>`).join("")}</span><button class="btn" id="mkstory">產生我的想看清單圖</button></div>
+  <div class="tools27"><span class="seg" id="sort27s" aria-label="排序">${[["disc","發現順序"],["ann","公布順序"],["crowd","擁擠人數"]].map(([k,t])=>`<button data-s="${k}" aria-pressed="${S.s27===k}">${t}</button>`).join("")}</span><button class="btn" id="mine27">♥ 我的想看<b>${L27.filter(a=>favs.has(a.id)).length}</b></button></div>
   <p class="mute sortnote">${S.s27==="disc"?"發現順序：最新公布的團排前面，其他團每天換一次順序。":S.s27==="ann"?"照官方公布的先後排。":PPL+" = 擁擠的人數，越多越擠。排序在你切換時更新。"}</p>
   <div class="flt27"><input id="q27" type="search" value="${esc(F27.q)}" placeholder="搜尋團名或嘉賓" aria-label="搜尋卡司" autocomplete="off" enterkeyhint="search"><span class="fch" id="fch27" role="group" aria-label="篩選">${fch27()}</span></div>
   <p class="mute sortnote" id="n27" aria-live="polite">${n27Txt()}</p>
@@ -630,9 +632,10 @@ function renderPanel(){
   if(openId==="__save"){renderSave(el);return}
   if(openId==="__share"){if(SH)renderShare(el);return}
   if(openId==="__priv"){renderPriv(el);return}
+  if(openId==="__mine"){renderMine(el);return}
   const s=BYID[openId],y=s.day==="2027",c=y?c27(s):ST[SI[s.st]][1],on=favs.has(s.id),ids=y?s.sp:(SPOT[s.n]||[]);
   const q=s.n.replace(/\s*\[[A-Z]+\]/,"").split(/ ft\. | × | & | \+ /)[0];
-  el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>
+  el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>${panBack?`<button class="btn pback" id="pback">← 我的想看</button>`:""}
   <div class="cover" style="--c:${c};--fg:${fgOn(c)}"><i class="disc"></i><div class="sleeve"><span class="cv-st">${y?"2027 已公布":esc(s.st)}</span><span class="cv-n">${esc(s.n)}${y&&subOf(s)?`<small>${esc(subOf(s))}</small>`:""}</span><span class="cv-t t">${y?"3/20–21・時間表未公布":`${s.day.slice(0,2)}/${s.day.slice(2)} ${hm(s.a)}–${hm(s.b)}`}</span></div></div>
   <div class="prow"><button class="btn fav${on?" on":""}" id="pfav">${on?(y?"♥ 想看":"♥ 已在行程裡"):(y?"♡ 想看":"♡ 加入行程")}</button><span class="mute" id="pcnt"${cst==="off"?' title="目前連不到人數資料"':""}>${PPL} 擁擠人數 ${cntTxt(s.id)}</span></div>
   ${ids.length?ids.map((a,i)=>`<div class="spw" style="height:${i?152:352}px"><iframe class="spf" src="https://open.spotify.com/embed/artist/${encodeURIComponent(a)}?utm_source=generator" height="${i?152:352}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify 試聽"></iframe></div>`).join(""):`<p class="mute">Spotify 上找不到這場。DJ、講座和特別企劃常常沒有上架。</p>`}
@@ -641,7 +644,24 @@ function renderPanel(){
   ${y?repBox(s.id):""}`;
   el.classList.add("v");
   el.querySelectorAll(".spw").forEach(w=>{const f=w.querySelector("iframe"),h=setTimeout(()=>w.classList.add("slow"),10000);f.addEventListener("load",()=>{clearTimeout(h);w.classList.remove("slow")},{once:true})});
-  $("#pfav").onclick=()=>toggleFav(s.id);$("#pclose").onclick=closePanel;if(y)bindRep(s.id);
+  $("#pfav").onclick=()=>toggleFav(s.id);$("#pclose").onclick=closePanel;if(panBack)$("#pback").onclick=openMine;if(y)bindRep(s.id);
+}
+/* ---------- 我的想看：看、刪、分享 ---------- */
+let panBack=false;
+function openMine(){panBack=false;openId="__mine";renderPanel()}
+function renderMine(el){
+  const mo=S.mo==="ann"?"ann":"add",M=Object.fromEntries(L27.map(a=>[a.id,a]));
+  const list=mo==="ann"?L27.filter(a=>favs.has(a.id)):[...favs].filter(id=>M[id]).reverse().map(id=>M[id]);
+  el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>
+  <div class="mine"><h2 class="svh">我的想看 <b>${list.length}</b> 團</h2>
+  ${list.length?`<span class="seg" id="mord" aria-label="排序"><button data-mo="add" aria-pressed="${mo==="add"}">最近加入</button><button data-mo="ann" aria-pressed="${mo==="ann"}">公布順序</button></span>
+  <ul class="mlist">${list.map(a=>{const sub=subOf(a);return `<li class="mrow" style="--c:${c27(a)}"><i class="mdot" aria-hidden="true"></i><button class="mname" data-mopen="${esc(a.id)}">${esc(a.n)}${sub||a.tag?`<small>${esc([a.tag,sub].filter(Boolean).join(" · "))}</small>`:""}</button>${isNew(a)?'<span class="tag new">NEW</span>':""}<button class="mx" data-munfav="${esc(a.id)}" aria-label="取消想看 ${esc(a.n)}">×</button></li>`}).join("")}</ul>
+  <button class="btn primary" id="mkstory">產生想看清單圖，分享到 IG</button>
+  <p class="mute" style="font-size:13px">點團名可以試聽。時間表公布後，這份清單會直接變成你的趕場行程，撞場的會標出來。</p>`
+  :`<p class="mute">還沒有想看的團。在卡片上按「♡ 想看」，或去盲聽挖寶，喜歡的團都會收在這裡。</p><button class="btn primary" id="mgo">去盲聽挖寶</button>`}
+  </div>`;
+  el.classList.add("v");$("#pclose").onclick=closePanel;
+  const g=$("#mgo");if(g)g.onclick=()=>{closePanel();S.view="blind";BL.cur=null;renderBlind();render();scrollTo(0,0)};
 }
 /* ---------- 隱私與資料 ---------- */
 function renderPriv(el){
@@ -688,8 +708,8 @@ function bindRep(id){
     send.disabled=true;send.textContent="送出中…";
     try{await MP.remote.report(id,t,m);repDone.add(id);ls.set("mp26rep",[...repDone]);toast("收到了，謝謝回報");if(openId===id)renderPanel()}
     catch(e){toast("送出失敗，稍後再試");send.disabled=false;send.textContent="送出"}}}
-function openPanel(id){if(!BYID[id])return;openId=id;if(id.startsWith("27-")&&!opened.has(id)){opened.add(id);discBump("op-"+id)}renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));document.querySelector(`.b[data-id="${CSS.escape(id)}"],.card[data-id="${CSS.escape(id)}"]`)?.classList.add("sel")}
-function closePanel(){openId=null;renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"))}
+function openPanel(id,back){if(!BYID[id])return;panBack=!!back;openId=id;if(id.startsWith("27-")&&!opened.has(id)){opened.add(id);discBump("op-"+id)}renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));document.querySelector(`.b[data-id="${CSS.escape(id)}"],.card[data-id="${CSS.escape(id)}"]`)?.classList.add("sel")}
+function closePanel(){openId=null;panBack=false;renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"))}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openId)closePanel()});
 /* ---------- 存檔：存檔碼 + Google 登入 ---------- */
 const AB="23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -1042,8 +1062,12 @@ document.addEventListener("click",e=>{
   const so=e.target.closest("#sort27s [data-s]");if(so){S.s27=so.dataset.s;cOrd=null;render();return}
   const fb=e.target.closest("#fch27 [data-f]");if(fb){const k=fb.dataset.f;if(k==="nw")F27.nw=!F27.nw;else if(k==="mine")F27.mine=!F27.mine;else{const t=k.slice(4);F27.tag=F27.tag===t?"":t}refresh27();return}
   if(e.target.closest("#f27clr")){F27={q:"",tag:"",nw:false,mine:false};const q=$("#q27");if(q)q.value="";refresh27();return}
+  const mo=e.target.closest("#mord [data-mo]");if(mo){S.mo=mo.dataset.mo;ls.set("mp26set",S);renderPanel();return}
+  const mp=e.target.closest("[data-mopen]");if(mp){openPanel(mp.dataset.mopen,true);return}
+  const mu=e.target.closest("[data-munfav]");if(mu){setFav(mu.dataset.munfav,false);render();$("#pan .mx,#pan #mgo")?.focus();return}
   const id=e.target.closest("button")?.id;
-  if(id==="mkstory")makeStory();
+  if(id==="mine27")openMine();
+  else if(id==="mkstory")makeStory();
   else if(id==="goblind"){S.view="blind";BL.cur=null;renderBlind();render();scrollTo(0,0)}
   else if(id==="reroll"){rpick=pickRandom();render()}
 });

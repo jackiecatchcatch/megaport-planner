@@ -22,7 +22,7 @@ let st=await p.evaluate(()=>({on:document.querySelector('.card[data-id="27-12"]'
 ok(st.on&&!st.pan&&st.favs.includes('27-12'),'P0-3 卡片 ♡ 直接想看、不開抽屜');
 await p.click('.card[data-id="27-12"] .cov');await W(400);ok(await p.evaluate(()=>document.querySelector('#pan').classList.contains('v')),'P0-3 點卡片其他地方開抽屜');
 await p.click('#pclose');await W(800);await p.click('.card[data-id="27-12"] .cheart');await W(300);
-await p.click('#mkstory');await W(200);ok((await p.$eval('#toast',e=>e.textContent)).includes('卡片上'),'P0-3 清單圖提示和入口一致');
+await p.click('#mine27');await W(300);ok(await p.evaluate(()=>document.querySelector('#pan .mine').innerText.includes('在卡片上按「♡ 想看」')),'P0-3 沒有想看時，清單提示和入口一致');await p.click('#pclose');await W(500);
 // ---------- P0-1（覓食關閉時只檢查分頁藏好）
 if(!D.food){ok(await p.evaluate(()=>getComputedStyle(document.querySelector('[data-d="food"]')).display==='none'&&!document.querySelector('.foot').innerText.includes('覓食')),'覓食分頁和頁尾說明已隱藏')}else{
 await p.click('[data-d="food"]');await W(200);await p.click('.pick [data-yum="香茗茶行1946"]');await W(200);
@@ -95,6 +95,21 @@ const fc=await p.evaluate(()=>[...document.querySelectorAll('.fchips .fi')].map(
 ok(fc.some(t=>t.includes('咖啡')||t.includes('珈琲')||t.includes('珈啡'))&&fc.some(t=>/coffee/i.test(t)),'覓食搜尋 coffee 也找到中文「咖啡」 '+fc.length);
 ok(await p.evaluate(()=>document.querySelector('.fhero .yr')?.textContent.includes('2024')),'覓食標示 2024 名單');}
 ok(p.errs.length===0,'review 修改沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
+
+// ---------- 我的想看清單
+p=await page({ls:{mp26favs:['27-3','27-40','27-1']}});
+ok((await p.$eval('#mine27',e=>e.textContent)).includes('3'),'工具列顯示想看數');
+await p.click('#mine27');await W(300);
+let m=await p.evaluate(()=>({h:document.querySelector('#pan .mine h2').textContent,rows:[...document.querySelectorAll('#pan .mname')].map(e=>e.dataset.mopen),nw:document.querySelectorAll('#pan .mrow .tag.new').length,story:!!document.querySelector('#pan #mkstory')}));
+ok(m.h.includes('3')&&m.rows.join()==='27-1,27-40,27-3','清單：總數 3、最近加入的在最上面 '+m.rows);
+ok(m.nw===1&&m.story,'清單有 NEW 標示和分享清單圖按鈕');
+await p.click('#mord [data-mo="ann"]');await W(200);ok((await p.evaluate(()=>[...document.querySelectorAll('#pan .mname')].map(e=>e.dataset.mopen).join()))==='27-1,27-3,27-40','切換成公布順序');
+await p.click('#pan [data-munfav="27-3"]');await W(300);
+m=await p.evaluate(()=>({h:document.querySelector('#pan .mine h2').textContent,favs:localStorage.mp26favs,btn:document.querySelector('#mine27').textContent,card:document.querySelector('.card[data-id="27-3"]').classList.contains('on')}));
+ok(m.h.includes('2')&&!m.favs.includes('27-3')&&m.btn.includes('2')&&!m.card,'在清單取消：總數、卡片、工具列一起更新');
+await p.click('#pan [data-mopen="27-40"]');await W(400);ok(await p.evaluate(()=>!!document.querySelector('#pan #pback')&&document.querySelector('#pan .cv-n').textContent.includes('Suming')),'點團名開試聽，有「← 我的想看」');
+await p.click('#pback');await W(300);ok(await p.evaluate(()=>!!document.querySelector('#pan .mine')),'可以回到清單');
+ok(p.errs.length===0,'想看清單沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
 
 // ---------- 隱私頁、回報入口
 p=await page({});
