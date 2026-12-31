@@ -12,7 +12,7 @@ const page=async(opt)=>{const p=await b.newPage();await p.setViewport({width:390
 
 // ---------- 資料（從頁面讀，之後新增卡司不用改測試）
 let p=await page({ls:{mp26cc:{}}});
-const D=await p.evaluate(()=>{const L=JSON.parse(document.documentElement.innerHTML.match(/const L27=(\[.*?\]);/)[1]),BT=JSON.parse(document.documentElement.innerHTML.match(/const BT=(\{.*?\});/)[1]),NF=+document.documentElement.innerHTML.match(/const NEW_FROM=(\d+)/)[1];return{n:L.length,names:L.map(a=>a.n),newN:L.filter(a=>+a.id.slice(3)>=NF).length,NF,blind:L.filter(a=>BT[a.id]).length}});
+const D=await p.evaluate(()=>{const L=JSON.parse(document.documentElement.innerHTML.match(/const L27=(\[.*?\]);/)[1]),BT=JSON.parse(document.documentElement.innerHTML.match(/const BT=(\{.*?\});/)[1]),NF=+document.documentElement.innerHTML.match(/const NEW_FROM=(\d+)/)[1],food=/const SHOWFOOD=true/.test(document.documentElement.innerHTML);return{food,n:L.length,names:L.map(a=>a.n),newN:L.filter(a=>+a.id.slice(3)>=NF).length,NF,blind:L.filter(a=>BT[a.id]).length}});
 console.log(`資料：${D.n} 組、最新一波 ${D.newN} 組（NEW_FROM=${D.NF}）、可盲聽 ${D.blind} 組`);
 
 // ---------- P0-2 / P0-3
@@ -23,13 +23,14 @@ ok(st.on&&!st.pan&&st.favs.includes('27-12'),'P0-3 卡片 ♡ 直接想看、不
 await p.click('.card[data-id="27-12"] .cov');await W(400);ok(await p.evaluate(()=>document.querySelector('#pan').classList.contains('v')),'P0-3 點卡片其他地方開抽屜');
 await p.click('#pclose');await W(800);await p.click('.card[data-id="27-12"] .cheart');await W(300);
 await p.click('#mkstory');await W(200);ok((await p.$eval('#toast',e=>e.textContent)).includes('卡片上'),'P0-3 清單圖提示和入口一致');
-// ---------- P0-1
+// ---------- P0-1（覓食關閉時只檢查分頁藏好）
+if(!D.food){ok(await p.evaluate(()=>getComputedStyle(document.querySelector('[data-d="food"]')).display==='none'&&!document.querySelector('.foot').innerText.includes('覓食')),'覓食分頁和頁尾說明已隱藏')}else{
 await p.click('[data-d="food"]');await W(200);await p.click('.pick [data-yum="香茗茶行1946"]');await W(200);
 await p.type('#fq','咖啡');await p.click('#fmine');await W(200);
 let f=await p.evaluate(()=>({q:document.querySelector('#fq').value,chips:[...document.querySelectorAll('.fchips .fi')].map(e=>e.textContent)}));
 ok(f.q===''&&f.chips.some(x=>x.includes('香茗')),'P0-1 點「我想吃」清除搜尋並看到收藏');
 await p.type('#fq','咖啡');await W(200);
-ok(await p.evaluate(()=>(document.querySelector('.empty')?.textContent||'').includes('在想吃清單裡沒有結果')&&!!document.querySelector('#fclr')),'P0-1 想吃模式搜尋無結果有說明和清除鈕');
+ok(await p.evaluate(()=>(document.querySelector('.empty')?.textContent||'').includes('在想吃清單裡沒有結果')&&!!document.querySelector('#fclr')),'P0-1 想吃模式搜尋無結果有說明和清除鈕');}
 ok(p.errs.length===0,'P0 沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
 
 // ---------- 發現
@@ -63,6 +64,38 @@ const served=[1];for(let i=0;i<D.n+3;i++){const nx=await p.$('#blnext');if(!nx)b
 const seen=await p.evaluate(()=>JSON.parse(localStorage.mp26seen));ok(seen.length===D.blind&&new Set(seen).size===seen.length,`盲聽 ${D.blind} 團不重複（${seen.length}）`);
 ok(await p.evaluate(()=>document.body.innerText.includes('聽過一輪了')),'聽完一輪有提示');
 ok(p.errs.length===0,'發現／盲聽沒有 JS 錯誤 '+p.errs.join('|'));
+// ---------- review 2026-12-31：搜尋篩選、人數不跳、抽屜不留內容、洪榮宏兩場、盲聽說明、覓食同義詞
+p=await page({set:{s27:'crowd'},ls:{mp26cc:{'27-9':5,'27-3':3}}});
+const ids=()=>p.evaluate(()=>[...document.querySelectorAll('#cards27 .card')].map(c=>c.dataset.id));
+await p.type('#q27','洪榮宏');await W(200);
+let r=await ids();ok(r.length===2&&r.includes('27-7')&&r.includes('27-38'),'搜尋「洪榮宏」找到個人場和合演（含 ft.）');
+ok(await p.evaluate(()=>document.querySelector('.card[data-id="27-7"] .cf').textContent.includes('另與黃奇斌')&&document.querySelector('.card[data-id="27-38"] .cf').textContent.includes('另有個人場')),'洪榮宏兩張卡都標清楚是不同場');
+ok(await p.evaluate(()=>document.activeElement.id==='q27'),'打字時輸入框不失焦');
+ok((await p.$eval('#n27',e=>e.textContent)).includes('符合 2 組'),'顯示符合幾組');
+await p.type('#q27','zzzz');await W(200);ok(await p.evaluate(()=>!!document.querySelector('#f27clr')),'沒結果時有清除鈕');
+await p.click('#f27clr');await W(200);ok((await ids()).length===D.n,'清除後回到全部');
+await p.click('#fch27 [data-f="nw"]');await W(200);ok((await ids()).length===D.newN,'只看 NEW');
+await p.click('#fch27 [data-f="nw"]');await p.click('#fch27 [data-f="tag:日本"]');await W(200);
+r=await p.evaluate(()=>[...document.querySelectorAll('#cards27 .card .tag:not(.new)')].map(e=>e.textContent));ok(r.length>0&&r.every(t=>t==='日本'),'國家篩選：只剩日本');
+await p.click('#fch27 [data-f="tag:日本"]');await p.click('.card[data-id="27-12"] .cheart');await p.click('#fch27 [data-f="mine"]');await W(200);
+ok((await ids()).join()==='27-12','只看想看');await p.click('#fch27 [data-f="mine"]');await W(200);
+const before=(await ids()).join();
+await p.evaluate(()=>window.MP.setCounts({'27-1':99,'27-2':50}));await W(200);
+ok((await ids()).join()===before,'人數更新後卡片不重排');
+ok((await p.$eval('.card[data-id="27-1"] .cb .t',e=>e.textContent)).includes('99'),'人數更新後數字有變');
+await p.click('#sort27s [data-s="crowd"]');await W(200);ok((await ids())[0]==='27-1','使用者再切一次排序才照新人數排');
+await p.click('.card[data-id="27-1"] .cov');await W(400);ok((await p.$eval('#pcnt',e=>e.textContent)).includes('99'),'抽屜顯示人數');
+await p.click('#pclose');await W(600);
+ok(await p.evaluate(()=>{const e=document.querySelector('#pan');return e.inert&&e.getAttribute('aria-hidden')==='true'&&e.innerHTML===''}),'抽屜關閉後清空內容並 inert');
+await p.click('#goblind');await W(400);
+ok(await p.evaluate(()=>document.querySelector('.blind').innerText.includes('在 Spotify 上找不到歌')),'盲聽說明少的團');
+await p.click('#blback');await W(300);
+if(D.food){await p.click('[data-d="food"]');await W(200);await p.type('#fq','coffee');await W(200);
+const fc=await p.evaluate(()=>[...document.querySelectorAll('.fchips .fi')].map(e=>e.textContent));
+ok(fc.some(t=>t.includes('咖啡')||t.includes('珈琲')||t.includes('珈啡'))&&fc.some(t=>/coffee/i.test(t)),'覓食搜尋 coffee 也找到中文「咖啡」 '+fc.length);
+ok(await p.evaluate(()=>document.querySelector('.fhero .yr')?.textContent.includes('2024')),'覓食標示 2024 名單');}
+ok(p.errs.length===0,'review 修改沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
+
 // ---------- 隱私頁、回報入口
 p=await page({});
 await p.click('#privbtn');await W(400);

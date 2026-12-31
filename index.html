@@ -14,6 +14,7 @@
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0c1420">
+<link rel="preconnect" href="https://open.spotify.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 .t{font-family:"Archivo Narrow","Noto Sans TC",sans-serif;font-weight:700;white-space:nowrap}
 header{background:var(--bar);color:#fff;padding:14px max(4vw,14px) 12px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:end}
 h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:900;letter-spacing:.02em}
-header p{margin:0 0 4px;color:#c9c9c9;font-size:14px;max-width:46em}
+header p{margin:0 0 4px;color:#ececec;font-size:14px;max-width:46em}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(4vw,14px);align-items:center;border-bottom:1px solid var(--line)}
 .seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
 .seg button{border:0;background:none;color:var(--ink);font:700 16px "Noto Sans TC",sans-serif;padding:0 16px;min-height:44px;cursor:pointer}
@@ -167,7 +168,7 @@ body.y27{padding-bottom:0}
   .pan::before{content:"";position:absolute;top:9px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:999px;background:var(--line)}
   .cover{width:min(62%,290px);margin:0 0 14px}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 12px}
-  .card{min-height:136px;padding:12px 12px 32px}.card .cn{font-size:20px}.card .cf{font-size:13px}.card .cb{left:12px;right:12px;font-size:13px}
+  .card{min-height:136px;padding:12px 12px 32px}.card .cn{font-size:20px}.card .cf{font-size:13px}.card .cb{left:12px;right:12px;font-size:13px;gap:10px}.card .cb .lt{display:none}
   .tools27{padding:10px 12px}
   .hero27{padding:18px 12px 12px;gap:10px}.hero27 h2{font-size:32px}.hero27 p{font-size:15px}
   .cd{display:flex;align-items:baseline;gap:6px;padding:6px 14px}.cd .t{display:inline;font-size:36px}
@@ -201,6 +202,11 @@ body.y27{padding-bottom:0}
 body.gp #views,body.gp .opts,body.gp #note{display:none}
 .tags{display:flex;gap:6px;margin-bottom:6px}.card .tags .tag{margin-bottom:0}.tag.new{background:var(--hot)!important;color:#fff}
 .disc27{padding:14px max(4vw,14px) 0}.btn.big{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:60px;padding:8px 18px;font-size:19px}.btn.big small{font-size:13px;font-weight:500;opacity:.85}
+.drow{display:grid;grid-template-columns:1fr;gap:12px;margin:14px max(4vw,14px) 0}.drow .rand,.drow .disc27{margin:0;padding:0}.drow .disc27{display:flex}.drow .disc27 .btn{width:100%}
+@media(min-width:900px){.drow{grid-template-columns:minmax(0,1fr) minmax(260px,32%)}.drow .rand{padding:12px 14px}.drow .disc27 .btn{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}}
+.flt27{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 max(4vw,14px) 4px}.flt27 input{flex:1 1 220px;min-width:0;font:16px "Noto Sans TC",sans-serif;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink)}.flt27 input:focus{border-color:var(--ink)}.fch{display:flex;flex-wrap:wrap;gap:6px}.fch button{min-height:38px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:none;color:var(--ink);font:700 14px "Noto Sans TC",sans-serif;cursor:pointer}.fch button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.fch small{font-weight:500;opacity:.7;margin-left:3px}
+.spw{position:relative;margin:0 0 10px;border-radius:12px;background:var(--cell);overflow:hidden}.spw::before{content:"Spotify 載入中…";position:absolute;left:16px;top:16px;font-size:14px;color:var(--mute)}.spw.slow::before{content:"Spotify 載入比較久，也可以用下面的按鈕直接開 Spotify。";right:16px}.spw iframe{position:relative;display:block;margin:0}
+.yr{display:inline-block;vertical-align:middle;margin-left:10px;font-size:15px;font-weight:900;background:var(--hot);color:#fff;padding:2px 10px;border-radius:999px;letter-spacing:0}
 .rand{margin:14px max(4vw,14px) 0;padding:12px 14px;border-radius:12px;border:2px solid var(--c);display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .rtxt{display:flex;flex-direction:column;min-width:0}.rtxt b{font-size:22px;line-height:1.2;overflow-wrap:anywhere}.rsub{font-size:14px;color:var(--mute)}
 .sortnote{margin:0;padding:0 max(4vw,14px) 10px;font-size:14px}
@@ -238,7 +244,7 @@ body.gp #views,body.gp .opts,body.gp #note{display:none}
 .glist i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 16px "Noto Sans TC",sans-serif;font-style:normal;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .glist b{display:block;font-size:16px}.glist span{font-size:14px;color:var(--mute)}
 @media(max-width:600px){.hbtns{gap:6px}.hbtns .savebtn{padding:3px 8px}.ck{min-height:38px;padding:0 10px;font-size:14px}h1{font-size:22px}}
-body.no26 .y26{display:none!important}
+body.no26 .y26,body.nofood .yfood{display:none!important}
 body.no26.gp .sim{display:none}body.no26.gp{padding-bottom:24px}
 .mtab{margin-bottom:8px;display:flex}.mtab button{flex:1;padding:0 10px;font-size:15px}
 .lmap{height:min(62vh,560px);border-radius:12px;overflow:hidden;border:2px solid var(--line);z-index:0}
@@ -266,7 +272,7 @@ body.gv .foot,body.no26.gp .foot{margin-bottom:0}
   <span class="hbtns"><button class="savebtn warn" id="savebtn" aria-label="存檔"><b>存檔</b><small>換手機也找得回來</small></button></span>
 </header>
 <div class="ctl">
-  <span class="seg" id="days"><button data-d="2027" aria-pressed="true">2027 卡司</button><button data-d="0321" aria-pressed="false" class="y26">2026・3/21</button><button data-d="0322" aria-pressed="false" class="y26">2026・3/22</button><button data-d="food" aria-pressed="false">覓食</button><button data-d="group" aria-pressed="false" id="grptab">揪團</button></span>
+  <span class="seg" id="days"><button data-d="2027" aria-pressed="true">2027 卡司</button><button data-d="0321" aria-pressed="false" class="y26">2026・3/21</button><button data-d="0322" aria-pressed="false" class="y26">2026・3/22</button><button data-d="food" aria-pressed="false" class="yfood">覓食</button><button data-d="group" aria-pressed="false" id="grptab">揪團</button></span>
   <span class="seg" id="views"><button data-v="grid" aria-pressed="true">時間表</button><button data-v="plan" aria-pressed="false">我的行程</button></span>
   <span class="sp"></span>
   <div class="opts">
@@ -276,14 +282,14 @@ body.gv .foot,body.no26.gp .foot{margin-bottom:0}
 </div>
 <div class="note" id="note">2026 年官方時間表（megaportfest.com），先拿來練習。步行時間依官方場地圖的路線估算（南霸天到海龍王最遠，約 25 分）；撞場時到「我的行程」可以選要看完還是先走。</div>
 <main id="main"></main>
-<footer class="foot"><i class="stripe" aria-hidden="true"></i><div><b>大港趕場機</b>是粉絲自製的非官方工具，與大港開唱主辦單位無關。卡司依官方公布整理（更新至 <span id="fdate"></span>），試聽來自 Spotify，覓食資料為 2024 年媒體報導；一切以官方公告為準。<button class="flink" id="privbtn">隱私與資料</button></div></footer>
+<footer class="foot"><i class="stripe" aria-hidden="true"></i><div><b>大港趕場機</b>是粉絲自製的非官方工具，與大港開唱主辦單位無關。卡司依官方公布整理（更新至 <span id="fdate"></span>），試聽來自 Spotify<span class="yfood">，覓食資料為 2024 年媒體報導</span>；一切以官方公告為準。<button class="flink" id="privbtn">隱私與資料</button></div></footer>
 <div class="sim">
   <button class="play" id="play" aria-label="播放模擬">▶</button>
   <input type="range" id="clock" min="750" max="1320" step="5" value="780" aria-label="模擬時間">
   <div class="st" id="st"></div>
 </div>
 <div class="scrim" id="scrim"></div>
-<aside class="pan" id="pan" aria-label="演出介紹"></aside>
+<aside class="pan" id="pan" aria-label="演出介紹" inert aria-hidden="true"></aside>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -422,6 +428,8 @@ let favs=new Set(ls.get("mp26favs",[]).filter(id=>BYID[id]));
 let counts={},live=false,cst="load";
 const cntTxt=id=>cst==="live"?String(cnt(id)):"—";
 const S=Object.assign({day:"2027",view:"grid",pace:1,keep:[],clock:780},ls.get("mp26set",{}));
+const SHOWFOOD=false; /* 覓食先隱藏（2027 攤位公布後改回 true）；程式與資料都保留 */
+if(!SHOWFOOD&&S.view==="food")S.view="grid";
 const SHOW26=false; /* 2026 時間表先隱藏；2027 時間表上線時改回 true 並換成新資料 */
 if(S.view==="blind")S.view="grid";
 if(typeof S.s27!=="string")S.s27=S.sort27?"crowd":"disc";delete S.sort27;
@@ -503,18 +511,43 @@ function renderGrid(){
   <div class="now" id="now"><span class="t"></span></div><div class="me" id="me" hidden></div></div></div>`;
   placeNow();
 }
+// 卡司搜尋／篩選（不存檔，重新整理就清空）
+let F27={q:"",tag:"",nw:false,mine:false},cOrd=null;
+const TAGS27=(()=>{const m={};for(const a of L27)if(a.tag)m[a.tag]=(m[a.tag]||0)+1;return Object.entries(m).sort((x,y)=>y[1]-x[1])})();
+// 排序只在使用者切換時重算：人數載入或即時更新不會讓卡片在眼前跳動
+function sorted27(){
+  if(!dOrd)dOrd=discoveryOrder(cst==="live"?counts:ls.get("mp26cc",{}));
+  if(S.s27==="crowd"){if(!cOrd){const c=cst==="live"?counts:ls.get("mp26cc",{});cOrd=[...L27].sort((a,b)=>(c[b.id]||0)-(c[a.id]||0))}return cOrd}
+  return S.s27==="disc"?dOrd:L27}
+const norm27=t=>String(t).toLowerCase().replace(/\s+/g,"");
+function filter27(list){const q=norm27(F27.q);
+  return list.filter(a=>(!q||norm27(a.n+" "+(a.ft||"")).includes(q))&&(!F27.tag||a.tag===F27.tag)&&(!F27.nw||isNew(a))&&(!F27.mine||favs.has(a.id)))}
+const filtered27=()=>F27.q.trim()||F27.tag||F27.nw||F27.mine;
+function card27(a,mx){const k=cnt(a.id),on=favs.has(a.id),sub=subOf(a);
+  return `<div class="card${on?" on":""}${openId===a.id?" sel":""}${fgOn(c27(a))==="#fff"?" dk":""}" data-id="${esc(a.id)}" style="--c:${c27(a)};--fg:${fgOn(c27(a))}"><button class="cov" data-open="${esc(a.id)}"><span class="tags">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}${isNew(a)?'<span class="tag new">NEW</span>':""}</span><span class="cn">${esc(a.n)}</span>${sub?`<span class="cf">${esc(sub)}</span>`:""}<span class="cb"><span>▶<span class="lt"> 試聽</span></span><span class="t"${cst==="off"?' title="目前連不到人數資料"':""}>${PPL} ${cntTxt(a.id)}</span></span></button><button class="cheart${on?" on":""}" data-fav="${esc(a.id)}" aria-pressed="${on}" aria-label="${on?"取消想看":"想看"} ${esc(a.n)}">${on?"♥ 想看":"♡ 想看"}</button>${cst==="live"?`<i style="width:${k/mx*100}%"></i>`:""}</div>`}
+function cards27Html(){const list=filter27(sorted27()),mx=Math.max(1,...L27.map(a=>cnt(a.id)));
+  return list.length?list.map(a=>card27(a,mx)).join(""):`<div class="empty" style="grid-column:1/-1">找不到符合的團。<button class="btn" id="f27clr">清除搜尋和篩選</button></div>`}
+function fch27(){return [["nw","NEW",F27.nw],["mine","♥ 只看想看",F27.mine],...TAGS27.map(([t,n])=>["tag:"+t,esc(t)+`<small>${n}</small>`,F27.tag===t])].map(([k,t,on])=>`<button data-f="${esc(k)}" aria-pressed="${!!on}">${t}</button>`).join("")}
+function n27Txt(){const n=filter27(L27).length;return filtered27()?`符合 ${n} 組（共 ${L27.length} 組）`:""}
+// 只換卡片區，不重畫整頁（打字時輸入框不會失焦）
+function refresh27(){const g=$("#cards27");if(!g)return render();g.innerHTML=cards27Html();$("#fch27").innerHTML=fch27();$("#n27").textContent=n27Txt()}
+// 人數更新時只改數字和橫條，不重排
+function paintCounts(){const g=$("#cards27");if(!g)return false;const mx=Math.max(1,...L27.map(a=>cnt(a.id)));
+  g.querySelectorAll(".card").forEach(c=>{const id=c.dataset.id,t=c.querySelector(".cb .t");if(t){t.innerHTML=PPL+" "+cntTxt(id);t.removeAttribute("title")}
+    let i=c.querySelector(":scope>i");if(!i){i=document.createElement("i");c.appendChild(i)}i.style.width=cnt(id)/mx*100+"%"});
+  const pc=$("#pcnt");if(pc&&openId)pc.innerHTML=PPL+" 擁擠人數 "+cntTxt(openId);return true}
 function renderLineup(){
-  const mx=Math.max(1,...L27.map(a=>cnt(a.id))),fest=new Date(2027,2,20),now=new Date(),days=Math.ceil((fest-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
-  if(!dOrd&&(cst!=="load"||ls.get("mp26cc",null)))dOrd=discoveryOrder(cst==="live"?counts:ls.get("mp26cc",{}));
-  const sorted=S.s27==="crowd"?[...L27].sort((a,b)=>cnt(b.id)-cnt(a.id)):S.s27==="disc"&&dOrd?dOrd:L27;
+  const fest=new Date(2027,2,20),now=new Date(),days=Math.ceil((fest-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
   if(!rpick)rpick=pickRandom();
   $("#main").innerHTML=`<section class="hero27"><div class="h27"><h2>2027 大港開唱</h2><div class="cd">${days>0?`<span class="t">${days}</span>天後開唱`:"開唱中"}</div></div><p class="t big">3/20 六 – 3/21 日・高雄駁二</p><p>已公布 <b>${L27.length}</b> 組，時間表還沒出。先點卡片試聽，喜歡就按「想看」；時間表公布後，想看的團會直接排進你的趕場行程。</p></section><i class="stripe" aria-hidden="true"></i>
-  ${randBlock()}
-  <div class="disc27"><button class="btn primary big" id="goblind"><span>${HP} 盲聽挖寶</span><small>不看團名只聽歌，聽完才揭曉</small></button></div>
+  <div class="drow">${randBlock()}<div class="disc27"><button class="btn primary big" id="goblind"><span>${HP} 盲聽挖寶</span><small>不看團名只聽歌，聽完才揭曉</small></button></div></div>
   <div class="tools27"><span class="seg" id="sort27s" aria-label="排序">${[["disc","發現順序"],["ann","公布順序"],["crowd","擁擠人數"]].map(([k,t])=>`<button data-s="${k}" aria-pressed="${S.s27===k}">${t}</button>`).join("")}</span><button class="btn" id="mkstory">產生我的想看清單圖</button></div>
-  <p class="mute sortnote">${S.s27==="disc"?"發現順序：最新公布的團排前面，其他團每天換一次順序。":S.s27==="ann"?"照官方公布的先後排。":PPL+" = 擁擠的人數，越多越擠。"}</p>
-  <div class="cards">${sorted.map(a=>{const k=cnt(a.id),on=favs.has(a.id);return `<div class="card${on?" on":""}${openId===a.id?" sel":""}${fgOn(c27(a))==="#fff"?" dk":""}" data-id="${esc(a.id)}" style="--c:${c27(a)};--fg:${fgOn(c27(a))}"><button class="cov" data-open="${esc(a.id)}"><span class="tags">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}${isNew(a)?'<span class="tag new">NEW</span>':""}</span><span class="cn">${esc(a.n)}</span>${a.ft?`<span class="cf">${esc(a.ft)}</span>`:""}<span class="cb"><span>▶ 試聽</span><span class="t"${cst==="off"?' title="目前連不到人數資料"':""}>${PPL} ${cntTxt(a.id)}</span></span></button><button class="cheart${on?" on":""}" data-fav="${esc(a.id)}" aria-pressed="${on}" aria-label="${on?"取消想看":"想看"} ${esc(a.n)}">${on?"♥ 想看":"♡ 想看"}</button>${cst==="live"?`<i style="width:${k/mx*100}%"></i>`:""}</div>`}).join("")}</div>
+  <p class="mute sortnote">${S.s27==="disc"?"發現順序：最新公布的團排前面，其他團每天換一次順序。":S.s27==="ann"?"照官方公布的先後排。":PPL+" = 擁擠的人數，越多越擠。排序在你切換時更新。"}</p>
+  <div class="flt27"><input id="q27" type="search" value="${esc(F27.q)}" placeholder="搜尋團名或嘉賓" aria-label="搜尋卡司" autocomplete="off" enterkeyhint="search"><span class="fch" id="fch27" role="group" aria-label="篩選">${fch27()}</span></div>
+  <p class="mute sortnote" id="n27" aria-live="polite">${n27Txt()}</p>
+  <div class="cards" id="cards27">${cards27Html()}</div>
   <p class="note" style="padding:8px max(4vw,14px) 28px">卡司依官方公布與新聞整理（至 ${LINEUP_DATE}），之後公布的會再補上。</p>`;
+  if(!spApi&&"requestIdleCallback"in window)requestIdleCallback(()=>withSpotify(()=>{}),{timeout:4000});
 }
 function renderPlan(){
   const P=plan(S.day);
@@ -572,7 +605,7 @@ function render(){
   const sx=$("#wrap")?.scrollLeft;
   const gpv=S.view==="group"||S.view==="food"||S.view==="blind";
   document.body.classList.toggle("y27",!gpv&&S.day==="2027");document.body.classList.toggle("gv",!gpv&&S.day!=="2027"&&S.view==="grid");document.body.classList.toggle("gp",gpv);
-  document.body.classList.toggle("no26",!SHOW26);
+  document.body.classList.toggle("no26",!SHOW26);document.body.classList.toggle("nofood",!SHOWFOOD);
   if(gpv)document.querySelectorAll("#days button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===S.view));
   S.view==="blind"?(document.querySelector("#main .blind")||renderBlind()):S.view==="food"?renderFood():gpv?renderGroup():S.day==="2027"?renderLineup():S.view==="grid"?renderGrid():renderPlan();
   if($("#wrap")){if(sx)$("#wrap").scrollLeft=sx;fitWrap(sx==null)}
@@ -590,20 +623,24 @@ function toggleFav(id){setFav(id,!favs.has(id));render()}
 const SPOT={"AVRALIZE [DE]":["6h9Yjv46RWsgt2NQ1F6Jb5"],"AiNA THE END [JP]":["5k7KS34gxQbzdQaXWSOVKC"],"Aooo [JP]":["2Tz9q3iKdePddG0s46E9X2"],"BAND-MAID [JP]":["5Wh3G01Xfxn2zzEZNpuYHH"],"BBFFMF":["5O8J8WassRWJWfg6WDK1Ox"],"BRADD + 阿法":["1T72OjsUb6ZGUElSwtixNO","3NvVbjPU6W2AOEWitAUqwe"],"COLD DEW":["1wK8TaYMCje9VRs0y1R8b7"],"DCIV + Lazy Habits":["1ek0Tv8frXGgW6GCCE2jit","3Bwm7GVj1bGNj6fxf80OKP"],"DJ QuestionMark":["2IW4lytcDNwEMQWAWCMYti"],"DJ 賴皮 MR.SKIN":["2VzOzwYyC1C6s8oHArjQmo"],"DSPS":["4EJY7H6gmi3nXtTvt2ddD7"],"EmptyORio":["5XuYYh7VssmjmETxEBUF2M"],"Flowstrong + Dac":["3KgKUvLzPtJSiXz0WC71YH","0nWX29koulPYFLJoMxIpJx"],"FunkyMo ft. 小尾巴":["4qYwZQPZRdnMnjnlXWM19A"],"Gummy B × 陳嫺靜":["041GibkKYtPdNlIAqxs1gs","4wbipbaGeTXkuF5paNuJqB"],"HUSH":["5Mx85GBWB3PbMOhZAVxXkR"],"Hiromi's Sonicwonder":["7DeuppKQdCVhuWrzzCBBpc"],"Infernal Chaos":["7vmFTSdU7nsz7m7dItytcd"],"KINAKO & 東京中央線":["2TjqgFvoG2UWJmur5tu8IE"],"Käärijä [FI]":["6LkMGN0t3HDNL8hIvma70r"],"LAWA ft. Angie安吉":["6YRem17JxNaJkYGXm13ElV","4FtbSiZ7Ev2pCRnowp1WIU"],"LEIGHT NINE":["38sVAbWd44wDnLHL1cdKcw"],"MOTIF HIVE":["0TzZGtByDjlFroO4ZX5WnK"],"Manic Sheep":["6JXdjqMVpq61fvihemTbfI"],"Mong Tong × XTRUX":["61QVaGjYK4UNd6uTz7Lzuo"],"MoonD'shake":["4SJCiABYv6wZlnDJMfKLER"],"NEE [JP]":["1gh7KnvnbRnc1gXEPuV8KH"],"NOVELISTS [FR]":["6o8sDniHcZPM1SixvjKiYS"],"P!SCO":["5ucZzHHKydsmjyZJT9vOWe"],"Plutato":["3A3zuAop7uM5dY6Vs41dsR"],"TOOBOE [JP]":["0HZLpOSMHpalBlUnONhynN"],"That's My Shhh":["5iUU1iEJjzYNmZv8l2rMVp"],"The Birthday [JP]":["58zME34zPsQx58YXCyFryH"],"Yappy":["28G5rtbvCmWsjyp5G6LwMe"],"Yokkorio":["5yGZhAsU9EHqFszyq19jXg"],"debloop":["0xOOE7MZvWploulCZXFnQR"],"jo0ji [JP]":["5Wfhi0FggHCfOSa3ux39fk"],"milet [JP]":["45ft4DyTCEJfQwTBHXpdhM"],"the band apart [JP]":["6g7JH6zxP3JTfg7i8bZwbf"],"ゲシュタルト乙女 ft. yurinasia":["7gBefUcQxW9DQljFrjOFwL","7fkVAsI7xk3O6EhsUq0wep"],"五月五日 [KR]":["59THIwTnvgT7SeGFzocky2"],"倒車入庫":["5dnOo3EpTCmEnLwoC4tP78"],"共振效應":["6NqHU787X96L2d3ItfceoM"],"南瓜妮歌迷俱樂部":["0bOeyvNd7Y87TJ15SH2HnS"],"壓滿俱樂部":["7FtWMxCoS1Hu7WW8O9Qj7F"],"多米多羅 ft. 可凡":["6PhjEg6DFAQedTqRjlrau6"],"大象體操 紀錄長片":["2rqNUPgkBgbhcRabUQ5C9g"],"巨大的轟鳴":["1eIwDRL56k56ZlGNcIvMz8"],"帕崎拉":["5nXlEFPq9PX2TJjNA6ZgbW"],"庵心自在所":["2seNyxWz5SOuYTmhxetJjJ"],"康士坦的變化球":["4fmdz90I7bCk35iK6GZ9fK"],"忘憂水":["6hwGNRMHwuw0jJxLV6UBzA"],"怕胖團 ft. 陽帆":["0jz8mea3EKbqvOxZY6skBz","6ojI4XJq5CM2JtGSdx3dE3"],"恆月三途":["0BeS0OZOWqc3LmKedIh9vP"],"憂憂 ft. 奕碩":["3t5mkVPf9oeHvrkNJa41Jt","7sfPm6sLvBx4jIGNpNoCjq"],"打倒三明治":["50FEJC364l9cY3wTRZQ8I8"],"拍謝少年 ft. AYUNi D":["6c4IBMTcnFDhsKHXNSBBvp","73IyP7qAS0gk2yz1D25nzh"],"昭霖 & 甜吻吻":["6QG7iU3HlpXfClUyquYIj3","3IrU6z6QTIKhbZiV9P47PL"],"李竺芯 ft. 妮妃雅‧瘋":["0qI7jcxX3CFiafnkAe7Rjp"],"沈默紳士":["0GV5nHc17AGtGu5Z0dG2hi"],"洪安妮":["3ZlBKjbfPWDT0RUWTpWzwv"],"海豚刑警":["5F14oggNO5Nvl08UsULzaT"],"滅火器":["7qBIgabdHdcr6NLujDxWAU"],"漂流出口":["2MTlHJpV27LEGE9HYVBGxy"],"無妄合作社":["6py5j29igdKEvG75sZpTbW"],"猫膽汁":["3jB1rrv3m8Uass8V0WBjX4"],"畫室":["1B7Kl4sj7umXtT5FYsvtNU"],"當代電影大師":["1Zho9gJQQCYaLYKkmWp337"],"破地獄":["4rgGqYYp43VQDKdRHnDrgw"],"粉紅噪音":["6KqJmhq0XyOpT4LOyd5qxK"],"美麗本人 ft. 異鄉人":["2EqCLoWLxNjPIBQLRtNRE9"],"芒果醬":["1t1GIb4bb1lARAXwWEekUN"],"落日飛車":["7BqRcZsHYYQeqMAOp7e532"],"薄荷葉 ft. JB":["60rRASfjRQDHGKsnmef9oN"],"血肉果汁機 ft. 陳亞蘭":["78ltY2tUrZpkWJ9CWYGZfl","3XxVdSWDoDukvxYG9aSssX"],"謝金燕":["7J59BD03maCvbOJKBlryQK"],"鄭宜農":["0mVEQWHpQc30NdVqwtj8WJ"],"陳以恆":["26ptiw0RrtrYZcRPPGHj5G"],"隨性 ft. 婷文":["49HrBvSTA170eDdlemSH62","3W7hlg14oaYsK8hnZpbhoA"],"震樂堂":["7JdvpeT6SiyVpfQDp9QmBi"],"馬尾 ft. 立長":["4wFJB4d7JL4ehriQU0vaKf"],"體熊專科":["6XJMXBBFw2cpcFhytyv5Q4"],"黃宇寒":["58na39JAZ12nojYGPuqdWg"],"黃雨晴":["2Peqh4pXySabABIVbVbKZf"]};
 let openId=null;
 function renderPanel(){
-  const el=$("#pan");$("#scrim").classList.toggle("v",!!openId);document.body.classList.toggle("lock",!!openId);if(!openId){el.classList.remove("v");return}
+  const el=$("#pan");$("#scrim").classList.toggle("v",!!openId);document.body.classList.toggle("lock",!!openId);
+  // 關閉時從無障礙樹與 tab 順序移除，動畫結束後清空內容（盲聽不會被讀出團名）
+  el.inert=!openId;openId?el.removeAttribute("aria-hidden"):el.setAttribute("aria-hidden","true");
+  if(!openId){el.classList.remove("v");clearTimeout(renderPanel.h);renderPanel.h=setTimeout(()=>{if(!openId)el.innerHTML=""},300);return}
   if(openId==="__save"){renderSave(el);return}
   if(openId==="__share"){if(SH)renderShare(el);return}
   if(openId==="__priv"){renderPriv(el);return}
   const s=BYID[openId],y=s.day==="2027",c=y?c27(s):ST[SI[s.st]][1],on=favs.has(s.id),ids=y?s.sp:(SPOT[s.n]||[]);
   const q=s.n.replace(/\s*\[[A-Z]+\]/,"").split(/ ft\. | × | & | \+ /)[0];
   el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>
-  <div class="cover" style="--c:${c};--fg:${fgOn(c)}"><i class="disc"></i><div class="sleeve"><span class="cv-st">${y?"2027 已公布":esc(s.st)}</span><span class="cv-n">${esc(s.n)}${y&&s.ft?`<small>${esc(s.ft)}</small>`:""}</span><span class="cv-t t">${y?"3/20–21・時間表未公布":`${s.day.slice(0,2)}/${s.day.slice(2)} ${hm(s.a)}–${hm(s.b)}`}</span></div></div>
-  <div class="prow"><button class="btn fav${on?" on":""}" id="pfav">${on?(y?"♥ 想看":"♥ 已在行程裡"):(y?"♡ 想看":"♡ 加入行程")}</button><span class="mute"${cst==="off"?' title="目前連不到人數資料"':""}>${PPL} 擁擠人數 ${cntTxt(s.id)}</span></div>
-  ${ids.length?ids.map((a,i)=>`<iframe class="spf" src="https://open.spotify.com/embed/artist/${encodeURIComponent(a)}?utm_source=generator" height="${i?152:352}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify 試聽"></iframe>`).join(""):`<p class="mute">Spotify 上找不到這場。DJ、講座和特別企劃常常沒有上架。</p>`}
+  <div class="cover" style="--c:${c};--fg:${fgOn(c)}"><i class="disc"></i><div class="sleeve"><span class="cv-st">${y?"2027 已公布":esc(s.st)}</span><span class="cv-n">${esc(s.n)}${y&&subOf(s)?`<small>${esc(subOf(s))}</small>`:""}</span><span class="cv-t t">${y?"3/20–21・時間表未公布":`${s.day.slice(0,2)}/${s.day.slice(2)} ${hm(s.a)}–${hm(s.b)}`}</span></div></div>
+  <div class="prow"><button class="btn fav${on?" on":""}" id="pfav">${on?(y?"♥ 想看":"♥ 已在行程裡"):(y?"♡ 想看":"♡ 加入行程")}</button><span class="mute" id="pcnt"${cst==="off"?' title="目前連不到人數資料"':""}>${PPL} 擁擠人數 ${cntTxt(s.id)}</span></div>
+  ${ids.length?ids.map((a,i)=>`<div class="spw" style="height:${i?152:352}px"><iframe class="spf" src="https://open.spotify.com/embed/artist/${encodeURIComponent(a)}?utm_source=generator" height="${i?152:352}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify 試聽"></iframe></div>`).join(""):`<p class="mute">Spotify 上找不到這場。DJ、講座和特別企劃常常沒有上架。</p>`}
   <p><a class="btn" href="https://open.spotify.com/search/${encodeURIComponent(q)}" target="_blank" rel="noopener">在 Spotify 搜尋「${esc(q)}」</a></p>
   ${ids.length?`<p class="mute" style="font-size:13px">歌單由 Spotify 依名稱比對，如果不是同一團請用上面的搜尋。</p>`:""}
   ${y?repBox(s.id):""}`;
   el.classList.add("v");
+  el.querySelectorAll(".spw").forEach(w=>{const f=w.querySelector("iframe"),h=setTimeout(()=>w.classList.add("slow"),10000);f.addEventListener("load",()=>{clearTimeout(h);w.classList.remove("slow")},{once:true})});
   $("#pfav").onclick=()=>toggleFav(s.id);$("#pclose").onclick=closePanel;if(y)bindRep(s.id);
 }
 /* ---------- 隱私與資料 ---------- */
@@ -618,7 +655,7 @@ function renderPriv(el){
   <h3>存檔碼</h3>
   <p>存你的想看清單、撞場選擇和人潮設定。知道代碼的人就能讀到這些內容，所以別把代碼貼在公開的地方。</p>
   <h3>Google 登入</h3>
-  <p>只用來把存檔綁在你的帳號上。雲端只存帳號編號和存檔內容；你的名字只顯示在這台手機上，不會存到雲端。</p>
+  <p>只用來把存檔綁在你的帳號上。Firebase 的登入系統會記錄你的 Google 帳號 email 和名稱，只有維護的人在後台看得到，其他使用者看不到；存檔資料裡只有帳號編號和存檔內容。</p>
   <h3>揪團</h3>
   <ul><li>同團的人看得到你的暱稱、想看的團、打卡的舞台。</li>
   <li>開了 GPS 才會分享位置（大約位置、精確度、時間），只有同團的人看得到；關掉 GPS 後就不再分享，雲端的位置也會清掉。</li>
@@ -632,7 +669,7 @@ function renderPriv(el){
   </div>`;
   el.classList.add("v");$("#pclose").onclick=closePanel;
 }
-$("#privbtn").onclick=()=>{openId="__priv";renderPanel()};
+document.addEventListener("click",e=>{if(e.target.closest("#privbtn,[data-priv]")){openId="__priv";renderPanel()}});
 /* ---------- 資料有誤回報：存 Firestore reports，前端讀不到 ---------- */
 const REPT=[["name","團名寫錯"],["tag","國別標錯"],["sp","試聽不是這團"],["other","其他"]];
 const repDone=new Set(ls.get("mp26rep",[]));
@@ -701,7 +738,8 @@ function renderSave(el){
   :inApp?`<p class="warnp">LINE、Facebook、IG 裡的內建瀏覽器不能用 Google 登入。請點右上角選單的「以瀏覽器開啟」，或先用上面的存檔碼。</p>`
   :`<p>登入後收藏存在你的 Google 帳號，換手機、換電腦登入就回來。我們只用來存檔，不會發任何訊息。</p><button class="btn primary" id="login"${MP.cloud?"":" disabled"}>用 Google 登入</button>`}
   </section>
-  ${MP.cloud?"":`<p class="warnp">目前連不到雲端，存檔功能暫時不能用，收藏仍會存在這台裝置。</p>`}`;
+  ${MP.cloud?"":`<p class="warnp">目前連不到雲端，存檔功能暫時不能用，收藏仍會存在這台裝置。</p>`}
+  <p class="mute" style="font-size:13px">存檔只存想看清單、撞場選擇和人潮設定。知道存檔碼的人就能讀到這些內容；Google 存檔只有你自己讀得到，其他使用者看不到你的名字和 email。<button class="flink" data-priv>隱私與資料</button></p>`;
   el.classList.add("v");
   $("#pclose").onclick=closePanel;
   const on=(id,f)=>{const x=$("#"+id);if(x)x.onclick=f};
@@ -778,6 +816,9 @@ const NEW_FROM=38;
 const LINEUP_DATE="2026/12/31"; // 卡司資料更新日，頁尾與卡司頁共用
 const BT={"27-1":"4VWia4zwaAj2QIkwQOKRKN","27-2":"4lMysZMPPzBLm90mvJ0NIb","27-3":"5NfPjjpfNsodIepI8NpKKR","27-4":"11ICbSvouuJxSbLLqb4FRi","27-5":"734QSO7rqVb92X9QhpgSjL","27-6":"14yBnx8OgewkomPdibPIkq","27-7":"4Wp619Vp6dCd0hvpPIxHxh","27-8":"50YDD6PZQE5lbysUrGWFfG","27-9":"5K7IQItZvV8YBf7yyryiX0","27-10":"7cGOvVOl288qBGQdh6O4iw","27-11":"0aLvKLJHxaOUCFbtulgHqR","27-12":"0ye62umZYhwpcyvm7zRwJy","27-13":"4Z8QDgU488bygGmZZuK38A","27-14":"1xoff2IjgU2e8ICXJHR8jZ","27-15":"7Egt4kjQazyGjdyYKK3tj4","27-16":"0J7qw1ytCPgMb5Z1JbDtFE","27-17":"0zoQJ4LQwgaenF2UvKme8T","27-18":"2JZtLMTPaS2HCf2T9FVDc6","27-19":"2zxTWsY4rtRNknu3jD3ciq","27-20":"1aidhg40dABxuI8bGoGlS9","27-21":"3TobXG9ivqpURP1VqOjSpN","27-23":"33fBN3sd0HStBCLfRf5ntG","27-24":"2105350rTMpMnDT2WvnkZ6","27-25":"0InYOQQHeBIIMySjQJbxCv","27-26":"0wor4CORSoJtyN8YmNCxVU","27-27":"4BsNwEqW6rWIeCz424R8uq","27-28":"3DngNesCaLMr8NRJ9xwD4u","27-29":"5fjEiArjIAmylnzFT2k2Ro","27-30":"4zzYcvl6AkDUMgVJN2SZfd","27-31":"2tTO2OFiSkyOXuExTRZSgO","27-32":"6nKQaZtDM2OZGbPPXh6mP6","27-33":"402gAJwkY0LqYnoyPtJSl8","27-34":"1pfRUXEKzcqyCcUynSBTd0","27-35":"24iu3TB3Ct8EYxXc1oUFLi","27-36":"3H8A8zhXiJC0eMo43jRzxj","27-37":"6nnuXbSEmmjcoX33XMzKQE","27-38":"76EfpqmO6JUL2TTR1SIGwz","27-39":"2xxlbVr1a9efDmlgyUiqDN","27-40":"0puiMnht7Pn5uYLTbEW7pV","27-41":"0DiJudM0lEKLi9fZiZVXs4","27-42":"1rUrOKUV5KATuXB7rIaGlT","27-43":"6Kf9TkjP0fgyIK5l0P5R6e","27-44":"5bZl1AMb8ghhMUXZWQIpeE","27-46":"7e759TRHJNcOidJolzq9bM","27-47":"4U3qT7GGn94RqtVg7Wybrh"};
 const isNew=a=>+a.id.slice(3)>=NEW_FROM;
+// 同一人出現在兩場時補一句，避免被當成重複資料
+const NOTE={"27-7":"個人場（另與黃奇斌合演一場）","27-38":"（洪榮宏另有個人場）"};
+const subOf=a=>[a.ft,NOTE[a.id]].filter(Boolean).join(" ");
 /* ---------- 發現：佇列（純函式） ---------- */
 function rng(seed){let x=(seed>>>0)||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296}}
 function shuffle(arr,r){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -800,14 +841,17 @@ const blindPool=()=>L27.filter(a=>BT[a.id]&&!favs.has(a.id)&&!seen.has(a.id));
 const discBump=k=>{if(MP.remote?.disc)MP.remote.disc(k).catch(()=>{})};
 const opened=new Set();
 function randBlock(){const a=rpick;if(!a)return"";const on=favs.has(a.id);
-  return `<section class="rand" style="--c:${c27(a)}"><div class="rtxt"><span class="mute">隨機一團</span><b>${esc(a.n)}</b><span class="rsub">${a.tag?esc(a.tag):""}${a.ft?" · "+esc(a.ft):""}</span></div><div class="row" style="margin:0"><button class="btn primary" data-open="${esc(a.id)}">▶ 試聽</button><button class="btn" data-fav="${esc(a.id)}" aria-pressed="${on}">${on?"♥ 想看":"♡ 想看"}</button><button class="btn" id="reroll">再抽一團</button></div></section>`}
+  return `<section class="rand" style="--c:${c27(a)}"><div class="rtxt"><span class="mute">隨機一團</span><b>${esc(a.n)}</b><span class="rsub">${[a.tag,subOf(a)].filter(Boolean).map(esc).join(" · ")}</span></div><div class="row" style="margin:0"><button class="btn primary" data-open="${esc(a.id)}">▶ 試聽</button><button class="btn" data-fav="${esc(a.id)}" aria-pressed="${on}">${on?"♥ 想看":"♡ 想看"}</button><button class="btn" id="reroll">再抽一團</button></div></section>`}
 /* ---------- 發現：盲聽 ---------- */
+const blindMiss=()=>L27.filter(a=>!BT[a.id]).length;
+function blindFail(msg){const st=$("#bpst"),b=$("#bpbtn");if(!st||!b||!b.disabled||!BL.cur)return;
+  st.innerHTML=`${msg} <button class="lk" id="bretry">重試</button>`;$("#bretry").onclick=()=>{st.textContent="播放器載入中…";mountPlayer(BT[BL.cur.id])}}
 const BL={cur:null,rev:false,want:false,n:0,w:0};
 function renderBlind(){
   if(!BL.cur){const pool=blindPool();BL.cur=pool.length?wpick(pool,counts):null;BL.rev=false;BL.want=false;if(BL.cur)BL.n++}
   const a=BL.cur,left=blindPool().length;
   if(!a){$("#main").innerHTML=`<section class="blind"><button class="btn" id="blback">← 回卡司</button><h2>盲聽挖寶</h2><div class="bcard"><p class="bdone">你把已公布的都聽過一輪了</p><p class="mute">新一波卡司公布後會再補上。想看的團可以做成清單圖分享。</p><div class="row"><button class="btn primary" id="mkstory">產生我的想看清單圖</button><button class="btn" id="blreset">重新盲聽一輪</button></div></div></section>`;bindBlind();return}
-  $("#main").innerHTML=`<section class="blind"><button class="btn" id="blback">← 回卡司</button><h2>盲聽挖寶</h2><p class="mute">不看團名，只聽音樂。按 ▶ 開始聽，喜歡就按想看，按完會揭曉是誰。</p>
+  $("#main").innerHTML=`<section class="blind"><button class="btn" id="blback">← 回卡司</button><h2>盲聽挖寶</h2><p class="mute">不看團名，只聽音樂。按 ▶ 開始聽，喜歡就按想看，按完會揭曉是誰。${blindMiss()?`共 ${L27.length-blindMiss()} 團可以盲聽；另外 ${blindMiss()} 團在 Spotify 上找不到歌，不在盲聽裡。`:""}</p>
   <div class="bcard"><div class="bhead" id="bhead"><span class="bq">?</span><span class="mute">第 ${BL.n} 團・還有 ${left} 團沒聽</span></div>
   <div class="bplay" id="bplay"><div id="bembed" aria-hidden="true"></div><div class="mfull" id="bmask"><button class="bpbtn" id="bpbtn" aria-label="播放" disabled><span class="bpi">…</span></button><div class="bpinfo"><span id="bpst">播放器載入中…</span><span class="bpbar"><i id="bpprog"></i></span></div></div></div>
   <div class="row bact" id="bact"><button class="btn primary" id="blwant">♡ 想看</button><button class="btn" id="blskip">下一團 →</button></div></div></section>`;
@@ -817,10 +861,11 @@ let spApi=null,spWait=[];
 function withSpotify(f){if(spApi)return f(spApi);spWait.push(f);if(spWait.length>1)return;
   window.onSpotifyIframeApiReady=A=>{spApi=A;spWait.splice(0).forEach(g=>g(A))};
   const sc=document.createElement("script");sc.src="https://open.spotify.com/embed/iframe-api/v1";sc.async=true;
-  sc.onerror=()=>{spWait=[];const st=$("#bpst");if(st)st.textContent="連不到 Spotify，請稍後再試"};document.head.appendChild(sc)}
+  sc.onerror=()=>{spWait=[];sc.remove();blindFail("連不到 Spotify。")};document.head.appendChild(sc)}
 function mountPlayer(track){
   if(BL.ctl){try{BL.ctl.destroy()}catch(e){}BL.ctl=null}
   const tok=BL.tok=(BL.tok||0)+1;
+  setTimeout(()=>{if(tok===BL.tok)blindFail("播放器載入失敗。")},12000);
   withSpotify(A=>{const el=$("#bembed");if(!el||tok!==BL.tok)return;
     A.createController(el,{uri:"spotify:track:"+track,width:"100%",height:152},c=>{
       if(tok!==BL.tok){try{c.destroy()}catch(e){}return}
@@ -857,11 +902,14 @@ const FZ=[["港邊市集 × foodpanda 專區", "小港祭舞台旁", ["阿美嬤
 const FPICK=[["香茗茶行1946", "鹽埕 70 年老茶行，鐵觀音霜淇淋"], ["MÚO", "柴燒法式餐廳，手工義式煙燻腸、豬五花賈巴達三明治"], ["迪記法式豬舌飯", "舒肥再炙燒的豬舌飯，龍華市場排隊名店"], ["ONE-R 章魚燒", "松露醬、明太子等創意口味，黑色麵糊"], ["糯夫米糕", "麻油豬軟骨米糕"]];
 let yum=new Set(ls.get("mp26food",[])),fq="",fmine=false;
 function yumBtn(n){const on=yum.has(n);return `<button class="fi${on?" on":""}" data-yum="${esc(n)}" aria-pressed="${on}">${on?"♥ ":""}${esc(n)}</button>`}
+// 搜尋同義詞：打其中一個，其他寫法也會找到
+const FSYN=[["咖啡","coffee","café","cafe","珈琲","珈琲","珈啡"],["茶","tea"],["啤酒","beer","精釀"],["冰","ice","冰淇淋","gelato","霜淇淋","雪花"],["漢堡","burger"],["三明治","sandwich"],["炸雞","chicken","雞"],["披薩","pizza"],["果汁","juice","smoothie","奶昔"],["甜點","dessert","蛋糕","cake"],["熱狗","hot dog","hotdog"],["墨西哥","taco","塔可"],["烤","bbq","燒烤","grill"]];
+function foodSyn(q){if(!q)return[];const g=FSYN.find(l=>l.some(w=>w===q||(q.length>1&&w.includes(q))));return g?[...new Set([q,...g.map(w=>w.toLowerCase())])]:[q]}
 function renderFood(){
-  const q=fq.trim().toLowerCase(),ok=n=>(!q||n.toLowerCase().includes(q))&&(!fmine||yum.has(n));
+  const q=fq.trim().toLowerCase(),qs=foodSyn(q),ok=n=>(!q||qs.some(w=>n.toLowerCase().includes(w)))&&(!fmine||yum.has(n));
   const total=FZ.reduce((a,z)=>a+z[2].length,0);
   const zs=FZ.map(([z,w,l],zi)=>{const m=l.filter(ok);return m.length?`<div class="fz" style="--zc:${PAL[[9,1,4,3,10][zi%5]]}"><h3><i class="zdot"></i>${esc(z)}<small>${w?esc(w)+"・":""}${m.length} 攤</small></h3><div class="fchips">${m.map(yumBtn).join("")}</div></div>`:""}).join("");
-  $("#main").innerHTML=`<section class="fhero"><h2>覓食</h2><p class="wide">大港的美食在「港邊市集」：散在駁二各處，餐車、三輪車、帳篷攤都有。點店名加進「想吃」，現場比較好找。</p></section><i class="stripe" aria-hidden="true"></i>
+  $("#main").innerHTML=`<section class="fhero"><h2>覓食${FOOD27.length?"":`<span class="yr">2024 名單</span>`}</h2><p class="wide">大港的美食在「港邊市集」：散在駁二各處，餐車、三輪車、帳篷攤都有。點店名加進「想吃」，現場比較好找。</p></section><i class="stripe" aria-hidden="true"></i>
   <div class="fnote">${FOOD27.length?"":"<b>2027 的攤位還沒公布</b>，官方通常開唱前才會公布美食地圖，公布後會換上。"}下面是 <b>2024 年港邊市集</b>（共 ${total} 攤美食）的名單，給你參考會有哪些類型，不代表 2027 一定會來。資料來源：<a href="https://www.nownews.com/news/6394858" target="_blank" rel="noopener">NOWnews 2024/3/30</a>。</div>
   ${!q&&!fmine?`<div class="fz"><h3>2024 媒體推薦<small>NOWnews 精選</small></h3></div><div class="picks">${FPICK.map(([n,d])=>`<div class="pick"><b>${esc(n)}</b><span>${esc(d)}</span><button class="fi${yum.has(n)?" on":""}" data-yum="${esc(n)}" aria-pressed="${yum.has(n)}">${yum.has(n)?"♥ 想吃":"♡ 想吃"}</button></div>`).join("")}</div>`:""}
   <div class="ftools"><input id="fq" type="search" placeholder="搜尋：咖哩、BBQ、咖啡、冰淇淋…" value="${esc(fq)}" aria-label="搜尋店名"><span class="seg"><button id="fall" aria-pressed="${!fmine}">全部</button><button id="fmine" aria-pressed="${fmine}">我想吃 ${yum.size||""}</button></span></div>
@@ -880,7 +928,7 @@ function renderGroup(){
     <label class="fl">你的暱稱<input id="gname" maxlength="12" value="${esc(G.name)}" placeholder="例如 小港" autocomplete="nickname"></label>
     <div class="gopts"><div class="gbox"><h3>開新團</h3><p>拿到團代碼後傳給朋友。</p><button class="btn primary" id="gnew">開一個新團</button></div>
     <form class="gbox" id="gjoinf"><h3>加入朋友的團</h3><input id="gcodein" maxlength="8" value="${G.pending?fmtCode(G.pending):""}" placeholder="例如 K7P-2QX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn primary">加入</button></form></div>
-    <p class="mute" style="font-size:13px">團員看得到你的暱稱、收藏的場次和打卡的舞台，不會用到 GPS。離開團就會刪掉你在團裡的資料。</p></section></div>`;
+    <p class="mute" style="font-size:13px">只有同團的人看得到你的暱稱、想看的團和打卡的舞台；GPS 要你自己開才會分享。離開團就會刪掉你在團裡的資料。<button class="flink" data-priv>隱私與資料</button></p></section></div>`;
     const sv=()=>{G.name=$("#gname").value.trim().slice(0,12);ls.set("mp26name",G.name)};
     $("#gname").onchange=sv;
     $("#gnew").onclick=()=>{sv();createGroup()};
@@ -903,6 +951,7 @@ function renderGroup(){
     <div class="row y26" style="margin-top:6px"><span class="mute" style="font-size:13px">練習用時間表：</span><span class="seg" id="gday"><button data-g="0321" aria-pressed="${S.gday==="0321"}">2026・3/21</button><button data-g="0322" aria-pressed="${S.gday==="0322"}">3/22</button></span></div>
     <p class="mute" style="font-size:13px">${SHOW26?"2027 時間表公布前，位置先用 2026 的時間表和下方的模擬時間推算；打卡則是即時的。":"2027 時間表公布後，沒打卡的人會照行程自動顯示位置；現在先用打卡。"}</p>
     <div class="row"><button class="btn" id="grename">改暱稱</button><button class="btn" id="gleave">離開這個團</button></div>
+    <p class="mute" style="font-size:13px">你的暱稱、想看的團、打卡和 GPS 位置只有同團的人看得到；停止分享 GPS 會清掉位置，離開團會刪掉你在團裡的全部資料。<button class="flink" data-priv>隱私與資料</button></p>
   </div></div>`;
   $("#ginv").onclick=()=>{const u=location.origin+location.pathname+"#join-"+G.code;navigator.clipboard.writeText(`來跟我揪團逛大港！點連結加入：${u}`).then(()=>toast("邀請連結已複製，貼給朋友"),()=>toast("無法複製，團代碼是 "+fmtCode(G.code)))};
   document.querySelectorAll(".ck").forEach(b=>b.onclick=()=>{const i=+b.dataset.ck;G.ck={st:i,t:i>=0?Date.now():0};ls.set("mp26ck",G.ck);gsync();render();toast(i>=0?`已打卡：${ST[i][0]}`:SHOW26?"改回照行程":"已取消打卡")});
@@ -961,9 +1010,10 @@ async function joinGroup(v){
 }
 setInterval(()=>{if(S.view==="group")placeGroup()},30000);
 $("#savebtn").onclick=openSave;
+$("#main").addEventListener("input",e=>{if(e.target.id==="q27"){F27.q=e.target.value;refresh27()}});
 window.MP={remote:null,
   setCounts(d){const c={};for(const k in d)if(BYID[k]&&typeof d[k]==="number")c[k]=Math.max(0,d[k]);counts=c;live=true;cst="live";ls.set("mp26cc",c);
-    $("#note").textContent="2026 年的時間表給你先練習趕場。♥ 是所有使用者的收藏加總；撞場時到「我的行程」可以選要看完還是先走。";render()},
+    $("#note").textContent="2026 年的時間表給你先練習趕場。♥ 是所有使用者的收藏加總；撞場時到「我的行程」可以選要看完還是先走。";if(!paintCounts())render()},
   offline(){if(cst==="off")return;cst="off";$("#note").textContent+=" 目前連不到人流資料，♥ 只算你自己。";render()},
   cloud:null,
   cloudReady(){if(code)MP.cloud.watchCode(code);renderSaveBtn();if(openId==="__save")renderPanel();if(G.code){MP.group.watch(G.code);gsync()}},
@@ -989,7 +1039,9 @@ addEventListener("resize",()=>fitWrap());
 $("#scrim").onclick=closePanel;
 $("#days").onclick=e=>{const d=e.target.dataset.d;if(!d)return;if(d==="group"||d==="food")S.view=d;else{S.day=d;if(S.view==="group"||S.view==="food"||S.view==="blind")S.view="grid"}render();scrollTo(0,0)};
 document.addEventListener("click",e=>{
-  const so=e.target.closest("#sort27s [data-s]");if(so){S.s27=so.dataset.s;render();return}
+  const so=e.target.closest("#sort27s [data-s]");if(so){S.s27=so.dataset.s;cOrd=null;render();return}
+  const fb=e.target.closest("#fch27 [data-f]");if(fb){const k=fb.dataset.f;if(k==="nw")F27.nw=!F27.nw;else if(k==="mine")F27.mine=!F27.mine;else{const t=k.slice(4);F27.tag=F27.tag===t?"":t}refresh27();return}
+  if(e.target.closest("#f27clr")){F27={q:"",tag:"",nw:false,mine:false};const q=$("#q27");if(q)q.value="";refresh27();return}
   const id=e.target.closest("button")?.id;
   if(id==="mkstory")makeStory();
   else if(id==="goblind"){S.view="blind";BL.cur=null;renderBlind();render();scrollTo(0,0)}
