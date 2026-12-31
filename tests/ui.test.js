@@ -1,0 +1,66 @@
+// UI 回歸測試：P0 三項、發現功能、盲聽。擋掉 Firebase（不寫入任何共享資料），只有 Spotify 連網。
+// 執行：cd tests && npm i && npm run ui      （Chrome 路徑可用環境變數 CHROME 指定）
+const pp=require('puppeteer-core'),serve=require('./serve');
+const CHROME=process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const PORT=8090,U=`http://127.0.0.1:${PORT}/index.html`,W=ms=>new Promise(r=>setTimeout(r,ms));
+let pass=0,fail=0;const ok=(c,m)=>{c?pass++:fail++;console.log((c?'PASS ':'FAIL ')+m)};
+const blockFirebase=async p=>{await p.setRequestInterception(true);p.on('request',r=>/gstatic|firestore|firebase|identitytoolkit|securetoken/.test(r.url())?r.abort():r.continue())};
+const fresh=(extra={})=>p=>p.evaluateOnNewDocument(e=>{if(!sessionStorage.x){localStorage.clear();localStorage.setItem('mp26set',JSON.stringify({day:'2027',view:'grid',v27:1,...e.set}));for(const k in e.ls)localStorage.setItem(k,JSON.stringify(e.ls[k]));sessionStorage.x=1}},{set:extra.set||{},ls:extra.ls||{}});
+(async()=>{
+const srv=await serve(PORT),b=await pp.launch({executablePath:CHROME,headless:'new'});
+const page=async(opt)=>{const p=await b.newPage();await p.setViewport({width:390,height:900});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await blockFirebase(p);await fresh(opt)(p);await p.goto(U);await W(1200);return p};
+
+// ---------- 資料（從頁面讀，之後新增卡司不用改測試）
+let p=await page({ls:{mp26cc:{}}});
+const D=await p.evaluate(()=>{const L=JSON.parse(document.documentElement.innerHTML.match(/const L27=(\[.*?\]);/)[1]),BT=JSON.parse(document.documentElement.innerHTML.match(/const BT=(\{.*?\});/)[1]),NF=+document.documentElement.innerHTML.match(/const NEW_FROM=(\d+)/)[1];return{n:L.length,names:L.map(a=>a.n),newN:L.filter(a=>+a.id.slice(3)>=NF).length,NF,blind:L.filter(a=>BT[a.id]).length}});
+console.log(`資料：${D.n} 組、最新一波 ${D.newN} 組（NEW_FROM=${D.NF}）、可盲聽 ${D.blind} 組`);
+
+// ---------- P0-2 / P0-3
+ok((await p.$eval('.card .cb .t',e=>e.textContent)).includes('—'),'P0-2 連不到人數時顯示「—」不顯示 0');
+await p.click('.card[data-id="27-12"] .cheart');await W(300);
+let st=await p.evaluate(()=>({on:document.querySelector('.card[data-id="27-12"]').classList.contains('on'),pan:document.querySelector('#pan').classList.contains('v'),favs:localStorage.getItem('mp26favs')}));
+ok(st.on&&!st.pan&&st.favs.includes('27-12'),'P0-3 卡片 ♡ 直接想看、不開抽屜');
+await p.click('.card[data-id="27-12"] .cov');await W(400);ok(await p.evaluate(()=>document.querySelector('#pan').classList.contains('v')),'P0-3 點卡片其他地方開抽屜');
+await p.click('#pclose');await W(800);await p.click('.card[data-id="27-12"] .cheart');await W(300);
+await p.click('#mkstory');await W(200);ok((await p.$eval('#toast',e=>e.textContent)).includes('卡片上'),'P0-3 清單圖提示和入口一致');
+// ---------- P0-1
+await p.click('[data-d="food"]');await W(200);await p.click('.pick [data-yum="香茗茶行1946"]');await W(200);
+await p.type('#fq','咖啡');await p.click('#fmine');await W(200);
+let f=await p.evaluate(()=>({q:document.querySelector('#fq').value,chips:[...document.querySelectorAll('.fchips .fi')].map(e=>e.textContent)}));
+ok(f.q===''&&f.chips.some(x=>x.includes('香茗')),'P0-1 點「我想吃」清除搜尋並看到收藏');
+await p.type('#fq','咖啡');await W(200);
+ok(await p.evaluate(()=>(document.querySelector('.empty')?.textContent||'').includes('在想吃清單裡沒有結果')&&!!document.querySelector('#fclr')),'P0-1 想吃模式搜尋無結果有說明和清除鈕');
+ok(p.errs.length===0,'P0 沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
+
+// ---------- 發現
+p=await page({set:{s27:'disc'},ls:{mp26cc:{'27-9':5,'27-3':3,'27-4':3,'27-8':3,'27-5':2,'27-2':1}}});
+let o=await p.evaluate(()=>[...document.querySelectorAll('.card')].map(c=>c.dataset.id));
+ok(o.length===D.n,`卡片 ${o.length} 張`);ok(+o[0].slice(3)>=D.NF,'發現順序第一張是最新一波');ok(!o.slice(0,6).includes('27-9'),'人數最多的團不在前 6');
+ok(await p.$$eval('.tag.new',e=>e.length)===D.newN,`NEW 標 ${D.newN} 張`);
+await p.reload();await W(1000);ok((await p.evaluate(()=>[...document.querySelectorAll('.card')].map(c=>c.dataset.id))).join()===o.join(),'同一天重新載入順序不變');
+const picks=[];for(let i=0;i<10;i++){picks.push(await p.$eval('.rand b',e=>e.textContent));await p.click('#reroll');await W(80)}
+ok(new Set(picks).size===10,'隨機一團連抽 10 次不重複');
+await p.click('#sort27s [data-s="ann"]');await W(100);ok((await p.$eval('.card',e=>e.dataset.id))==='27-1','公布順序第一張是 27-1');
+await p.click('#sort27s [data-s="disc"]');await W(100);
+
+// ---------- 盲聽
+await p.click('#goblind');await W(800);
+const leak=async()=>{const txt=await p.evaluate(()=>document.querySelector('#main').innerText+' '+document.title+' '+document.querySelector('#bplay')?.outerHTML+' '+[...document.querySelectorAll('#main [title],#main [aria-label]')].map(e=>(e.title||'')+(e.getAttribute('aria-label')||'')).join(' '));return D.names.filter(n=>txt.includes(n))};
+ok((await leak()).length===0,'盲聽畫面與 DOM 沒有團名');
+ok(await p.$$eval('#bmask',e=>e.length)===1,'播放器整塊遮住');
+try{await p.waitForFunction(()=>!document.querySelector('#bpbtn').disabled,{timeout:15000});
+  const fa=await p.evaluate(()=>{const fr=document.querySelector('#bplay iframe');return fr&&{t:fr.title,ah:fr.getAttribute('aria-hidden'),ti:fr.tabIndex}});
+  ok(fa&&fa.t==='盲聽播放器'&&fa.ah==='true'&&fa.ti===-1,'揭曉前 iframe 標題中性、不進無障礙樹 '+JSON.stringify(fa));
+  ok((await leak()).length===0,'播放器載入後仍沒有團名');
+  await p.click('#bpbtn');await W(4000);const ps=await p.evaluate(()=>({st:document.querySelector('#bpst').textContent,w:parseFloat(document.querySelector('#bpprog').style.width)||0}));
+  ok(ps.st.includes('播放中')&&ps.w>0,'按 ▶ 真的在播 '+JSON.stringify(ps));
+  await p.click('#bpbtn');await W(800);ok((await p.$eval('#bpst',e=>e.textContent)).includes('暫停'),'再按暫停');
+}catch(e){ok(false,'Spotify 播放器沒載入（需要網路）：'+e.message)}
+await p.click('#blwant');await W(500);
+const rev=await p.evaluate(()=>({name:document.querySelector('.bname')?.textContent,mask:document.querySelectorAll('#bmask').length,t:document.querySelector('#bplay iframe')?.title,favs:JSON.parse(localStorage.mp26favs||'[]').length}));
+ok(rev.name&&rev.mask===0&&rev.favs===1,'想看後揭曉並加入想看 '+rev.name);ok(!rev.t||rev.t==='Spotify 播放器','揭曉後 iframe 標題恢復');
+const served=[1];for(let i=0;i<D.n+3;i++){const nx=await p.$('#blnext');if(!nx)break;await nx.click();await W(150);const sk=await p.$('#blskip');if(!sk)break;await sk.click();await W(100);served.push(1)}
+const seen=await p.evaluate(()=>JSON.parse(localStorage.mp26seen));ok(seen.length===D.blind&&new Set(seen).size===seen.length,`盲聽 ${D.blind} 團不重複（${seen.length}）`);
+ok(await p.evaluate(()=>document.body.innerText.includes('聽過一輪了')),'聽完一輪有提示');
+ok(p.errs.length===0,'發現／盲聽沒有 JS 錯誤 '+p.errs.join('|'));
+console.log(`\n${pass} 通過，${fail} 失敗`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(1)});
