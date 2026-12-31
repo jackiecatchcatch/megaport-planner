@@ -508,7 +508,7 @@ function mapSVG(P,M){
   ${pill(290,503,"middle","大港橋",24,false,"lm")}
   ${pill(525,960,"middle","高雄流行音樂中心",24,false,"lm")}
   ${route}${marks}${M?memLayer(M):""}<g id="dot" style="display:none"><circle r="15" style="fill:var(--hot)" stroke="#fff" stroke-width="4"/></g></svg>
-  <figcaption><span class="lg"><i class="lgd"></i>舞台（顏色同卡片）</span>${P.length?'<span class="lg"><i class="lgd on"></i>你行程裡的舞台</span><span class="lg"><i class="lgr"></i>移動路線</span>':""}${M&&M.length?'<span class="lg"><i class="lgm">小</i>團員（暱稱第一個字）</span>':""}<br>依官方 2026 場地圖簡化，距離為沿路步行估算${TT27.length?"；2027 場地圖公布後會更新":""}。</figcaption></figure>`}
+  <figcaption><span class="lg"><i class="lgd"></i>舞台（顏色同卡片）</span>${P.length?'<span class="lg"><i class="lgd on"></i>你行程裡的舞台</span><span class="lg"><i class="lgr"></i>移動路線</span>':""}${M&&M.length?'<span class="lg"><i class="lgm">小</i>團員（暱稱第一個字）</span>':""}<br>依官方 2026 場地圖簡化，距離為沿路步行估算。</figcaption></figure>`}
 function plan(day,m){
   const F=m?new Set(m.f||[]):favs,K=m?(m.keep||[]):S.keep,pc=m?(m.pace||1):S.pace;
   const L=(SHOWS[day]||[]).filter(s=>F.has(s.id)).sort((x,y)=>x.a-y.a||x.b-y.b);
