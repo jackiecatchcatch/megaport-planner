@@ -714,7 +714,7 @@ function renderMine(el){
   <div class="mine"><h2 class="svh">我的想看 <b>${list.length}</b> 團</h2>
   ${list.length?`<span class="seg" id="mord" aria-label="排序"><button data-mo="add" aria-pressed="${mo==="add"}">最近加入</button><button data-mo="ann" aria-pressed="${mo==="ann"}">公布順序</button></span>
   <ul class="mlist">${list.map(a=>{const sub=subOf(a);return `<li class="mrow" style="--c:${c27(a)}"><i class="mdot" aria-hidden="true"></i><button class="mname" data-mopen="${esc(a.id)}">${esc(a.n)}${sub||a.tag||slotTxt(a)?`<small>${esc([slotTxt(a),a.tag,sub].filter(Boolean).join(" · "))}</small>`:""}</button>${isNew(a)?'<span class="tag new">NEW</span>':""}<button class="mx" data-munfav="${esc(a.id)}" aria-label="取消想看 ${esc(a.n)}">×</button></li>`}).join("")}</ul>
-  ${TT27.length?`<div class="row" style="margin:0 0 10px">${TT27.map(d=>`<button class="btn primary" data-goplan="${d}">${DAY27[d]} 我的行程</button>`).join("")}</div>`:""}<button class="btn${TT27.length?"":" primary"}" id="mkstory">產生想看清單圖，分享到 IG</button>
+  ${TT27.length?`<div class="row" style="margin:0 0 10px">${TT27.map(d=>`<button class="btn primary" data-goplan="${d}">${DAY27[d]} 我的行程</button>`).join("")}</div>`:""}<div class="row" style="margin:0"><button class="btn${TT27.length?"":" primary"}" id="mkstory">產生想看清單圖，分享到 IG</button><button class="btn" id="mkrecap">${new Date()>=FEST_END?"我的大港回顧":"我的大港（目前為止）"}</button></div>
   <p class="mute" style="font-size:13px">點團名可以試聽。${TT27.length?"想看的團已經照時間表排進行程，撞場和步行時間都在「我的行程」。":"時間表公布後，這份清單會直接變成你的趕場行程，撞場的會標出來。"}</p>`
   :`<p class="mute">還沒有想看的團。在卡片上按「♡ 想看」，或去盲聽挖寶，喜歡的團都會收在這裡。</p><button class="btn primary" id="mgo">去盲聽挖寶</button>`}
   </div>`;
@@ -963,6 +963,7 @@ function showFrame(){BL.mo&&BL.mo.disconnect();BL.mo=null;$("#bplay [aria-hidden
 function revealBlind(want){
   const a=BL.cur;if(!a||BL.rev)return;BL.rev=true;BL.want=want;seen.add(a.id);ls.set("mp26seen",[...seen]);
   discBump("bs-"+a.id);if(want){setFav(a.id,true);BL.w++;discBump("bw-"+a.id)}
+  {const b=ls.get("mp26bstat",{h:[],w:[]});if(!b.h.includes(a.id))b.h.push(a.id);if(want&&!b.w.includes(a.id))b.w.push(a.id);ls.set("mp26bstat",b)}
   $("#bmask")?.remove();showFrame();
   $("#bhead").innerHTML=`<span class="tags">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}${isNew(a)?'<span class="tag new">NEW</span>':""}</span><b class="bname">${esc(a.n)}</b>${a.ft?`<span class="cf">${esc(a.ft)}</span>`:""}<span class="mute">${want?"♥ 已加入想看":"這團先跳過，之後在卡片牆也找得到"}</span>`;
   $("#bact").innerHTML=`<button class="btn primary" id="blnext">繼續盲聽 →</button><button class="btn" data-open="${esc(a.id)}">看這團的卡片</button>${BL.w&&BL.w%3===0&&want?'<button class="btn" id="mkstory">產生想看清單圖</button>':""}`;
@@ -1131,6 +1132,7 @@ document.addEventListener("click",e=>{
   else if(id==="sinceBlind"){ackSince();BL.prefer=new Set(SINCE);S.view="blind";BL.cur=null;renderBlind();render();scrollTo(0,0)}
   else if(id==="mine27")openMine();
   else if(id==="mkstory")makeStory();
+  else if(id==="mkrecap")makeRecap();
   else if(id==="goblind"){S.view="blind";BL.cur=null;BL.prefer=null;renderBlind();render();scrollTo(0,0)}
   else if(id==="reroll"){rpick=pickRandom();render()}
 });
@@ -1169,17 +1171,62 @@ async function makeStory(){
   const blob=await new Promise(r=>c.toBlob(r,"image/png"));
   if(!blob){toast("圖片產生失敗");return}
   if(SH)URL.revokeObjectURL(SH.url);
-  SH={url:URL.createObjectURL(blob),file:new File([blob],"我的大港想看清單.png",{type:"image/png"})};
+  SH={url:URL.createObjectURL(blob),file:new File([blob],"我的大港想看清單.png",{type:"image/png"}),t:"我的想看清單"};
+  openId="__share";renderPanel();
+}
+/* ---------- 我的大港回顧（2028-vision P1-5） ---------- */
+// 只陳述自己的事實：想看、盲聽、排進行程的場次與時數、走路距離、待最久的舞台。
+const FEST_END=new Date(2027,2,22);
+function recap27(){
+  const fav=L27.filter(a=>favs.has(a.id)).length,b=ls.get("mp26bstat",{h:[],w:[]});
+  const r={fav,heard:b.h.length,bwant:b.w.length,tt:TT27.length>0,shows:0,mins:0,m:0,st:null};
+  const stMin={};
+  for(const d of TT27)for(const x of plan(d)){const w=Math.max(0,x.to-x.from);if(w>0){r.shows++;r.mins+=w;stMin[x.s.st]=(stMin[x.s.st]||0)+w}
+    if(x.walk&&x.walk.w>0)r.m+=meters(x.walk.from,x.walk.to)}
+  const top=Object.entries(stMin).sort((p,q)=>q[1]-p[1])[0];if(top)r.st=top[0];
+  r.steps=Math.round(r.m/0.7);return r}
+async function makeRecap(){
+  const R=recap27(),after=new Date()>=FEST_END;
+  if(!R.fav&&!R.heard){toast("先按幾個想看或去盲聽，回顧才有內容");return}
+  toast("圖片產生中…");
+  try{await Promise.all(['900 80px "Noto Sans TC"','700 40px "Noto Sans TC"','900 80px "Archivo Narrow"'].map(f=>document.fonts.load(f,"大港回顧0123456789")))}catch(e){}
+  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),F='"Noto Sans TC",sans-serif',N=`"Archivo Narrow",${F}`;
+  x.fillStyle="#0c1420";x.fillRect(0,0,W,H);
+  x.save();x.translate(W-300,0);x.transform(1,0,-.25,1,0,0);PAL.forEach((col,i)=>{x.fillStyle=col;x.fillRect(i*30,0,30,170)});x.restore();
+  x.fillStyle="#ffd400";x.font=`700 40px ${F}`;x.fillText("2027 大港開唱・3/20–21 高雄駁二",70,250);
+  x.fillStyle="#fff";x.font=`900 112px ${F}`;x.fillText("我的大港",70,385);
+  x.fillStyle="#9aa6b4";x.font=`700 40px ${F}`;x.fillText(after?"2027 回顧":`目前為止（${new Date().getMonth()+1}/${new Date().getDate()}）`,70,450);
+  const cards=[["想看",R.fav,"團","#ec3e97"]];
+  if(R.heard)cards.push(["盲聽",R.heard,"團",  "#33b3ee",`其中 ${R.bwant} 團聽完想看`]);
+  if(R.tt){cards.push(["排進行程",R.shows,"場","#8dc63f",`共 ${Math.floor(R.mins/60)} 小時 ${R.mins%60} 分`]);
+    cards.push(["趕場走路",R.m,"公尺","#f7b500",`約 ${R.steps.toLocaleString()} 步`]);
+    if(R.st)cards.push(["待最久的舞台",R.st,"",ST[SI[R.st]][1]])}
+  let Y=520;const cw=W-140;
+  for(const [lab,val,unit,col,sub] of cards){const h=sub?230:190;
+    x.fillStyle=col;rr(x,70,Y,cw,h,22);x.fill();const fg=fgOn(col);x.fillStyle=fg;
+    x.font=`700 40px ${F}`;x.fillText(lab,104,Y+66);
+    const big=typeof val==="number"?val.toLocaleString():val;x.font=`900 ${typeof val==="number"?120:96}px ${typeof val==="number"?N:F}`;const bw=x.measureText(big).width;
+    x.fillText(big,104,Y+(sub?172:166));if(unit){x.font=`900 48px ${F}`;x.fillText(unit,104+bw+14,Y+(sub?172:166))}
+    if(sub){x.font=`700 36px ${F}`;x.globalAlpha=.85;x.fillText(sub,104,Y+214);x.globalAlpha=1}
+    Y+=h+26}
+  if(!R.tt){x.fillStyle="#9aa6b4";x.font=`700 36px ${F}`;wrapLines(x,"時間表公布後，這裡會加上你的場次、走路步數和待最久的舞台。",W-140).forEach((l,i)=>x.fillText(l,70,Y+40+i*52))}
+  x.fillStyle="#fff";x.font=`900 48px ${F}`;x.fillText(after?"明年大港見！":"一起去大港！",70,H-140);
+  x.fillStyle="#9aa6b4";x.font=`700 34px ${F}`;x.fillText("用大港趕場機試聽・排行程・揪團",70,H-88);
+  x.font=`700 34px ${N}`;x.fillText("mega-a9c1c.web.app",70,H-44);
+  const blob=await new Promise(r=>c.toBlob(r,"image/png"));
+  if(!blob){toast("圖片產生失敗");return}
+  if(SH)URL.revokeObjectURL(SH.url);
+  SH={url:URL.createObjectURL(blob),file:new File([blob],"我的大港回顧.png",{type:"image/png"}),t:"我的大港回顧",R};
   openId="__share";renderPanel();
 }
 function renderShare(el){
   const canFile=!!(navigator.canShare&&SH&&navigator.canShare({files:[SH.file]}));
-  el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button><h2 class="svh">我的想看清單</h2>
-  <img class="story" src="${SH.url}" alt="我的大港想看清單圖">
-  <div class="row">${canFile?`<button class="btn primary" id="shimg">分享到 IG、LINE…</button>`:""}<a class="btn${canFile?"":" primary"}" id="dlimg" href="${SH.url}" download="我的大港想看清單.png">下載圖片</a></div>
+  el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button><h2 class="svh">${esc(SH.t)}</h2>
+  <img class="story" src="${SH.url}" alt="${esc(SH.t)}圖">
+  <div class="row">${canFile?`<button class="btn primary" id="shimg">分享到 IG、LINE…</button>`:""}<a class="btn${canFile?"":" primary"}" id="dlimg" href="${SH.url}" download="${esc(SH.file.name)}">下載圖片</a></div>
   <p class="mute" style="font-size:13px">iPhone 也可以長按上面的圖片，選「儲存到照片」。發限動時可以把網址貼成連結貼紙。</p>`;
   el.classList.add("v");$("#pclose").onclick=closePanel;
-  const s=$("#shimg");if(s)s.onclick=()=>navigator.share({files:[SH.file],title:"我的大港想看清單",text:"一起去大港！ https://mega-a9c1c.web.app/"}).catch(()=>{});
+  const s=$("#shimg");if(s)s.onclick=()=>navigator.share({files:[SH.file],title:SH.t,text:"一起去大港！ https://mega-a9c1c.web.app/"}).catch(()=>{});
 }
 $("#views").onclick=e=>{const v=e.target.dataset.v;if(v){S.view=v;render();window.scrollTo(0,0)}};
 $("#pace").onclick=e=>{const b=e.target.closest("button");if(b){S.pace=+b.dataset.p;persist();render()}};

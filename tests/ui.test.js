@@ -125,6 +125,17 @@ await p.click('#blwant').catch(()=>{});await W(400);
 const rv=await p.evaluate(()=>JSON.parse(localStorage.mp26seen||'[]'));ok(rv.length===1&&+rv[0].slice(3)>40,'盲聽先放新團 '+rv);
 ok(p.errs.length===0,'新公布提醒沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
 
+// ---------- 我的大港回顧（P1-5）
+p=await page({ls:{mp26favs:['27-1'],mp26bstat:{h:['27-1','27-2','27-5'],w:['27-1']}}});
+await p.click('#mine27');await W(300);await p.click('#mkrecap');await W(2500);
+ok(await p.evaluate(()=>document.querySelector('#pan h2')?.textContent.includes('我的大港回顧')&&document.querySelector('#pan img.story')?.naturalHeight===1920),'產生回顧圖 1080×1920');
+await p.close();
+p=await page({});await p.click('#goblind');await W(800);await p.evaluate(()=>document.querySelector('#blwant')?.click());await W(400);
+ok(await p.evaluate(()=>{const b=JSON.parse(localStorage.mp26bstat||'{}');return b.h?.length===1&&b.w?.length===1}),'盲聽結果累計到回顧用的紀錄');
+await p.evaluate(()=>document.querySelector('#blnext')?.click());await W(400);await p.evaluate(()=>document.querySelector('#blskip')?.click());await W(400);
+ok(await p.evaluate(()=>{const b=JSON.parse(localStorage.mp26bstat);return b.h.length===2&&b.w.length===1}),'跳過的也算聽過、不算想看');
+ok(p.errs.length===0,'回顧沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
+
 // ---------- 2027 時間表（還沒公布時藏起來；?demo27 用假資料演練；錯的行會被抓出來）
 p=await page({});
 ok(await p.evaluate(()=>getComputedStyle(document.querySelector('[data-d="27-0320"]')).display==='none'),'時間表還沒公布：3/20、3/21 分頁藏起來');
