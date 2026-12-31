@@ -136,6 +136,21 @@ await p.evaluate(()=>document.querySelector('#blnext')?.click());await W(400);aw
 ok(await p.evaluate(()=>{const b=JSON.parse(localStorage.mp26bstat);return b.h.length===2&&b.w.length===1}),'跳過的也算聽過、不算想看');
 ok(p.errs.length===0,'回顧沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
 
+// ---------- 朋友想看比對（P1-9）
+p=await page({ls:{mp26favs:['27-1','27-3','27-40','27-12'],mp26name:'小明'}});
+const vs=await p.evaluate(()=>encFav());await p.close();
+p=await page({ls:{mp26favs:['27-1','27-2']}});await p.goto(U+'?c#vs='+encodeURIComponent('小明')+'~'+vs);await W(1000);
+let cp=await p.evaluate(()=>({h:document.querySelector('#pan .mine h2')?.textContent,hs:[...document.querySelectorAll('#pan .mine h3')].map(e=>e.textContent),hash:location.hash}));
+ok(cp.h==='和 小明 比對想看'&&cp.hs[0].includes('一起想看 1')&&cp.hs[1].includes('只有 小明 想看 3')&&cp.hs[2].includes('只有你想看 1'),'打開比對連結：一起 1、對方 3、自己 1 '+cp.hs.join('/'));
+ok(cp.hash===''&&!/vs=/.test(await p.evaluate(()=>location.href)),'比對資料讀完就從網址拿掉');
+await p.click('#pan [data-cmpfav="27-40"]');await W(300);ok(await p.evaluate(()=>JSON.parse(localStorage.mp26favs).includes('27-40')&&document.querySelector('#pan .mine h3').textContent.includes('一起想看 2')),'單團加入想看後重算');
+await p.click('#pan [data-mopen="27-3"]');await W(300);ok((await p.$eval('#pback',e=>e.textContent)).includes('比對結果'),'從比對點團名，返回鍵回比對');
+await p.click('#pback');await W(300);await p.click('#cmpall');await W(300);
+ok(await p.evaluate(()=>['27-1','27-3','27-40','27-12'].every(i=>JSON.parse(localStorage.mp26favs).includes(i))),'全部加入我的想看');
+await p.close();
+p=await page({});await p.goto(U+'?c#vs=x~!!!');await W(600);ok(await p.evaluate(()=>!document.querySelector('#pan .mine')),'壞掉的比對連結不會出錯');
+ok(p.errs.length===0,'比對沒有 JS 錯誤 '+p.errs.join('|'));await p.close();
+
 // ---------- 2027 時間表（還沒公布時藏起來；?demo27 用假資料演練；錯的行會被抓出來）
 p=await page({});
 ok(await p.evaluate(()=>getComputedStyle(document.querySelector('[data-d="27-0320"]')).display==='none'),'時間表還沒公布：3/20、3/21 分頁藏起來');

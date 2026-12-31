@@ -211,7 +211,7 @@ body.gp #views,body.gp .opts,body.gp #note{display:none}
 @media(min-width:900px){.drow{grid-template-columns:minmax(0,1fr) minmax(260px,32%)}.drow .rand{padding:12px 14px}.drow .disc27 .btn{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}}
 .flt27{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 max(4vw,14px) 4px}.flt27 input{flex:1 1 220px;min-width:0;font:16px "Noto Sans TC",sans-serif;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink)}.flt27 input:focus{border-color:var(--ink)}.fch{display:flex;flex-wrap:wrap;gap:6px}.fch button{min-height:38px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:none;color:var(--ink);font:700 14px "Noto Sans TC",sans-serif;cursor:pointer}.fch button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.fch small{font-weight:500;opacity:.7;margin-left:3px}
 .spw{position:relative;margin:0 0 10px;border-radius:12px;background:var(--cell);overflow:hidden}.spw::before{content:"Spotify 載入中…";position:absolute;left:16px;top:16px;font-size:14px;color:var(--mute)}.spw.slow::before{content:"Spotify 載入比較久，也可以用下面的按鈕直接開 Spotify。";right:16px}.spw iframe{position:relative;display:block;margin:0}
-.mine h2{margin:0 0 4px}.mine h2 b{color:var(--hot)}.mlist{list-style:none;margin:10px 0 14px;padding:0;border-top:1px solid var(--line)}.mrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.mdot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c)}.mname{flex:1;min-width:0;text-align:left;font:700 16px "Noto Sans TC",sans-serif;min-height:44px;border:0;background:none;color:var(--ink);cursor:pointer;padding:0;overflow-wrap:anywhere}.mname small{display:block;font-weight:500;font-size:13px;color:var(--mute)}.mrow .tag{flex:none;display:inline-block;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px;background:var(--hot);color:#fff}.mx{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;color:var(--ink);font-size:20px;cursor:pointer}.mx:hover{border-color:var(--hot);color:var(--hot)}.mine .seg button{font-size:14px;min-height:38px;padding:0 12px}.pback{margin:0 0 10px}
+.mine h2{margin:0 0 4px}.mine h3{margin:18px 0 0;font-size:17px}.mine h3 b{color:var(--hot)}.mrow .btn{flex:none;min-height:40px;font-size:14px;padding:0 10px}.mine h2 b{color:var(--hot)}.mlist{list-style:none;margin:10px 0 14px;padding:0;border-top:1px solid var(--line)}.mrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.mdot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c)}.mname{flex:1;min-width:0;text-align:left;font:700 16px "Noto Sans TC",sans-serif;min-height:44px;border:0;background:none;color:var(--ink);cursor:pointer;padding:0;overflow-wrap:anywhere}.mname small{display:block;font-weight:500;font-size:13px;color:var(--mute)}.mrow .tag{flex:none;display:inline-block;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px;background:var(--hot);color:#fff}.mx{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;color:var(--ink);font-size:20px;cursor:pointer}.mx:hover{border-color:var(--hot);color:var(--hot)}.mine .seg button{font-size:14px;min-height:38px;padding:0 12px}.pback{margin:0 0 10px}
 #mine27 b{margin-left:4px}
 .yr{display:inline-block;vertical-align:middle;margin-left:10px;font-size:15px;font-weight:900;background:var(--hot);color:#fff;padding:2px 10px;border-radius:999px;letter-spacing:0}
 .rand{margin:14px max(4vw,14px) 0;padding:12px 14px;border-radius:12px;border:2px solid var(--c);display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -691,9 +691,10 @@ function renderPanel(){
   if(openId==="__share"){if(SH)renderShare(el);return}
   if(openId==="__priv"){renderPriv(el);return}
   if(openId==="__mine"){renderMine(el);return}
+  if(openId==="__cmp"){if(CMP)renderCmp(el);return}
   const s=BYID[openId],y=s.day==="2027",c=y?c27(s):ST[SI[s.st]][1],on=favs.has(s.id),ids=y?s.sp:(SPOT[s.n]||[]);
   const q=s.n.replace(/\s*\[[A-Z]+\]/,"").split(/ ft\. | × | & | \+ /)[0];
-  el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>${panBack?`<button class="btn pback" id="pback">← 我的想看</button>`:""}
+  el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>${panBack?`<button class="btn pback" id="pback">← ${panBack==="__cmp"?"比對結果":"我的想看"}</button>`:""}
   <div class="cover" style="--c:${c};--fg:${fgOn(c)}"><i class="disc"></i><div class="sleeve"><span class="cv-st">${y?"2027 已公布":esc(s.st)}</span><span class="cv-n">${esc(s.n)}${y&&subOf(s)?`<small>${esc(subOf(s))}</small>`:""}</span><span class="cv-t t">${y?(slotTxt(s)||"3/20–21・時間表未公布"):`${s.day.slice(0,2)}/${s.day.slice(2)} ${hm(s.a)}–${hm(s.b)}`}</span></div></div>
   <div class="prow"><button class="btn fav${on?" on":""}" id="pfav">${on?(y?"♥ 想看":"♥ 已在行程裡"):(y?"♡ 想看":"♡ 加入行程")}</button><span class="mute" id="pcnt"${cst==="off"?' title="目前連不到人數資料"':""}>${PPL} 擁擠人數 ${cntTxt(s.id)}</span></div>
   ${!navigator.onLine?`<p class="warnp">離線中，連上網路才能試聽。</p>`:ids.length?ids.map((a,i)=>`<div class="spw" style="height:${i?152:352}px"><iframe class="spf" src="https://open.spotify.com/embed/artist/${encodeURIComponent(a)}?utm_source=generator" height="${i?152:352}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify 試聽"></iframe></div>`).join(""):`<p class="mute">Spotify 上找不到這場。DJ、講座和特別企劃常常沒有上架。</p>`}
@@ -702,7 +703,33 @@ function renderPanel(){
   ${y?repBox(s.id):""}`;
   el.classList.add("v");
   el.querySelectorAll(".spw").forEach(w=>{const f=w.querySelector("iframe"),h=setTimeout(()=>w.classList.add("slow"),10000);f.addEventListener("load",()=>{clearTimeout(h);w.classList.remove("slow")},{once:true})});
-  $("#pfav").onclick=()=>toggleFav(s.id);$("#pclose").onclick=closePanel;if(panBack)$("#pback").onclick=openMine;if(y)bindRep(s.id);
+  $("#pfav").onclick=()=>toggleFav(s.id);$("#pclose").onclick=closePanel;if(panBack)$("#pback").onclick=panBack==="__cmp"?()=>{panBack=false;openId="__cmp";renderPanel()}:openMine;if(y)bindRep(s.id);
+}
+/* ---------- 朋友想看比對（2028-vision P1-9） ---------- */
+// 想看清單編成位元：第 N 位＝27-N，轉 base64url。
+function encFav(){const ns=L27.filter(a=>favs.has(a.id)).map(a=>+a.id.slice(3)),mx=Math.max(0,...ns),by=new Uint8Array(Math.ceil((mx+1)/8));
+  for(const n of ns)by[n>>3]|=1<<(n&7);return btoa(String.fromCharCode(...by)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function decFav(t){const b=atob(t.replace(/-/g,"+").replace(/_/g,"/")),out=[];for(let i=0;i<b.length;i++)for(let k=0;k<8;k++)if(b.charCodeAt(i)>>k&1){const id="27-"+(i*8+k);if(BYID[id])out.push(id)}return out}
+async function shareCmp(){
+  if(!L27.some(a=>favs.has(a.id))){toast("先按幾個想看再分享");return}
+  const u=location.origin+location.pathname+"#vs="+encodeURIComponent((G.name||"").slice(0,16))+"~"+encFav(),txt="看看我們大港想看的團有哪些一樣：";
+  if(navigator.share){try{await navigator.share({title:"比對大港想看",text:txt,url:u});return}catch(e){if(e&&e.name==="AbortError")return}}
+  navigator.clipboard.writeText(txt+u).then(()=>toast("比對連結已複製，貼給朋友"),()=>toast("無法複製"))}
+function renderCmp(el){
+  const M=Object.fromEntries(L27.map(a=>[a.id,a])),their=new Set(CMP.ids),mine=new Set(L27.filter(a=>favs.has(a.id)).map(a=>a.id));
+  const both=L27.filter(a=>their.has(a.id)&&mine.has(a.id)),onlyT=L27.filter(a=>their.has(a.id)&&!mine.has(a.id)),onlyM=L27.filter(a=>mine.has(a.id)&&!their.has(a.id));
+  const byTime=l=>[...l].sort((a,b)=>{const x=BYID[a.id].slot,y=BYID[b.id].slot;return x&&y?(x.day<y.day?-1:x.day>y.day?1:x.a-y.a):x?-1:y?1:0});
+  const row=(a,btn)=>{const sub=[slotTxt(a),a.tag,subOf(a)].filter(Boolean).join(" · ");return `<li class="mrow" style="--c:${c27(a)}"><i class="mdot" aria-hidden="true"></i><button class="mname" data-mopen="${esc(a.id)}">${esc(a.n)}${sub?`<small>${esc(sub)}</small>`:""}</button>${btn||""}</li>`};
+  const nm=esc(CMP.name);
+  el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>
+  <div class="mine"><h2 class="svh">和 ${nm} 比對想看</h2>
+  <p class="mute">${nm} 想看 ${their.size} 團，你想看 ${mine.size} 團。</p>
+  <h3>一起想看 <b>${both.length}</b> 團</h3>${both.length?`<ul class="mlist">${byTime(both).map(a=>row(a)).join("")}</ul>${TT27.length?`<p class="mute" style="font-size:13px">照演出時間排，可以約好一起去。</p>`:""}`:`<p class="mute">還沒有一樣的，看看下面 ${nm} 想看的團吧。</p>`}
+  <h3>只有 ${nm} 想看 <b>${onlyT.length}</b> 團</h3>${onlyT.length?`<ul class="mlist">${onlyT.map(a=>row(a,`<button class="btn" data-cmpfav="${esc(a.id)}" aria-label="想看 ${esc(a.n)}">♡ 想看</button>`)).join("")}</ul><button class="btn" id="cmpall">全部加入我的想看</button>`:`<p class="mute">沒有。</p>`}
+  <h3>只有你想看 <b>${onlyM.length}</b> 團</h3>${onlyM.length?`<ul class="mlist">${onlyM.map(a=>row(a)).join("")}</ul>`:`<p class="mute">沒有。</p>`}
+  <button class="btn primary" id="cmpshare" style="margin-top:12px">把我的想看傳回給 ${nm}</button>
+  <p class="mute" style="font-size:13px">比對資料只在連結裡，不會上傳。</p></div>`;
+  el.classList.add("v");$("#pclose").onclick=closePanel;
 }
 /* ---------- 我的想看：看、刪、分享 ---------- */
 let panBack=false;
@@ -714,7 +741,7 @@ function renderMine(el){
   <div class="mine"><h2 class="svh">我的想看 <b>${list.length}</b> 團</h2>
   ${list.length?`<span class="seg" id="mord" aria-label="排序"><button data-mo="add" aria-pressed="${mo==="add"}">最近加入</button><button data-mo="ann" aria-pressed="${mo==="ann"}">公布順序</button></span>
   <ul class="mlist">${list.map(a=>{const sub=subOf(a);return `<li class="mrow" style="--c:${c27(a)}"><i class="mdot" aria-hidden="true"></i><button class="mname" data-mopen="${esc(a.id)}">${esc(a.n)}${sub||a.tag||slotTxt(a)?`<small>${esc([slotTxt(a),a.tag,sub].filter(Boolean).join(" · "))}</small>`:""}</button>${isNew(a)?'<span class="tag new">NEW</span>':""}<button class="mx" data-munfav="${esc(a.id)}" aria-label="取消想看 ${esc(a.n)}">×</button></li>`}).join("")}</ul>
-  ${TT27.length?`<div class="row" style="margin:0 0 10px">${TT27.map(d=>`<button class="btn primary" data-goplan="${d}">${DAY27[d]} 我的行程</button>`).join("")}</div>`:""}<div class="row" style="margin:0"><button class="btn${TT27.length?"":" primary"}" id="mkstory">產生想看清單圖，分享到 IG</button><button class="btn" id="mkrecap">${new Date()>=FEST_END?"我的大港回顧":"我的大港（目前為止）"}</button></div>
+  ${TT27.length?`<div class="row" style="margin:0 0 10px">${TT27.map(d=>`<button class="btn primary" data-goplan="${d}">${DAY27[d]} 我的行程</button>`).join("")}</div>`:""}<div class="row" style="margin:0"><button class="btn${TT27.length?"":" primary"}" id="mkstory">產生想看清單圖，分享到 IG</button><button class="btn" id="cmpshare">和朋友比對想看</button><button class="btn" id="mkrecap">${new Date()>=FEST_END?"我的大港回顧":"我的大港（目前為止）"}</button></div>
   <p class="mute" style="font-size:13px">點團名可以試聽。${TT27.length?"想看的團已經照時間表排進行程，撞場和步行時間都在「我的行程」。":"時間表公布後，這份清單會直接變成你的趕場行程，撞場的會標出來。"}</p>`
   :`<p class="mute">還沒有想看的團。在卡片上按「♡ 想看」，或去盲聽挖寶，喜歡的團都會收在這裡。</p><button class="btn primary" id="mgo">去盲聽挖寶</button>`}
   </div>`;
@@ -734,6 +761,8 @@ function renderPriv(el){
   <p>存你的想看清單、撞場選擇和人潮設定。知道代碼的人就能讀到這些內容，所以別把代碼貼在公開的地方。</p>
   <h3>Google 登入</h3>
   <p>只用來把存檔綁在你的帳號上。Firebase 的登入系統會記錄你的 Google 帳號 email 和名稱，只有維護的人在後台看得到，其他使用者看不到；存檔資料裡只有帳號編號和存檔內容。</p>
+  <h3>和朋友比對想看</h3>
+  <p>比對連結裡帶著你的暱稱和想看清單，拿到連結的人都看得到；資料只在連結裡，不會上傳到雲端。</p>
   <h3>揪團</h3>
   <ul><li>同團的人看得到你的暱稱、想看的團、打卡的舞台。</li>
   <li>開了 GPS 才會分享位置（大約位置、精確度、時間），只有同團的人看得到；關掉 GPS 後就不再分享，雲端的位置也會清掉。</li>
@@ -766,7 +795,7 @@ function bindRep(id){
     send.disabled=true;send.textContent="送出中…";
     try{await MP.remote.report(id,t,m);repDone.add(id);ls.set("mp26rep",[...repDone]);toast("收到了，謝謝回報");if(openId===id)renderPanel()}
     catch(e){toast("送出失敗，稍後再試");send.disabled=false;send.textContent="送出"}}}
-function openPanel(id,back){if(!BYID[id])return;panBack=!!back;openId=id;if(id.startsWith("27-")&&!opened.has(id)){opened.add(id);discBump("op-"+id)}renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));document.querySelector(`.b[data-id="${CSS.escape(id)}"],.card[data-id="${CSS.escape(id)}"]`)?.classList.add("sel")}
+function openPanel(id,back){if(!BYID[id])return;panBack=back||false;openId=id;if(id.startsWith("27-")&&!opened.has(id)){opened.add(id);discBump("op-"+id)}renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));document.querySelector(`.b[data-id="${CSS.escape(id)}"],.card[data-id="${CSS.escape(id)}"]`)?.classList.add("sel")}
 function closePanel(){openId=null;panBack=false;renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"))}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openId)closePanel()});
 /* ---------- 存檔：存檔碼 + Google 登入 ---------- */
@@ -853,6 +882,9 @@ const G={gps:false,me:null,wid:null,sent:null,code:ls.get("mp26grp",null),name:l
 if(typeof G.code!=="string"||!/^[2-9A-HJKMNP-Z]{6}$/.test(G.code))G.code=null;
 if(!G.ck||typeof G.ck.st!=="number")G.ck={st:-1,t:0};
 if(!S.gday||!SHOWS[S.gday]||(TT27.length&&!TT27.includes(S.gday)))S.gday=TT27[0]||"0321";
+// 朋友想看比對：#vs=暱稱~想看編碼（資料只在連結裡，不經過伺服器）
+let CMP=null;
+{const m=location.hash.match(/^#vs=([^~]{0,60})~([A-Za-z0-9_-]{1,80})$/);if(m){try{CMP={name:decodeURIComponent(m[1]).slice(0,16)||"朋友",ids:decFav(m[2])}}catch(e){}history.replaceState(null,"",location.pathname+location.search)}}
 {const m=location.hash.match(/^#join-([2-9A-HJKMNP-Za-hjkmnp-z]{6})$/);if(m){G.pending=m[1].toUpperCase();S.view="group";history.replaceState(null,"",location.pathname)}}
 const CKMIN=90,ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?"剛剛":m<60?m+" 分前":Math.floor(m/60)+" 小時前"};
 const ckFresh=(ck,t)=>ck>=0&&Date.now()-t<CKMIN*6e4;
@@ -1124,7 +1156,8 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#f27clr")){F27={q:"",tag:"",nw:false,mine:false,since:false};const q=$("#q27");if(q)q.value="";refresh27();return}
   const mo=e.target.closest("#mord [data-mo]");if(mo){S.mo=mo.dataset.mo;ls.set("mp26set",S);renderPanel();return}
   const gp=e.target.closest("[data-goplan]");if(gp){closePanel();S.day=gp.dataset.goplan;S.view="plan";render();scrollTo(0,0);return}
-  const mp=e.target.closest("[data-mopen]");if(mp){openPanel(mp.dataset.mopen,true);return}
+  const mp=e.target.closest("[data-mopen]");if(mp){openPanel(mp.dataset.mopen,openId==="__cmp"?"__cmp":true);return}
+  const cf=e.target.closest("[data-cmpfav]");if(cf){setFav(cf.dataset.cmpfav,true);render();return}
   const mu=e.target.closest("[data-munfav]");if(mu){setFav(mu.dataset.munfav,false);render();$("#pan .mx,#pan #mgo")?.focus();return}
   const id=e.target.closest("button")?.id;
   if(id==="sinceOk"){ackSince();render()}
@@ -1133,6 +1166,8 @@ document.addEventListener("click",e=>{
   else if(id==="mine27")openMine();
   else if(id==="mkstory")makeStory();
   else if(id==="mkrecap")makeRecap();
+  else if(id==="cmpshare")shareCmp();
+  else if(id==="cmpall"&&CMP){for(const i of CMP.ids)if(!favs.has(i))setFav(i,true);toast("已全部加入想看");render()}
   else if(id==="goblind"){S.view="blind";BL.cur=null;BL.prefer=null;renderBlind();render();scrollTo(0,0)}
   else if(id==="reroll"){rpick=pickRandom();render()}
 });
@@ -1242,6 +1277,7 @@ $("#play").onclick=()=>{
 new ResizeObserver(()=>placeNow()).observe(document.body);
 for(const id of favs)counts[id]=1;
 render();renderSaveBtn();renderGrpBtn();
+if(CMP){openId="__cmp";renderPanel()}
 if(ls.get("mp26gps",false)&&G.code)startGPS();
 
 }
