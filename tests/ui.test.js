@@ -69,7 +69,7 @@ p=await page({set:{s27:'crowd'},ls:{mp26cc:{'27-9':5,'27-3':3}}});
 const ids=()=>p.evaluate(()=>[...document.querySelectorAll('#cards27 .card')].map(c=>c.dataset.id));
 await p.type('#q27','洪榮宏');await W(200);
 let r=await ids();ok(r.length===2&&r.includes('27-7')&&r.includes('27-38'),'搜尋「洪榮宏」找到個人場和合演（含 ft.）');
-ok(await p.evaluate(()=>document.querySelector('.card[data-id="27-7"] .cf').textContent.includes('另與黃奇斌')&&document.querySelector('.card[data-id="27-38"] .cf').textContent.includes('另有個人場')),'洪榮宏兩張卡都標清楚是不同場');
+ok(await p.evaluate(()=>document.querySelector('.card[data-id="27-7"] .cf').textContent.includes('另與黃奇斌')&&document.querySelector('.card[data-id="27-38"] .cf').textContent.trim()==='ft. 洪榮宏'),'洪榮宏個人場有標示，合演卡只寫 ft.');
 ok(await p.evaluate(()=>document.activeElement.id==='q27'),'打字時輸入框不失焦');
 ok((await p.$eval('#n27',e=>e.textContent)).includes('符合 2 組'),'顯示符合幾組');
 await p.type('#q27','zzzz');await W(200);ok(await p.evaluate(()=>!!document.querySelector('#f27clr')),'沒結果時有清除鈕');
