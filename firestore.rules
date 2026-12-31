@@ -38,6 +38,17 @@ service cloud.firestore {
                     && request.resource.data[request.resource.data._k] - resource.data.get(request.resource.data._k, 0) == 1
                     && request.resource.data.keys().size() < 400;
     }
+    // 資料有誤回報：只能新增，前端讀不到、不能改。到 Firebase 主控台看。
+    match /reports/{rid} {
+      allow read, update, delete: if false;
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(['k', 't', 'm', 'at'])
+                    && request.resource.data.keys().hasAll(['k', 't', 'm', 'at'])
+                    && validKey(request.resource.data.k) && request.resource.data.k.matches('^27-.*')
+                    && request.resource.data.t in ['name', 'tag', 'sp', 'other']
+                    && request.resource.data.m is string && request.resource.data.m.size() <= 200
+                    && request.resource.data.at == request.time;
+    }
     // 存檔碼：知道代碼的人才讀得到（不能列出全部）。
     match /saves/{code} {
       allow get: if validCode(code);

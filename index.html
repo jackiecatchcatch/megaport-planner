@@ -97,6 +97,7 @@ body.gv{padding-bottom:0}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
 .lk{all:unset;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .lk:focus-visible{outline:3px solid #00a0e9}
+.rep{margin-top:18px;border-top:1px solid var(--line);padding-top:10px;font-size:14px}.rep summary{cursor:pointer;color:var(--mute);min-height:32px;line-height:32px}.rep fieldset{border:0;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px}.rep label{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}.rep label:has(input:checked){border-color:var(--ink);font-weight:700}.rep textarea{width:100%;box-sizing:border-box;font:16px "Noto Sans TC",sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}.rep .btn{margin-top:8px}
 .pan{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--bg);border-left:3px solid var(--ink);padding:16px 18px 40px;overflow-y:auto;transform:translateX(105%);transition:transform .25s;box-shadow:-8px 0 30px #0003}
 .pan.v{transform:none}
 .pan .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:24px;cursor:pointer;z-index:2}
@@ -249,6 +250,7 @@ body.no26.gp .sim{display:none}body.no26.gp{padding-bottom:24px}
 :root[data-theme=dark]{--tilef:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
 .story{display:block;width:100%;max-width:320px;border-radius:12px;box-shadow:0 8px 24px #0006;margin:10px 0 12px}
 @media(max-width:600px){.tools27 .row{width:100%}.tools27 .row .btn{flex:1}.story{max-width:62vw;margin:8px auto 12px}}
+.flink{border:0;background:none;padding:0 0 0 .5em;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:32px}.priv h3{font-size:16px;margin:18px 0 4px}.priv p,.priv li{font-size:14px;line-height:1.75}.priv ul{padding-left:1.2em;margin:4px 0}
 .foot{margin-top:40px;font-size:13px;color:var(--mute)}.foot div{padding:14px max(4vw,14px) 24px;max-width:60em}.foot b{color:var(--ink)}
 body.gv .foot,body.no26.gp .foot{margin-bottom:0}
 .toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
@@ -274,7 +276,7 @@ body.gv .foot,body.no26.gp .foot{margin-bottom:0}
 </div>
 <div class="note" id="note">2026 年官方時間表（megaportfest.com），先拿來練習。步行時間依官方場地圖的路線估算（南霸天到海龍王最遠，約 25 分）；撞場時到「我的行程」可以選要看完還是先走。</div>
 <main id="main"></main>
-<footer class="foot"><i class="stripe" aria-hidden="true"></i><div><b>大港趕場機</b>是粉絲自製的非官方工具，與大港開唱主辦單位無關。卡司依官方公布整理（更新至 <span id="fdate"></span>），試聽來自 Spotify，覓食資料為 2024 年媒體報導；一切以官方公告為準。</div></footer>
+<footer class="foot"><i class="stripe" aria-hidden="true"></i><div><b>大港趕場機</b>是粉絲自製的非官方工具，與大港開唱主辦單位無關。卡司依官方公布整理（更新至 <span id="fdate"></span>），試聽來自 Spotify，覓食資料為 2024 年媒體報導；一切以官方公告為準。<button class="flink" id="privbtn">隱私與資料</button></div></footer>
 <div class="sim">
   <button class="play" id="play" aria-label="播放模擬">▶</button>
   <input type="range" id="clock" min="750" max="1320" step="5" value="780" aria-label="模擬時間">
@@ -591,6 +593,7 @@ function renderPanel(){
   const el=$("#pan");$("#scrim").classList.toggle("v",!!openId);document.body.classList.toggle("lock",!!openId);if(!openId){el.classList.remove("v");return}
   if(openId==="__save"){renderSave(el);return}
   if(openId==="__share"){if(SH)renderShare(el);return}
+  if(openId==="__priv"){renderPriv(el);return}
   const s=BYID[openId],y=s.day==="2027",c=y?c27(s):ST[SI[s.st]][1],on=favs.has(s.id),ids=y?s.sp:(SPOT[s.n]||[]);
   const q=s.n.replace(/\s*\[[A-Z]+\]/,"").split(/ ft\. | × | & | \+ /)[0];
   el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>
@@ -598,10 +601,56 @@ function renderPanel(){
   <div class="prow"><button class="btn fav${on?" on":""}" id="pfav">${on?(y?"♥ 想看":"♥ 已在行程裡"):(y?"♡ 想看":"♡ 加入行程")}</button><span class="mute"${cst==="off"?' title="目前連不到人數資料"':""}>${PPL} 擁擠人數 ${cntTxt(s.id)}</span></div>
   ${ids.length?ids.map((a,i)=>`<iframe class="spf" src="https://open.spotify.com/embed/artist/${encodeURIComponent(a)}?utm_source=generator" height="${i?152:352}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify 試聽"></iframe>`).join(""):`<p class="mute">Spotify 上找不到這場。DJ、講座和特別企劃常常沒有上架。</p>`}
   <p><a class="btn" href="https://open.spotify.com/search/${encodeURIComponent(q)}" target="_blank" rel="noopener">在 Spotify 搜尋「${esc(q)}」</a></p>
-  ${ids.length?`<p class="mute" style="font-size:13px">歌單由 Spotify 依名稱比對，如果不是同一團請用上面的搜尋。</p>`:""}`;
+  ${ids.length?`<p class="mute" style="font-size:13px">歌單由 Spotify 依名稱比對，如果不是同一團請用上面的搜尋。</p>`:""}
+  ${y?repBox(s.id):""}`;
   el.classList.add("v");
-  $("#pfav").onclick=()=>toggleFav(s.id);$("#pclose").onclick=closePanel;
+  $("#pfav").onclick=()=>toggleFav(s.id);$("#pclose").onclick=closePanel;if(y)bindRep(s.id);
 }
+/* ---------- 隱私與資料 ---------- */
+function renderPriv(el){
+  el.innerHTML=`<button class="x" id="pclose" aria-label="關閉">×</button>
+  <div class="priv"><h2 class="svh">隱私與資料</h2>
+  <p>大港趕場機是粉絲自製的非官方工具，與大港開唱主辦單位無關。沒有廣告，也沒有放分析或追蹤程式。下面列出每個功能會存什麼、存在哪裡。</p>
+  <h3>只存在這台手機</h3>
+  <p>想看清單、我想吃、撞場選擇、顯示設定都存在瀏覽器裡。清除瀏覽器資料就會消失，所以才有存檔功能。</p>
+  <h3>想看與擁擠人數</h3>
+  <p>按想看時，網站會給這台瀏覽器一個匿名帳號（沒有名字或 email），記下「這個匿名帳號想看哪一團」，確保每人每團只算一次。大家看到的只有每團的總人數，看不到是誰按的。</p>
+  <h3>存檔碼</h3>
+  <p>存你的想看清單、撞場選擇和人潮設定。知道代碼的人就能讀到這些內容，所以別把代碼貼在公開的地方。</p>
+  <h3>Google 登入</h3>
+  <p>只用來把存檔綁在你的帳號上。雲端只存帳號編號和存檔內容；你的名字只顯示在這台手機上，不會存到雲端。</p>
+  <h3>揪團</h3>
+  <ul><li>同團的人看得到你的暱稱、想看的團、打卡的舞台。</li>
+  <li>開了 GPS 才會分享位置（大約位置、精確度、時間），只有同團的人看得到；關掉 GPS 後就不再分享，雲端的位置也會清掉。</li>
+  <li>離開團就會刪除你在團裡的資料。</li></ul>
+  <h3>使用統計</h3>
+  <p>只算「每團被打開試聽、盲聽揭曉、盲聽後想看」各幾次，用來改進推薦，不記錄是誰。</p>
+  <h3>資料有誤回報</h3>
+  <p>只存你選的問題類型、補充說明和時間，不存帳號。只有維護的人看得到。</p>
+  <h3>第三方服務</h3>
+  <p>資料存在 Google Firebase。試聽播放器由 Spotify 提供，即時地圖的底圖來自 OpenStreetMap；使用這些功能時，它們會依各自的隱私政策處理連線資料。</p>
+  </div>`;
+  el.classList.add("v");$("#pclose").onclick=closePanel;
+}
+$("#privbtn").onclick=()=>{openId="__priv";renderPanel()};
+/* ---------- 資料有誤回報：存 Firestore reports，前端讀不到 ---------- */
+const REPT=[["name","團名寫錯"],["tag","國別標錯"],["sp","試聽不是這團"],["other","其他"]];
+const repDone=new Set(ls.get("mp26rep",[]));
+function repBox(id){
+  if(repDone.has(id))return `<p class="rep mute" id="repok">已收到你的回報，謝謝。</p>`;
+  return `<details class="rep" id="rep"><summary>資料有誤？</summary>
+  <fieldset><legend class="mute" style="font-size:13px;padding:0;margin-bottom:4px">哪裡不對</legend>${REPT.map(([v,t])=>`<label><input type="radio" name="rept" value="${v}">${t}</label>`).join("")}</fieldset>
+  <textarea id="repm" rows="2" maxlength="200" placeholder="補充說明（選填），例如正確的 Spotify 連結"></textarea>
+  <button class="btn" id="repsend" disabled>送出</button></details>`}
+function bindRep(id){
+  const box=$("#rep");if(!box)return;const send=$("#repsend");
+  box.addEventListener("change",()=>{send.disabled=!box.querySelector("input[name=rept]:checked")});
+  send.onclick=async()=>{
+    const t=box.querySelector("input[name=rept]:checked")?.value,m=$("#repm").value.trim().slice(0,200);if(!t)return;
+    if(!MP.remote?.report){toast("目前連不到伺服器，稍後再試");return}
+    send.disabled=true;send.textContent="送出中…";
+    try{await MP.remote.report(id,t,m);repDone.add(id);ls.set("mp26rep",[...repDone]);toast("收到了，謝謝回報");if(openId===id)renderPanel()}
+    catch(e){toast("送出失敗，稍後再試");send.disabled=false;send.textContent="送出"}}}
 function openPanel(id){if(!BYID[id])return;openId=id;if(id.startsWith("27-")&&!opened.has(id)){opened.add(id);discBump("op-"+id)}renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));document.querySelector(`.b[data-id="${CSS.escape(id)}"],.card[data-id="${CSS.escape(id)}"]`)?.classList.add("sel")}
 function closePanel(){openId=null;renderPanel();document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"))}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openId)closePanel()});
@@ -1018,7 +1067,7 @@ if(cfg&&cfg.apiKey){
   try{
     const V="10.12.2";
     const {initializeApp}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-    const {getFirestore,doc,onSnapshot,setDoc,getDoc,increment,writeBatch,connectFirestoreEmulator}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+    const {getFirestore,doc,onSnapshot,setDoc,getDoc,increment,writeBatch,addDoc,collection:col0,serverTimestamp,connectFirestoreEmulator}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
     const app=initializeApp(cfg),db=getFirestore(app);
     // 只有本機網址加 ?emu 才連模擬器（測試用，線上不會觸發）
     const EMU=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&/[?&]emu\b/.test(location.search);
@@ -1033,7 +1082,8 @@ if(cfg&&cfg.apiKey){
     window.MP.remote={
       bump:async(id,d)=>{const uid=await uidNow(),m=doc(db,"marks",uid+"_"+id);let has=false;try{has=(await getDoc(m)).exists()}catch(e){}
         if(d>0===has)return;const b=writeBatch(db);d>0?b.set(m,{k:id}):b.delete(m);b.set(ref,{[id]:increment(d>0?1:-1),_k:id},{merge:true});return b.commit()},
-      disc:k=>setDoc(dref,{[k]:increment(1),_k:k},{merge:true})};
+      disc:k=>setDoc(dref,{[k]:increment(1),_k:k},{merge:true}),
+      report:async(k,t,m)=>{await uidNow();return addDoc(col0(db,"reports"),{k,t,m,at:serverTimestamp()})}};
     const {collection,deleteDoc}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
     const auth=auth0;let unC=null,unU=null,unG=null;
     const mapU=u=>u&&!u.isAnonymous?{uid:u.uid,name:u.displayName||u.email||"Google 帳號"}:null;

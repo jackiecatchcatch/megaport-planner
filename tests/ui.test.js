@@ -63,4 +63,16 @@ const served=[1];for(let i=0;i<D.n+3;i++){const nx=await p.$('#blnext');if(!nx)b
 const seen=await p.evaluate(()=>JSON.parse(localStorage.mp26seen));ok(seen.length===D.blind&&new Set(seen).size===seen.length,`盲聽 ${D.blind} 團不重複（${seen.length}）`);
 ok(await p.evaluate(()=>document.body.innerText.includes('聽過一輪了')),'聽完一輪有提示');
 ok(p.errs.length===0,'發現／盲聽沒有 JS 錯誤 '+p.errs.join('|'));
+// ---------- 隱私頁、回報入口
+p=await page({});
+await p.click('#privbtn');await W(400);
+ok(await p.evaluate(()=>document.querySelector('#pan.v .priv')?.innerText.includes('GPS')),'頁尾「隱私與資料」打開說明');
+await p.click('#pclose');await W(500);
+await p.click('.card[data-id="27-12"] .cov');await W(400);
+ok(await p.evaluate(()=>!!document.querySelector('#pan.v #rep')&&document.querySelector('#repsend').disabled),'抽屜有「資料有誤？」且沒選類型不能送');
+await p.evaluate(()=>{document.querySelector('#rep').open=true});await p.click('#rep input[value="tag"]');
+await p.click('#repsend');await W(300);
+ok((await p.$eval('#toast',e=>e.textContent)).includes('連不到'),'連不到伺服器時回報有提示');
+await p.screenshot({path:process.env.SHOT||'/dev/null'}).catch(()=>{});
+ok(p.errs.length===0,'隱私／回報沒有 JS 錯誤 '+p.errs.join('|'));
 console.log(`\n${pass} 通過，${fail} 失敗`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(1)});

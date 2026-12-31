@@ -102,6 +102,7 @@ checkout muse/discovery-handoff branch，讀 docs/discovery-handoff.md。
   - `BT`：每團盲聽用的代表曲（Spotify track id），Radiohand 沒有作品所以不進盲聽。
   - `wantCount` 不存資料，執行時讀即時人數；另外快取在 localStorage `mp26cc`，讓發現順序在人數回來前就能排好、不跳動。
   - 本機紀錄：`mp26seen`（盲聽已揭曉）、`mp26rand`（隨機一團最近 12 次）。
-- **盲聽不露名**：Spotify 播放器上蓋兩塊遮罩，只留右下角播放鍵可按；揭曉時拿掉遮罩、不重載播放器，音樂不中斷。
+- **盲聽不露名**：用 Spotify iFrame API 控制播放器，整個播放器被遮住，播放鍵和進度條是我們自己畫的（手機上 Spotify 播放鍵的位置不固定，原本「挖洞」的做法按不到）。播放器的 iframe 標題改成中性的「盲聽播放器」並對螢幕閱讀器隱藏，揭曉後才恢復，避免讀出團名。揭曉時拿掉遮罩、不重載播放器，音樂不中斷。（2026-12-27 更新）
+- **後續新增（2026-12-31）**：抽屜加「資料有誤？」回報，存在 Firestore `reports`（只能新增、前端讀不到）；頁尾加「隱私與資料」說明。新卡司的更新步驟見 `docs/lineup-checklist.md`，測試見 `tests/README.md`。
 - **發現順序**：最新一波、想看人數 ≤ 中位數的團（每天洗牌）、其他團（公布順序）三列輪流排；同一天重新載入順序不變。
 - **雲端量測**：Firestore `stats/disc`，欄位 `op-27-N`（打開抽屜＝試聽）、`bs-27-N`（盲聽揭曉）、`bw-27-N`（盲聽後想看）。只能 +1、前端不可讀，到 Firebase Console 看。
